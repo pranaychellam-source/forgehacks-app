@@ -1,13 +1,51 @@
-# forgehacks-app
+# Lifeline Hours
 
-ForgeHacks project. Problem, track and description to come.
+**When a storm knocks out power, how long can your oxygen machine keep running, and will the power be back before it stops?**
 
-## Run it
+Lifeline Hours predicts how long a storm outage is likely to last in a US county, compares that with
+how long a family's home medical equipment can run on backup, and gives them a plan while their
+phones still work. It also shows county emergency managers where people who rely on powered
+equipment face the longest outages.
+
+Built for Michigan, works for any US county. Built at ForgeHacks, December 2026 (AI for Social Good).
+
+> Work in progress. Not an official warning and not medical advice. In an emergency, call 911.
+
+## Run the web page
 
 1. Install Node.js 22 or newer.
 2. Copy `.env.example` to `.env` and paste your Gemini API key (free at https://aistudio.google.com).
 3. Run `npm start` and open http://localhost:3000.
 
-## How it works
+## Run the data and model code
 
-`public/index.html` is the page. It sends questions to `server.js`, which calls Google Gemini with the key from `.env`, so the key never reaches the browser.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+```
+
+## Data sources (planned)
+
+- EAGLE-I county power outage data, 2014 to 2025 (US Department of Energy / Oak Ridge National Laboratory)
+- Open-Meteo historical weather
+- HHS emPOWER counts of electricity-dependent Medicare patients by ZIP code
+
+## How AI is used
+
+To be written as the project is built. Design rule: the language model writes only words;
+every number comes from data or code.
+
+## Results
+
+To be filled in with test results, including where the model does badly.
+
+## Limits
+
+To be written.
+
+## Built during the event
+
+A generic starter page and server (no project logic) was set up on Dec 19; everything else was
+written during ForgeHacks (Dec 20 to 27, 2026), with help from Claude Code.
