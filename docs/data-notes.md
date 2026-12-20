@@ -5,7 +5,7 @@ you find something. This feeds the README's "Limits" section and the Devpost "Ch
 
 Source: EAGLE-I county outage data (Oak Ridge National Laboratory), one reading per county every
 15 minutes. Numbers below are from `data/processed/events.parquet` (659,465 events) and
-`major_events.parquet` (299,179 events) as of Dec 20, 2026.
+`major_events.parquet` (299,051 events) as of Dec 20, 2026.
 
 ## Problems found
 
@@ -16,8 +16,8 @@ Source: EAGLE-I county outage data (Oak Ridge National Laboratory), one reading 
 | 3 | Dec 20 | Fake months-long outages in small counties: a utility map showing a handful of customers out kept an event "open" for months | Hudspeth and Dimmit, Texas: about 5,400 hours (7 months). Mellette, South Dakota: 3,069 hours with a peak of only 49 customers out | Event now ends when customers out falls below the larger of 0.1% of customers or 25 customers, for 2 hours | Those events no longer appear; the longest events are now real disasters (see #6) |
 | 4 | Dec 20 | Events cut off at the end of a data file, so their real length is unknown | Any event still running at 23:45 on Dec 31 | Flagged `censored` and left out of training | 452 events |
 | 5 | Dec 20 | Missing data | 2014 starts in November; 2014–2021 files miss the last day of each year; 2022 stops on Nov 12; 2023 not downloaded yet | Censored flag covers events cut off at the ends. Get the 2023 file ([OSTI 2297398](https://www.osti.gov/biblio/2297398)) | No 2023 at all yet |
-| 6 | Dec 20 | Very long tails after real disasters: a few hundred destroyed or flooded homes keep an event open for months after most power is back | Lafourche, Louisiana (Hurricane Ida, 2021): 81 days. Warren, Mississippi: 133 days from Feb 2020 | Open. Plan: also measure hours until 90% of the peak is restored, and train on that | 59 major events over 30 days; 19 over 60 days |
-| 7 | Dec 20 | Events already running when a file starts get a start time that is too late, so they look shorter | Events starting in the first 2 hours of Jan 1 | Open. Plan: flag them like censored events | 228 events, 109 of them major |
+| 6 | Dec 20 | Very long tails after real disasters: a few hundred destroyed or flooded homes keep an event open for months after most power is back | Lafourche, Louisiana (Hurricane Ida, 2021): 81 days in all, but 90% restored after 25 days. Warren, Mississippi: 133 days from Feb 2020, 90% restored after 19 hours | Added `hours_to_90`: hours from the start until customers out is at 10% of the peak or less, counting only actual readings. The model predicts both `hours_to_90` and the full duration. Errors are always reported separately for events over 24 hours | By duration: 59 major events over 30 days, 19 over 60 days. By `hours_to_90`: 21 over 30 days, 6 over 60 days. Some stay long by both measures, e.g. the 2019 Mississippi River flood in Tensas and Concordia, Louisiana (about 79 days to 90%) |
+| 7 | Dec 20 | Events already running when a file starts get a start time that is too late, so they look shorter | Events starting in the first 2 hours of a data file (Jan 1 of each year, and Nov 1, 2014) | Flagged `start_censored` and left out of training (`major_events`) | 260 events, 128 of them big enough to be major |
 | 8 | Dec 20 | Most "major" events are short blips, not storms | Median major event lasts 2.5 hours; 90% end within about 20 hours | Open. The model must not just learn "most outages are short". Report errors separately for long storm outages (over 24 hours) | 841 major events over 7 days |
 
 ## Checks that pass

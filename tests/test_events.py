@@ -30,7 +30,7 @@ def test_no_event_below_one_percent():
 def test_event_starts_above_one_percent_and_tracks_peak():
     ev = county_events(times(0, 0.25, 0.5, 0.75), [500, 1001, 4000, 200], N)
     assert len(ev) == 1
-    start, end, peak = ev[0]
+    start, end, peak, _ = ev[0]
     assert start == times(0.25)[0]
     assert end == times(0.75)[0]
     assert peak == 4000
@@ -55,7 +55,7 @@ def test_floor_of_25_customers_ends_event_in_small_county():
     # 2,000 customers: 0.1% is 2, but under 25 out counts as quiet. A trickle of 20 out
     # for days does not keep the event open.
     ev = county_events(times(0, 1, 2, 50, 100), [300, 30, 20, 20, 20], 2_000)
-    assert ev == [(times(0)[0], times(1)[0], 300)]
+    assert ev == [(times(0)[0], times(1)[0], 300, times(1)[0])]
 
 
 def test_missing_readings_count_as_quiet():
@@ -86,8 +86,8 @@ def test_find_events_table():
     customers = pd.Series({"26031": 24000})
     ev = find_events(df, customers)
     assert list(ev.columns) == ["fips_code", "county", "state", "start", "end",
-                                "duration_hours", "peak_customers_out", "customers",
-                                "censored"]
+                                "duration_hours", "hours_to_90", "peak_customers_out",
+                                "customers", "censored", "start_censored"]
     # Unknown county dropped; 100 out (0.4%) on Apr 15 does not start a new event.
     assert len(ev) == 1
     row = ev.iloc[0]
@@ -96,6 +96,9 @@ def test_find_events_table():
     assert row["peak_customers_out"] == 5000
     assert row["customers"] == 24000
     assert not row["censored"]
+    assert not row["start_censored"]
+    # Never fell to 10% of the peak in a kept reading, so hours_to_90 is the full duration.
+    assert row["hours_to_90"] == 1.5
 
 
 def test_events_running_into_end_of_data_are_censored():
@@ -113,15 +116,48 @@ def test_events_running_into_end_of_data_are_censored():
         "00001": True, "00002": False, "00003": True}
 
 
+def test_events_starting_at_start_of_data_are_start_censored():
+    df = pd.concat([
+        # Already out when the 2024 file begins: start_censored.
+        _rows("00001", "A", [(5000, "2024-01-01 00:00"), (5000, "2024-01-01 03:00")]),
+        # Starts 1h45 into the file: still inside the 2-hour window.
+        _rows("00002", "B", [(5000, "2024-01-01 01:45")]),
+        # Starts 2 hours in: fine.
+        _rows("00003", "C", [(5000, "2024-01-01 02:00")]),
+    ])
+    customers = pd.Series({"00001": N, "00002": N, "00003": N})
+    ev = find_events(df, customers, data_starts=["2024-01-01 00:00"])
+    flags = ev.groupby("fips_code")["start_censored"].first().to_dict()
+    assert flags == {"00001": True, "00002": True, "00003": False}
+
+
+def test_hours_to_90_is_first_reading_at_or_under_ten_percent_of_peak():
+    # Peak 10,000 at hour 1; 2,000 at hour 2 (20%); 1,000 at hour 3 (10%); tail to hour 5.
+    ev = county_events(times(0, 1, 2, 3, 4, 5), [2000, 10000, 2000, 1000, 500, 200], N)
+    assert len(ev) == 1
+    start, end, peak, t90 = ev[0]
+    assert peak == 10000
+    assert t90 == times(3)[0]
+    assert end == times(5)[0]
+
+
+def test_hours_to_90_restarts_after_a_new_peak():
+    # Falls to 10% of the first peak, then a bigger second wave: measured from the new peak.
+    ev = county_events(times(0, 1, 1.5, 2, 3, 3.5), [5000, 400, 8000, 6000, 800, 300], N)
+    assert len(ev) == 1
+    assert ev[0][3] == times(3)[0]
+
+
 def test_major_events_filter():
     ev = pd.DataFrame({
         "fips_code": ["a", "b", "c", "d", "e"],
         "peak_customers_out": [5000, 999, 1000, 300, 5000],
         "customers": [100_000, 100_000, 1_000_000, 5_000, 100_000],
         "censored": [False, False, False, False, True],
+        "start_censored": [False, False, False, True, False],
     })
-    # a: 5% of customers; b: neither; c: 1,000 out; d: 6% of a small county; e: censored.
-    assert major_events(ev)["fips_code"].tolist() == ["a", "c", "d"]
+    # a: 5% of customers; b: neither; c: 1,000 out; d: start_censored; e: censored.
+    assert major_events(ev)["fips_code"].tolist() == ["a", "c"]
 
 
 def _csv(text):

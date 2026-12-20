@@ -9,11 +9,17 @@ An outage event in one county:
     level comes 2 hours or more after the last one (or never comes).
 The event's end time is its last reading at or above the end level.
 
-An event is "censored" when it is still going where the data stops (the end of a yearly
-file), so its true end is unknown. Censored events are kept in events.parquet, flagged,
-and left out of major_events.parquet, the table the model trains on.
+hours_to_90: hours from the start to the first reading after the peak with customers out at
+10% of the peak or less (90% restored). Only actual readings count, since the data has
+collection gaps; if 10% of the peak is below the end level, so that no such reading is kept,
+the event's end is used.
 
-Major events: not censored, and peaked at 5% or more of the county's customers or at
+An event is "censored" when it is still going where the data stops (the end of a yearly
+file), so its true end is unknown. It is "start_censored" when it starts in the first 2 hours
+of a file, so it may have begun earlier. Both are kept in events.parquet, flagged, and left
+out of major_events.parquet, the table the model trains on.
+
+Major events: not censored or start_censored, and peaked at 5% or more of the county's customers or at
 1,000 or more customers out.
 
 Customer count per county: `total_customers` from the 2024 file, used for every year.
@@ -40,6 +46,8 @@ END_QUIET = pd.Timedelta(hours=2)   # ... for 2 hours
 
 MAJOR_SHARE = 0.05     # major: peak at or above 5% of customers ...
 MAJOR_MIN = 1000       # ... or at or above 1,000 customers out
+RESTORED_SHARE = 0.10  # hours_to_90: until customers out is at 10% of the peak or less
+EDGE = pd.Timedelta(hours=2)        # censoring window at the start and end of each file
 
 CHUNK_ROWS = 2_000_000
 COLUMNS = ["fips_code", "county", "state", "customers_out", "run_start_time"]
@@ -104,7 +112,8 @@ def county_events(times, out, customers):
 
     times: sorted datetime64 array; out: customers out at each time (readings missing from
     the data count as zero, since rows with 0 out are dropped); customers: county customers.
-    Returns a list of (start, end, peak).
+    Returns a list of (start, end, peak, time_90): time_90 is the first reading after the
+    peak at or under 10% of the peak, or the end if there is none.
     """
     start_level = START_SHARE * customers
     quiet_below = end_level(customers)
@@ -115,23 +124,27 @@ def county_events(times, out, customers):
         if v < quiet_below:
             continue                      # under the end level: counts as quiet
         if in_event and t - last_high >= quiet:
-            events.append((start, last_high, peak))
+            events.append((start, last_high, peak, t90 if t90 is not None else last_high))
             in_event = False
         if in_event:
             last_high = t
-            peak = max(peak, v)
+            if v > peak:
+                peak, t90 = v, None       # new peak: restoration clock starts again
+            elif t90 is None and v <= RESTORED_SHARE * peak:
+                t90 = t
         elif v > start_level:
-            in_event, start, last_high, peak = True, t, t, v
+            in_event, start, last_high, peak, t90 = True, t, t, v, None
     if in_event:
-        events.append((start, last_high, peak))
+        events.append((start, last_high, peak, t90 if t90 is not None else last_high))
     return events
 
 
-def find_events(df, customers, data_ends=()):
+def find_events(df, customers, data_ends=(), data_starts=()):
     """df: rows with fips_code, county, state, customers_out, run_start_time (any order).
     customers: Series fips_code -> total_customers.
-    data_ends: the last timestamp of each data file; an event ending less than 2 hours
-    before one of them is marked censored. Returns the events table."""
+    data_ends / data_starts: the last / first timestamp of each data file. An event ending
+    less than 2 hours before an end is censored; one starting less than 2 hours after a
+    start is start_censored. Returns the events table."""
     df = df[df["fips_code"].isin(customers.index)]
     df = df.sort_values(["fips_code", "run_start_time"])
     rows = []
@@ -139,29 +152,35 @@ def find_events(df, customers, data_ends=()):
         found = county_events(g["run_start_time"].to_numpy(), g["customers_out"].to_numpy(),
                               customers[fips])
         county, state = g["county"].iloc[-1], g["state"].iloc[-1]
-        for start, end, peak in found:
-            rows.append((fips, county, state, start, end, peak))
+        for start, end, peak, t90 in found:
+            rows.append((fips, county, state, start, end, peak, t90))
     ev = pd.DataFrame(rows, columns=["fips_code", "county", "state", "start", "end",
-                                     "peak_customers_out"])
+                                     "peak_customers_out", "time_90"])
     ev["start"] = pd.to_datetime(ev["start"])
     ev["end"] = pd.to_datetime(ev["end"])
     ev["duration_hours"] = (ev["end"] - ev["start"]).dt.total_seconds() / 3600
+    ev["hours_to_90"] = (pd.to_datetime(ev["time_90"]) - ev["start"]).dt.total_seconds() / 3600
     ev["peak_customers_out"] = ev["peak_customers_out"].astype("int64")
     ev["customers"] = ev["fips_code"].map(customers).astype("int64")
     ev["censored"] = False
     for data_end in data_ends:
         data_end = pd.Timestamp(data_end)
-        ev["censored"] |= (ev["end"] > data_end - END_QUIET) & (ev["end"] <= data_end)
+        ev["censored"] |= (ev["end"] > data_end - EDGE) & (ev["end"] <= data_end)
+    ev["start_censored"] = False
+    for data_start in data_starts:
+        data_start = pd.Timestamp(data_start)
+        ev["start_censored"] |= (ev["start"] >= data_start) & (ev["start"] < data_start + EDGE)
     return ev[["fips_code", "county", "state", "start", "end", "duration_hours",
-               "peak_customers_out", "customers", "censored"]]
+               "hours_to_90", "peak_customers_out", "customers", "censored",
+               "start_censored"]]
 
 
 def major_events(events):
-    """Events the model trains on: not censored, and peaked at 5% or more of the county's
+    """Events the model trains on: not censored or start_censored, and peaked at 5% or more of the county's
     customers or at 1,000 or more customers out."""
     big = ((events["peak_customers_out"] >= MAJOR_SHARE * events["customers"])
            | (events["peak_customers_out"] >= MAJOR_MIN))
-    return events[big & ~events["censored"]].reset_index(drop=True)
+    return events[big & ~events["censored"] & ~events["start_censored"]].reset_index(drop=True)
 
 
 def main():
@@ -170,15 +189,16 @@ def main():
     print(f"  {len(customers)} counties")
 
     kept = []
-    data_ends = []
+    data_ends, data_starts = [], []
     dropped_counties = set()
     for year, opener in year_sources():
         n_pos = n_kept = 0
-        last = None
+        first = last = None
         for chunk in iter_year(opener):
             n_pos += len(chunk)
-            chunk_last = pd.to_datetime(chunk["run_start_time"]).max()
-            last = chunk_last if last is None else max(last, chunk_last)
+            stamps = pd.to_datetime(chunk["run_start_time"])
+            last = stamps.max() if last is None else max(last, stamps.max())
+            first = stamps.min() if first is None else min(first, stamps.min())
             known = chunk["fips_code"].isin(customers.index)
             dropped_counties.update(chunk.loc[~known, "fips_code"].unique())
             chunk = chunk[known]
@@ -189,36 +209,48 @@ def main():
             n_kept += len(chunk)
             kept.append(chunk)
         data_ends.append(last)
+        data_starts.append(first)
         print(f"  {year}: {n_pos:,} rows with customers out > 0, {n_kept:,} at or above "
-              f"the end level; data ends {last}")
+              f"the end level; data {first} to {last}")
 
     if dropped_counties:
         print(f"  {len(dropped_counties)} county codes not in the 2024 file were skipped")
 
     # All years together, so an event running over New Year is not cut in two.
-    events = find_events(pd.concat(kept, ignore_index=True), customers, data_ends)
+    events = find_events(pd.concat(kept, ignore_index=True), customers, data_ends, data_starts)
     major = major_events(events)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     events.to_parquet(OUT, index=False)
     major.to_parquet(OUT_MAJOR, index=False)
-    print(f"\nWrote {len(events):,} events to {OUT} ({events['censored'].sum():,} censored)")
+    print(f"\nWrote {len(events):,} events to {OUT} ({events['censored'].sum():,} censored, "
+          f"{events['start_censored'].sum():,} start_censored)")
     print(f"Wrote {len(major):,} major events to {OUT_MAJOR}")
 
     print("\nMajor events per year (by start):")
     print(major.groupby(major["start"].dt.year).size().to_string())
 
     pd.set_option("display.width", 200)
-    show = ["county", "state", "start", "end", "duration_hours", "peak_customers_out",
-            "customers"]
+    show = ["county", "state", "start", "end", "duration_hours", "hours_to_90",
+            "peak_customers_out", "customers"]
     print("\n10 longest major events:")
     print(major.nlargest(10, "duration_hours")[show]
-          .round({"duration_hours": 1}).to_string(index=False))
+          .round({"duration_hours": 1, "hours_to_90": 1}).to_string(index=False))
+
+    # Most events are short, so always look at the long ones (over 24 hours) separately.
+    for label, part in [("all", major), ("over 24 hours", major[major["duration_hours"] > 24])]:
+        print(f"\nMajor events, {label}: {len(part):,}; median duration "
+              f"{part['duration_hours'].median():.1f} h, median hours_to_90 "
+              f"{part['hours_to_90'].median():.1f} h")
+    over30 = major[major["duration_hours"] > 30 * 24]
+    print(f"Major events over 30 days: {len(over30)} by duration, "
+          f"{(major['hours_to_90'] > 30 * 24).sum()} by hours_to_90")
 
     print("\nCheck: Cheboygan, Otsego and Montmorency (Michigan), March 2025")
     mi = events[(events["state"] == "Michigan")
                 & events["county"].isin(["Cheboygan", "Otsego", "Montmorency"])
                 & (events["start"] >= "2025-03-01") & (events["start"] < "2025-04-01")]
-    print(mi[show + ["censored"]].round({"duration_hours": 1}).to_string(index=False))
+    print(mi[show + ["censored", "start_censored"]]
+          .round({"duration_hours": 1, "hours_to_90": 1}).to_string(index=False))
     # The late-March ice storm is each county's biggest March event; it should exceed 2 weeks
     # and be a major event.
     storm = mi.loc[mi.groupby("county")["peak_customers_out"].idxmax()]
