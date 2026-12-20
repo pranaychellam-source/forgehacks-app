@@ -26,6 +26,20 @@ pip install -r requirements.txt
 pytest
 ```
 
+## Build the outage events
+
+1. Download the EAGLE-I county outage files and put them in `data/raw/` (never committed):
+   `eaglei_outages.zip` (2014 to 2022), `eaglei_outages_2024.zip` and `eaglei_outages_2025.csv`.
+   There is no 2023 file.
+2. With the virtual environment active, run `python -m src.events` (takes about 3 minutes).
+
+This writes `data/processed/events.parquet`: one row per outage event with county, state,
+start, end, duration in hours and peak customers out. An event starts when more than 1% of a
+county's customers are out and ends once fewer than 0.1% are out for 2 hours. Each county's
+customer count is `total_customers` from the 2024 file, used for every year. The script prints
+events per year, the 10 longest events, and a check that the March 2025 ice-storm events in
+Cheboygan, Otsego and Montmorency counties, Michigan, each lasted more than two weeks.
+
 ## Data sources (planned)
 
 - EAGLE-I county power outage data, 2014 to 2025 (US Department of Energy / Oak Ridge National Laboratory)
