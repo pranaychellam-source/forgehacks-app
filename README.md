@@ -33,12 +33,21 @@ pytest
    There is no 2023 file.
 2. With the virtual environment active, run `python -m src.events` (takes about 3 minutes).
 
-This writes `data/processed/events.parquet`: one row per outage event with county, state,
-start, end, duration in hours and peak customers out. An event starts when more than 1% of a
-county's customers are out and ends once fewer than 0.1% are out for 2 hours. Each county's
-customer count is `total_customers` from the 2024 file, used for every year. The script prints
-events per year, the 10 longest events, and a check that the March 2025 ice-storm events in
-Cheboygan, Otsego and Montmorency counties, Michigan, each lasted more than two weeks.
+The two tables it writes are committed, so you only need the raw files to rebuild them.
+
+- `data/processed/events.parquet`: one row per outage event with county, state, start, end,
+  duration in hours, peak customers out, the county's customer count and a `censored` flag.
+  An event starts when more than 1% of a county's customers are out. It ends once fewer than
+  the larger of 0.1% of customers or 25 customers are out for 2 hours. An event is censored
+  when it is still going where a data file stops, so its true end is unknown.
+- `data/processed/major_events.parquet`: the events the model trains on. These are events
+  that are not censored and peaked at 5% or more of the county's customers or at 1,000 or more
+  customers out.
+
+Each county's customer count is `total_customers` from the 2024 file, used for every year.
+The script prints major events per year, the 10 longest major events, and a check that the
+March 2025 ice-storm events in Cheboygan, Otsego and Montmorency counties, Michigan, each
+lasted more than two weeks.
 
 ## Data sources (planned)
 
