@@ -5,3 +5,4 @@ requests
 lightgbm
 scikit-learn
 pytest
+certifi

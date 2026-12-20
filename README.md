@@ -53,10 +53,31 @@ The script prints major events per year, the 10 longest major events, and a chec
 March 2025 ice-storm events in Cheboygan, Otsego and Montmorency counties, Michigan, each
 lasted more than two weeks.
 
+## Get the weather for each event
+
+Run `python -m src.weather`. For each major event it gets hourly weather from the Open-Meteo
+historical archive at the county's 2020 centre of population (Census file
+`CenPop2020_Mean_CO.txt`, downloaded automatically). It covers the 12 hours after the event
+starts and writes one row per event to `data/processed/weather.parquet`, with these columns:
+minimum and mean temperature, total rain, total snowfall, highest wind gust, and an ice signal.
+The ice signal is the number of hours, and millimetres of rain, falling while the temperature
+is between -2 and 1 °C.
+
+- **States:** with no arguments it does Michigan, Ohio, Wisconsin, Indiana and Illinois. Name
+  other states to do those (`python -m src.weather Kentucky`), or pass `--all` for every state,
+  with those five first.
+- **Daily limit:** Open-Meteo's free tier allows 10,000 calls a day. The script groups each
+  county's events into requests of up to 14 days (one call each), and stops by itself after
+  9,000 calls a day. Run the same command the next day and it carries on where it stopped.
+  The five states need about 25,600 calls (3 days) and all states about 179,000 (18 days).
+- **Cache:** every response is cached in `data/cache/open-meteo/` (not committed), so nothing
+  is fetched twice. Only one teammate needs to run it: `weather.parquet` is committed.
+
 ## Data sources (planned)
 
 - EAGLE-I county power outage data, 2014 to 2025 (US Department of Energy / Oak Ridge National Laboratory)
-- Open-Meteo historical weather
+- Open-Meteo historical weather archive (hourly, by county centre of population)
+- US Census Bureau 2020 county centres of population
 - HHS emPOWER counts of electricity-dependent Medicare patients by ZIP code
 
 ## How AI is used
