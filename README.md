@@ -88,6 +88,10 @@ hours, and millimetres of rain, falling while the temperature is between -2 and 
 - Open-Meteo historical weather archive (hourly, by county centre of population)
 - US Census Bureau 2020 county centres of population
 - HHS emPOWER counts of electricity-dependent Medicare patients by ZIP code
+- `data/devices.csv`: power draw of common home medical devices and capacity of common backup
+  batteries, each with a source link. Rows marked "Our estimate" are worked out from official
+  battery and runtime figures. The runway uses `watts_max` when it exists, so it never overstates
+  the hours. Home dialysis is left out because we found no published power draw.
 
 ## How AI is used
 
