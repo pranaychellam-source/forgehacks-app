@@ -141,3 +141,22 @@ def test_build_features_from_cache(tmp_path):
     # then 4 wet hours (labels 00:00..03:00) on Mar 29.
     assert row["rain_mm_before"] == 4 and row["ice_hours_before"] == 4
     assert row["rain_mm_after"] == 12 and row["ice_hours_after"] == 12
+
+
+def test_resolve_states_accepts_codes_and_names():
+    assert weather.resolve_states(["OH", "in", "Michigan", "ohio"]) == [
+        "Ohio", "Indiana", "Michigan"]
+    assert weather.resolve_states(["VI"]) == ["United States Virgin Islands"]
+    with pytest.raises(ValueError, match="XX"):
+        weather.resolve_states(["OH", "XX"])
+
+
+def test_person_file_name_is_cleaned(tmp_path):
+    assert weather.person_file("Sam Lee", tmp_path) == tmp_path / "weather_sam-lee.parquet"
+    with pytest.raises(ValueError):
+        weather.person_file("  ", tmp_path)
+
+
+def test_cli_rejects_states_with_all():
+    with pytest.raises(SystemExit):
+        weather.main(["--all", "--states", "OH"])

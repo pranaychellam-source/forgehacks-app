@@ -58,24 +58,29 @@ lasted more than two weeks.
 Run `python -m src.weather`. For each major event it gets hourly weather from the Open-Meteo
 historical archive at the county's 2020 centre of population (Census file
 `CenPop2020_Mean_CO.txt`, downloaded automatically). It covers the 12 hours before and the 12
-hours after the event starts, since ice and wind often build up before lines fail. It writes one
-row per event to `data/processed/weather.parquet`, with these columns for each 12 hours
-(ending `_before` and `_after`): minimum and mean temperature, total rain, total snowfall,
-highest wind gust, and an ice signal.
-The ice signal is the number of hours, and millimetres of rain, falling while the temperature
-is between -2 and 1 °C.
+hours after the event starts, since ice and wind often build up before lines fail. For each
+12 hours (columns ending `_before` and `_after`) it records minimum and mean temperature, total
+rain, total snowfall, highest wind gust, and an ice signal. The ice signal is the number of
+hours, and millimetres of rain, falling while the temperature is between -2 and 1 °C.
 
-- **States:** with no arguments it does Michigan, Ohio, Wisconsin, Indiana and Illinois. Name
-  other states to do those (`python -m src.weather Kentucky`), or pass `--all` for every state,
-  with those five first.
-- **Daily limit:** Open-Meteo's free tier allows 10,000 calls a day. The script works out
-  which days each county's events need, skips days already cached, and groups the rest into
-  requests of up to 14 days (one call each). It stops by itself after 9,000 calls a day (GMT).
-  Run the same command the next day and it carries on where it stopped. All states need about
-  183,000 calls in all (about 21 days); the five Midwest states about 29,000.
+- **States:** with no options it does Michigan, Ohio, Wisconsin, Indiana and Illinois. Pick
+  states with `--states`, as postal codes or full names (`--states OH IN`), or use `--all` for
+  every state, with those five first.
+- **One file per person:** results go to `data/processed/weather_<name>.parquet`. The name is
+  your computer login name unless you pass `--name`. Teammates can fetch different states at
+  the same time without overwriting each other. Commit your own file.
+- **Merge:** `python -m src.merge_weather` combines everyone's `weather_<name>.parquet` files
+  into `data/processed/weather.parquet`, the table the model uses. Pull first, so you merge
+  everyone's latest files, then commit `weather.parquet`.
+- **Daily limit:** Open-Meteo's free tier allows 10,000 calls a day, counted per network
+  address, so two people on the same Wi-Fi share one limit. The script works out which days
+  each county's events need, skips days already cached, and groups the rest into requests of
+  up to 14 days (one call each). It stops by itself after 9,000 calls a day (GMT). Run the
+  same command the next day and it carries on where it stopped. All states need about 183,000
+  calls in all (about 21 days); the five Midwest states about 29,000.
 - **Cache:** every response is cached in `data/cache/open-meteo/` (not committed), so nothing
-  is fetched twice. Only one teammate needs to run it: `weather.parquet` is committed. An event
-  appears in it only once all the days it needs are fetched.
+  is fetched twice. `--budget 0` rebuilds your file from your cache without fetching. An event
+  appears only once all the days it needs are fetched.
 
 ## Data sources (planned)
 

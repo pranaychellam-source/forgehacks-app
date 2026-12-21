@@ -3,12 +3,13 @@
 For each event in data/processed/major_events.parquet this gets hourly weather from the
 Open-Meteo historical archive at the county's centre of population (Census 2020 file):
 temperature, rain, snowfall and wind gusts. It writes one row of weather features per event
-to data/processed/weather.parquet.
+to data/processed/weather_<name>.parquet, one file per person, so teammates can fetch
+different states at once without overwriting each other. src/merge_weather.py combines
+everyone's files into data/processed/weather.parquet.
 
 Requests: for each county, the days its events need that are not cached yet are grouped into
 windows of up to 14 days, one request each (a request of up to 2 weeks counts as one call on
-Open-Meteo's free tier). Every response is
-cached in data/cache/open-meteo/, so nothing is fetched twice. The free tier allows 10,000
+Open-Meteo's free tier). Every response is cached in data/cache/open-meteo/, so nothing is fetched twice. The free tier allows 10,000
 calls a day; this stops cleanly before that (or if Open-Meteo says the daily limit is hit),
 and running it again the next day carries on where it stopped.
 
@@ -21,13 +22,18 @@ before end in _before, those for the hours after in _after.
 Ice signal: an hour with rain falling (> 0 mm) while the temperature is between -2 and 1 °C,
 when freezing rain and ice on lines are likely.
 
-Run:  python -m src.weather                      (Michigan, Ohio, Wisconsin, Indiana, Illinois)
-      python -m src.weather Kentucky Tennessee   (other states)
-      python -m src.weather --all                (the five above first, then every other state)
+Run:  python -m src.weather                         (Michigan, Ohio, Wisconsin, Indiana, Illinois)
+      python -m src.weather --states OH IN          (postal codes or full names)
+      python -m src.weather --all                   (the five above first, then every other state)
+      python -m src.weather --name sam              (save as weather_sam.parquet; default is
+                                                     your computer login name)
+      python -m src.weather --budget 0              (fetch nothing, just rebuild your file)
 """
 
 import argparse
+import getpass
 import json
+import re
 import ssl
 import sys
 import time
@@ -40,7 +46,7 @@ from pathlib import Path
 import pandas as pd
 
 MAJOR = Path("data/processed/major_events.parquet")
-OUT = Path("data/processed/weather.parquet")
+PROCESSED = Path("data/processed")
 CACHE = Path("data/cache/open-meteo")
 CENSUS_URL = ("https://www2.census.gov/geo/docs/reference/cenpop2020/county/"
               "CenPop2020_Mean_CO.txt")
@@ -56,6 +62,21 @@ except ImportError:
     SSL_CONTEXT = ssl.create_default_context()
 
 DEFAULT_STATES = ["Michigan", "Ohio", "Wisconsin", "Indiana", "Illinois"]
+STATE_CODES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+    "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia",
+    "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois",
+    "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan",
+    "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana",
+    "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey",
+    "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota",
+    "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania",
+    "PR": "Puerto Rico", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
+    "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia",
+    "VI": "United States Virgin Islands", "WA": "Washington", "WV": "West Virginia",
+    "WI": "Wisconsin", "WY": "Wyoming",
+}
 HOURS_BEFORE = 12
 HOURS_AFTER = 12
 MAX_WINDOW_DAYS = 14          # one free-tier call covers up to 2 weeks
@@ -316,24 +337,54 @@ def make_jobs(events, centres, cache=CACHE):
     return jobs, missing
 
 
+def resolve_states(given):
+    """Postal codes or full names -> full state names as in the data. Raises ValueError
+    naming any that are not recognised."""
+    by_name = {n.lower(): n for n in STATE_CODES.values()}
+    states, unknown = [], []
+    for g in given:
+        name = STATE_CODES.get(g.upper()) or by_name.get(g.lower())
+        if name is None:
+            unknown.append(g)
+        elif name not in states:
+            states.append(name)
+    if unknown:
+        raise ValueError(f"unknown state: {', '.join(unknown)}")
+    return states
+
+
+def person_file(name, processed=PROCESSED):
+    """data/processed/weather_<name>.parquet, with the name cleaned for a file name."""
+    clean = re.sub(r"[^a-z0-9_-]+", "-", name.strip().lower()).strip("-")
+    if not clean:
+        raise ValueError("name must contain letters or numbers")
+    return processed / f"weather_{clean}.parquet"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("states", nargs="*", help="state names (default: five Midwest states)")
-    ap.add_argument("--all", action="store_true", help="every state")
+    ap.add_argument("--states", nargs="+", metavar="STATE",
+                    help="states to fetch, as postal codes or full names, e.g. --states OH IN "
+                         "(default: Michigan, Ohio, Wisconsin, Indiana, Illinois)")
+    ap.add_argument("--all", action="store_true",
+                    help="every state, the five Midwest states first")
+    ap.add_argument("--name", default=getpass.getuser(),
+                    help="your name, for weather_<name>.parquet (default: %(default)s)")
     ap.add_argument("--budget", type=int, default=DAILY_BUDGET,
                     help="most calls to make today (default %(default)s)")
     args = ap.parse_args(argv)
+    if args.all and args.states:
+        ap.error("use --states or --all, not both")
+    try:
+        out = person_file(args.name)
+        states = resolve_states(args.states) if args.states else DEFAULT_STATES
+    except ValueError as e:
+        ap.error(str(e))
 
     major = pd.read_parquet(MAJOR)
     if args.all:
         # The five Midwest states first, then the rest alphabetically.
         states = DEFAULT_STATES + sorted(set(major["state"]) - set(DEFAULT_STATES))
-    else:
-        states = args.states or DEFAULT_STATES
-    unknown = set(states) - set(major["state"])
-    if unknown:
-        print(f"Unknown state names: {', '.join(sorted(unknown))}")
-        return 1
 
     centres = load_centres()
     stopped = None
@@ -349,19 +400,22 @@ def main(argv=None):
         if stopped:
             break
 
-    # Features for every event whose weather is cached, in all states fetched so far.
+    # Features for every event whose weather is in your cache, in all states fetched so far.
     feats = build_features(major)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    feats.to_parquet(OUT, index=False)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    feats.to_parquet(out, index=False)
     done = feats.merge(major[["fips_code", "start", "state"]], on=["fips_code", "start"])
-    print(f"\nWrote weather for {len(feats):,} of {len(major):,} major events to {OUT}")
+    print(f"\nWrote weather for {len(feats):,} of {len(major):,} major events to {out}")
     print(done.groupby("state").size().rename("events with weather").to_string())
     print(f"Events with ice hours before the start: {(feats['ice_hours_before'] > 0).sum():,}"
           f"; after: {(feats['ice_hours_after'] > 0).sum():,}")
 
-    if stopped:
+    if stopped and args.budget == 0:
+        print("\nNothing fetched (--budget 0); your file was rebuilt from your cache.")
+    elif stopped:
         print(f"\nStopped: {stopped}. Everything fetched is cached; run the same command "
               f"tomorrow to carry on.")
+    print("Commit your file, then run `python -m src.merge_weather` to update weather.parquet.")
     return 0
 
 
