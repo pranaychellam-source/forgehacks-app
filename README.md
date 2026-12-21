@@ -17,6 +17,12 @@ Built for Michigan, works for any US county. Built at ForgeHacks, December 2026 
 2. Copy `.env.example` to `.env` and paste your Gemini API key (free at https://aistudio.google.com).
 3. Run `npm start` and open http://localhost:3000.
 
+The page is the backup runway screen: pick a machine and a battery from `data/devices.csv`, type
+the outage range (until the county prediction is built), and it shows how many hours the battery
+lasts, whether that is enough, and each row's source and note. The server runs the arithmetic in
+Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherwise, so Python 3
+is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
+
 ## Run the data and model code
 
 ```bash
