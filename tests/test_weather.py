@@ -5,32 +5,47 @@ import pandas as pd
 import pytest
 
 from src import weather
-from src.weather import (DailyLimit, build_features, covering_file, cached_ranges,
-                         event_hours, fetch_windows, plan_windows, weather_features)
+from src.weather import (DailyLimit, build_features, event_hours, fetch_windows, make_jobs,
+                         needed_days, plan_windows, weather_features)
 
 
-def test_event_hours_are_the_12_hours_after_start():
-    h = event_hours("2025-03-29 04:20")
-    assert h[0] == pd.Timestamp("2025-03-29 05:00")
-    assert h[-1] == pd.Timestamp("2025-03-29 16:00")
-    assert len(h) == 12
+def test_event_hours_are_12_before_and_12_after_start():
+    before, after = event_hours("2025-03-29 04:20")
+    # Hours are labelled by their end: 17:00 covers 16:00-17:00 the day before.
+    assert before[0] == pd.Timestamp("2025-03-28 17:00")
+    assert before[-1] == pd.Timestamp("2025-03-29 04:00")
+    assert after[0] == pd.Timestamp("2025-03-29 05:00")
+    assert after[-1] == pd.Timestamp("2025-03-29 16:00")
+    assert len(before) == len(after) == 12
 
 
-def test_plan_windows_groups_events_within_14_days():
-    starts = ["2025-03-01 10:00", "2025-03-05 22:00", "2025-03-14 03:00",  # one window
-              "2025-03-20 00:00"]                                          # next window
-    assert plan_windows(starts) == [(date(2025, 3, 1), date(2025, 3, 14)),
-                                    (date(2025, 3, 20), date(2025, 3, 20))]
+def test_needed_days_include_the_day_before_for_morning_events():
+    assert needed_days(["2025-03-29 04:20"]) == {date(2025, 3, 28), date(2025, 3, 29)}
+    assert needed_days(["2025-03-29 20:00"]) == {date(2025, 3, 29), date(2025, 3, 30)}
+    assert needed_days(["2025-03-29 11:30"]) == {date(2025, 3, 29)}
 
 
-def test_plan_windows_event_crossing_midnight_needs_both_days():
-    assert plan_windows(["2025-03-29 20:00"]) == [(date(2025, 3, 29), date(2025, 3, 30))]
+def test_plan_windows_groups_days_within_14_days():
+    days = [date(2025, 3, 1), date(2025, 3, 5), date(2025, 3, 14), date(2025, 3, 20)]
+    assert plan_windows(days) == [(date(2025, 3, 1), date(2025, 3, 14)),
+                                  (date(2025, 3, 20), date(2025, 3, 20))]
 
 
 def test_plan_windows_never_exceeds_14_days():
-    starts = pd.date_range("2025-01-01", periods=60, freq="D")
-    for a, b in plan_windows(starts):
+    days = pd.date_range("2025-01-01", periods=60, freq="D").date
+    for a, b in plan_windows(days):
         assert (b - a).days + 1 <= 14
+
+
+def test_make_jobs_fetches_only_days_not_cached(tmp_path):
+    # Mar 29-30 cached from the old after-only fetch; the morning event now also needs Mar 28.
+    fetch_windows([("26031", 45.6, -84.5, date(2025, 3, 29), date(2025, 3, 30))],
+                  fetch=lambda la, lo, a, b: _fake_response(a, b), cache=tmp_path, pause=0)
+    events = pd.DataFrame({"fips_code": ["26031"],
+                           "start": pd.to_datetime(["2025-03-29 03:45"])})
+    jobs, missing = make_jobs(events, {"26031": (45.6, -84.5)}, cache=tmp_path)
+    assert jobs == [("26031", 45.6, -84.5, date(2025, 3, 28), date(2025, 3, 28))]
+    assert missing == set()
 
 
 def _hourly(temps, rain, snow=None, gust=None):
@@ -59,11 +74,11 @@ def test_features_sum_snow_and_take_max_gust():
     assert f["hours_found"] == 2
 
 
-def _fake_response(a, b):
+def _fake_response(a, b, rain=1.0):
     times = pd.date_range(pd.Timestamp(a), pd.Timestamp(b) + pd.Timedelta(hours=23), freq="h")
     n = len(times)
     return {"hourly": {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in times],
-                       "temperature_2m": [0.0] * n, "rain": [1.0] * n,
+                       "temperature_2m": [0.0] * n, "rain": [rain] * n,
                        "snowfall": [0.0] * n, "wind_gusts_10m": [50.0] * n}}
 
 
@@ -108,12 +123,21 @@ def test_fetch_respects_own_daily_budget(tmp_path):
 
 
 def test_build_features_from_cache(tmp_path):
-    jobs = [("26031", 45.6, -84.5, date(2025, 3, 29), date(2025, 3, 30))]
-    fetch_windows(jobs, fetch=lambda la, lo, a, b: _fake_response(a, b), cache=tmp_path, pause=0)
-    events = pd.DataFrame({"fips_code": ["26031", "26137"],
-                           "start": pd.to_datetime(["2025-03-29 03:45", "2025-03-29 08:15"])})
+    # Mar 28 dry, Mar 29-30 rain at 0 degrees, in two separate cache files.
+    fetch_windows([("26031", 45.6, -84.5, date(2025, 3, 29), date(2025, 3, 30))],
+                  fetch=lambda la, lo, a, b: _fake_response(a, b), cache=tmp_path, pause=0)
+    fetch_windows([("26031", 45.6, -84.5, date(2025, 3, 28), date(2025, 3, 28))],
+                  fetch=lambda la, lo, a, b: _fake_response(a, b, rain=0.0), cache=tmp_path,
+                  pause=0)
+    events = pd.DataFrame({"fips_code": ["26031", "26031", "26137"],
+                           "start": pd.to_datetime(["2025-03-29 03:45", "2025-03-27 10:00",
+                                                    "2025-03-29 08:15"])})
     f = build_features(events, cache=tmp_path)
-    assert f["fips_code"].tolist() == ["26031"]          # 26137 not fetched yet
+    # Mar 27 event needs Mar 26-27, not fetched; 26137 not fetched at all.
+    assert f["start"].tolist() == [pd.Timestamp("2025-03-29 03:45")]
     row = f.iloc[0]
-    assert row["hours_found"] == 12
-    assert row["ice_hours"] == 12 and row["rain_mm"] == 12
+    assert row["hours_found_before"] == 12 and row["hours_found_after"] == 12
+    # Before: hours labelled 16:00 Mar 28 to 03:00 Mar 29; 8 dry hours on Mar 28,
+    # then 4 wet hours (labels 00:00..03:00) on Mar 29.
+    assert row["rain_mm_before"] == 4 and row["ice_hours_before"] == 4
+    assert row["rain_mm_after"] == 12 and row["ice_hours_after"] == 12

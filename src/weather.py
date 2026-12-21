@@ -1,19 +1,22 @@
-"""Weather in the 12 hours after each major outage event starts.
+"""Weather in the 12 hours before and the 12 hours after each major outage event starts.
 
 For each event in data/processed/major_events.parquet this gets hourly weather from the
 Open-Meteo historical archive at the county's centre of population (Census 2020 file):
 temperature, rain, snowfall and wind gusts. It writes one row of weather features per event
 to data/processed/weather.parquet.
 
-Requests: one per county per window of up to 14 days, covering every event in that window
-(a request of up to 2 weeks counts as one call on Open-Meteo's free tier). Every response is
+Requests: for each county, the days its events need that are not cached yet are grouped into
+windows of up to 14 days, one request each (a request of up to 2 weeks counts as one call on
+Open-Meteo's free tier). Every response is
 cached in data/cache/open-meteo/, so nothing is fetched twice. The free tier allows 10,000
 calls a day; this stops cleanly before that (or if Open-Meteo says the daily limit is hit),
 and running it again the next day carries on where it stopped.
 
 Times: EAGLE-I timestamps and Open-Meteo (timezone=GMT) are both GMT.
 Hour window: Open-Meteo labels each hour by its end (rain at 05:00 fell from 04:00 to 05:00),
-so for an event starting at 04:20 the 12 hours used are those labelled 05:00 to 16:00.
+so for an event starting at 04:20 the 12 hours before are those labelled 17:00 the day before
+to 04:00, and the 12 hours after are those labelled 05:00 to 16:00. Features for the hours
+before end in _before, those for the hours after in _after.
 
 Ice signal: an hour with rain falling (> 0 mm) while the temperature is between -2 and 1 °C,
 when freezing rain and ice on lines are likely.
@@ -31,7 +34,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -53,6 +56,7 @@ except ImportError:
     SSL_CONTEXT = ssl.create_default_context()
 
 DEFAULT_STATES = ["Michigan", "Ohio", "Wisconsin", "Indiana", "Illinois"]
+HOURS_BEFORE = 12
 HOURS_AFTER = 12
 MAX_WINDOW_DAYS = 14          # one free-tier call covers up to 2 weeks
 DAILY_BUDGET = 9_000          # stop before Open-Meteo's 10,000 calls a day
@@ -81,22 +85,33 @@ def load_centres(path=CENSUS_FILE):
 # ---------- which hours each event needs, and which requests cover them ----------
 
 def event_hours(start):
-    """The 12 hourly labels (GMT) that cover the 12 hours after the event starts."""
-    first = pd.Timestamp(start).floor("h") + pd.Timedelta(hours=1)
-    return pd.date_range(first, periods=HOURS_AFTER, freq="h")
+    """(before, after): the hourly labels (GMT) covering the 12 hours before the event starts
+    and the 12 hours after."""
+    hour = pd.Timestamp(start).floor("h")
+    before = pd.date_range(hour - pd.Timedelta(hours=HOURS_BEFORE - 1), hour, freq="h")
+    after = pd.date_range(hour + pd.Timedelta(hours=1), periods=HOURS_AFTER, freq="h")
+    return before, after
 
 
-def plan_windows(starts, max_days=MAX_WINDOW_DAYS):
-    """Group one county's event starts into date windows of at most max_days days.
-    Returns a list of (start_date, end_date) as datetime.date, inclusive, in time order."""
+def needed_days(starts):
+    """The GMT dates whose hourly weather one county's events need."""
+    days = set()
+    for s in starts:
+        before, after = event_hours(s)
+        days.update(before.date)
+        days.update(after.date)
+    return days
+
+
+def plan_windows(days, max_days=MAX_WINDOW_DAYS):
+    """Group dates into windows of at most max_days days, one request each.
+    Returns a list of (start_date, end_date), inclusive, in time order."""
     windows = []
-    for s in sorted(pd.Timestamp(x) for x in starts):
-        hours = event_hours(s)
-        a, b = hours[0].date(), hours[-1].date()
-        if windows and (b - windows[-1][0]).days + 1 <= max_days:
-            windows[-1] = (windows[-1][0], max(windows[-1][1], b))
+    for d in sorted(days):
+        if windows and (d - windows[-1][0]).days + 1 <= max_days:
+            windows[-1] = (windows[-1][0], d)
         else:
-            windows.append((a, b))
+            windows.append((d, d))
     return windows
 
 
@@ -116,12 +131,12 @@ def cached_ranges(cache=CACHE):
     return found
 
 
-def covering_file(ranges, start_date, end_date):
-    """A cached file whose dates cover start_date..end_date, or None."""
-    for a, b, p in ranges:
-        if a <= start_date and end_date <= b:
-            return p
-    return None
+def covered_days(ranges):
+    """All dates covered by a county's cached files."""
+    days = set()
+    for a, b, _ in ranges:
+        days.update(a + timedelta(days=i) for i in range((b - a).days + 1))
+    return days
 
 
 def read_usage(cache=CACHE):
@@ -194,7 +209,12 @@ def fetch_windows(jobs, fetch=fetch_open_meteo, cache=CACHE, budget=DAILY_BUDGET
     cache.mkdir(parents=True, exist_ok=True)
     have = cached_ranges(cache)
     day, calls = read_usage(cache)
-    todo = [j for j in jobs if covering_file(have.get(j[0], []), j[3], j[4]) is None]
+    def cached(job):
+        fips, _, _, a, b = job
+        days = {a + timedelta(days=i) for i in range((b - a).days + 1)}
+        return days <= covered_days(have.get(fips, []))
+
+    todo = [j for j in jobs if not cached(j)]
     fetched = 0
     try:
         for i, (fips, lat, lon, a, b) in enumerate(todo):
@@ -227,11 +247,11 @@ def hourly_frame(data):
     return df.astype(float)
 
 
-def weather_features(hourly):
-    """Features for the 12 hours after an event starts. hourly: DataFrame of those hours."""
+def weather_features(hourly, suffix=""):
+    """Features for a block of hours. hourly: DataFrame of those hours."""
     t, rain = hourly["temperature_2m"], hourly["rain"]
     ice = (rain > 0) & (t >= ICE_TEMP_LOW) & (t <= ICE_TEMP_HIGH)
-    return {
+    f = {
         "hours_found": int(t.notna().sum()),
         "temp_min_c": t.min(),
         "temp_mean_c": t.mean(),
@@ -241,38 +261,57 @@ def weather_features(hourly):
         "ice_hours": int(ice.sum()),
         "ice_rain_mm": float(rain[ice].sum()),
     }
+    return {k + suffix: v for k, v in f.items()}
+
+
+FEATURE_NAMES = list(weather_features(pd.DataFrame(
+    {v: [0.0] for v in VARIABLES})).keys())
+FEATURE_COLUMNS = ([n + "_before" for n in FEATURE_NAMES]
+                   + [n + "_after" for n in FEATURE_NAMES])
+
+
+def county_hourly(ranges):
+    """All cached hours for one county, as one DataFrame."""
+    frames = [hourly_frame(json.loads(p.read_text())) for _, _, p in ranges]
+    df = pd.concat(frames)
+    return df[~df.index.duplicated()].sort_index()
 
 
 def build_features(events, cache=CACHE):
-    """One row of weather features per event whose hours are in the cache."""
+    """One row of weather features per event whose 24 hours are all in the cache."""
     have = cached_ranges(cache)
-    loaded = {}
     rows = []
-    for ev in events.itertuples():
-        hours = event_hours(ev.start)
-        p = covering_file(have.get(ev.fips_code, []), hours[0].date(), hours[-1].date())
-        if p is None:
+    for fips, g in events.groupby("fips_code", sort=False):
+        ranges = have.get(fips, [])
+        if not ranges:
             continue
-        if p not in loaded:
-            loaded[p] = hourly_frame(json.loads(p.read_text()))
-        f = weather_features(loaded[p].reindex(hours))
-        rows.append({"fips_code": ev.fips_code, "start": ev.start, **f})
-    return pd.DataFrame(rows, columns=["fips_code", "start", "hours_found", "temp_min_c",
-                                       "temp_mean_c", "rain_mm", "snowfall_cm",
-                                       "gust_max_kmh", "ice_hours", "ice_rain_mm"])
+        days = covered_days(ranges)
+        hourly = None
+        for start in g["start"]:
+            before, after = event_hours(start)
+            if not (set(before.date) | set(after.date)) <= days:
+                continue                  # some of its days are not fetched yet
+            if hourly is None:
+                hourly = county_hourly(ranges)
+            rows.append({"fips_code": fips, "start": start,
+                         **weather_features(hourly.reindex(before), "_before"),
+                         **weather_features(hourly.reindex(after), "_after")})
+    return pd.DataFrame(rows, columns=["fips_code", "start", *FEATURE_COLUMNS])
 
 
 # ---------- main ----------
 
-def make_jobs(events, centres):
-    """(fips, lat, lon, start_date, end_date) for every window, in the order given."""
+def make_jobs(events, centres, cache=CACHE):
+    """(fips, lat, lon, start_date, end_date) for every window of days still to fetch."""
+    have = cached_ranges(cache)
     jobs, missing = [], set()
     for fips, g in events.groupby("fips_code", sort=False):
         if fips not in centres:
             missing.add(fips)
             continue
         lat, lon = centres[fips]
-        for a, b in plan_windows(g["start"]):
+        todo = needed_days(g["start"]) - covered_days(have.get(fips, []))
+        for a, b in plan_windows(todo):
             jobs.append((fips, lat, lon, a, b))
     return jobs, missing
 
@@ -303,7 +342,8 @@ def main(argv=None):
         jobs, missing = make_jobs(ev, centres)
         if missing:
             print(f"  {state}: {len(missing)} counties have no Census centre, skipped")
-        print(f"{state}: {len(ev):,} major events, {len(jobs):,} requests", flush=True)
+        print(f"{state}: {len(ev):,} major events, {len(jobs):,} requests still to make",
+              flush=True)
         fetched, cached, stopped = fetch_windows(jobs, budget=args.budget)
         print(f"  {fetched:,} fetched now, {cached:,} already cached", flush=True)
         if stopped:
@@ -316,7 +356,8 @@ def main(argv=None):
     done = feats.merge(major[["fips_code", "start", "state"]], on=["fips_code", "start"])
     print(f"\nWrote weather for {len(feats):,} of {len(major):,} major events to {OUT}")
     print(done.groupby("state").size().rename("events with weather").to_string())
-    print(f"Events with any ice hours: {(feats['ice_hours'] > 0).sum():,}")
+    print(f"Events with ice hours before the start: {(feats['ice_hours_before'] > 0).sum():,}"
+          f"; after: {(feats['ice_hours_after'] > 0).sum():,}")
 
     if stopped:
         print(f"\nStopped: {stopped}. Everything fetched is cached; run the same command "
