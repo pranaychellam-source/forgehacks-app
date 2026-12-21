@@ -2,6 +2,8 @@
 
 Two teammates build this together, each with their own Claude Code, on one GitHub repo. Neither writes code by hand: explain changes in plain words.
 
+Team: Pranay Chellam (GitHub `pranaychellam-source`) and Devyani Shekhawat (GitHub `pinkpancakeee` and `pinkpancakeeee`).
+
 - Pull before starting work, and commit and push when a piece works, so the other person gets it.
 - Never commit `.env` or any API key. The key stays in `.env`, read by `server.js`.
 - Keep it dependency-free unless a feature really needs a package.
