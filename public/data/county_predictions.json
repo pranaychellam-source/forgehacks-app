@@ -1,0 +1,504 @@
+{
+ "is_sample": true,
+ "note": "These hours were picked at random to test the map. They do not describe any real storm.",
+ "counties": [
+  {
+   "fips": "26001",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26003",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26005",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26007",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26009",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26011",
+   "hours_low": 4.0,
+   "hours_typical": 10,
+   "hours_high": 30
+  },
+  {
+   "fips": "26013",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26015",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26017",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26019",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26021",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26023",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26025",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26027",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26029",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26031",
+   "hours_low": 4.0,
+   "hours_typical": 10,
+   "hours_high": 30
+  },
+  {
+   "fips": "26033",
+   "hours_low": 1.2,
+   "hours_typical": 3,
+   "hours_high": 9
+  },
+  {
+   "fips": "26035",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26037",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26039",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26041",
+   "hours_low": 6.0,
+   "hours_typical": 15,
+   "hours_high": 45
+  },
+  {
+   "fips": "26043",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26045",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26047",
+   "hours_low": 1.2,
+   "hours_typical": 3,
+   "hours_high": 9
+  },
+  {
+   "fips": "26049",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26051",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26053",
+   "hours_low": 4.0,
+   "hours_typical": 10,
+   "hours_high": 30
+  },
+  {
+   "fips": "26055",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26057",
+   "hours_low": 6.0,
+   "hours_typical": 15,
+   "hours_high": 45
+  },
+  {
+   "fips": "26059",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26061",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26063",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26065",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26067",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26069",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26071",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26073",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26075",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26077",
+   "hours_low": 6.0,
+   "hours_typical": 15,
+   "hours_high": 45
+  },
+  {
+   "fips": "26079",
+   "hours_low": 6.0,
+   "hours_typical": 15,
+   "hours_high": 45
+  },
+  {
+   "fips": "26081",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26083",
+   "hours_low": 3.2,
+   "hours_typical": 8,
+   "hours_high": 24
+  },
+  {
+   "fips": "26085",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26087",
+   "hours_low": 6.0,
+   "hours_typical": 15,
+   "hours_high": 45
+  },
+  {
+   "fips": "26089",
+   "hours_low": 1.2,
+   "hours_typical": 3,
+   "hours_high": 9
+  },
+  {
+   "fips": "26091",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26093",
+   "hours_low": 8.0,
+   "hours_typical": 20,
+   "hours_high": 60
+  },
+  {
+   "fips": "26095",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26097",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26099",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26101",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26103",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26105",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26107",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26109",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26111",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26113",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26115",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26117",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26119",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26121",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26123",
+   "hours_low": 6.0,
+   "hours_typical": 15,
+   "hours_high": 45
+  },
+  {
+   "fips": "26125",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26127",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26129",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26131",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26133",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26135",
+   "hours_low": 1.2,
+   "hours_typical": 3,
+   "hours_high": 9
+  },
+  {
+   "fips": "26137",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26139",
+   "hours_low": 4.0,
+   "hours_typical": 10,
+   "hours_high": 30
+  },
+  {
+   "fips": "26141",
+   "hours_low": 3.2,
+   "hours_typical": 8,
+   "hours_high": 24
+  },
+  {
+   "fips": "26143",
+   "hours_low": 1.2,
+   "hours_typical": 3,
+   "hours_high": 9
+  },
+  {
+   "fips": "26145",
+   "hours_low": 24.0,
+   "hours_typical": 60,
+   "hours_high": 180
+  },
+  {
+   "fips": "26147",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26149",
+   "hours_low": 36.0,
+   "hours_typical": 90,
+   "hours_high": 270
+  },
+  {
+   "fips": "26151",
+   "hours_low": 12.0,
+   "hours_typical": 30,
+   "hours_high": 90
+  },
+  {
+   "fips": "26153",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26155",
+   "hours_low": 3.2,
+   "hours_typical": 8,
+   "hours_high": 24
+  },
+  {
+   "fips": "26157",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26159",
+   "hours_low": 4.0,
+   "hours_typical": 10,
+   "hours_high": 30
+  },
+  {
+   "fips": "26161",
+   "hours_low": 2.0,
+   "hours_typical": 5,
+   "hours_high": 15
+  },
+  {
+   "fips": "26163",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  },
+  {
+   "fips": "26165",
+   "hours_low": 16.0,
+   "hours_typical": 40,
+   "hours_high": 120
+  }
+ ]
+}

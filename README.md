@@ -23,6 +23,19 @@ lasts, whether that is enough, and each row's source and note. The server runs t
 Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherwise, so Python 3
 is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
 
+### County map
+
+With the app running, open http://localhost:3000/map.html. It colors each Michigan county by its
+likely outage length, and hovering or picking a county shows the hours.
+
+**The map's numbers are fake for now**, and the page says so in a banner. It reads two files:
+
+- `public/data/county_predictions.json`: the hours for each county. `python3 -m src.county_predictions`
+  writes the fake ones. The model's export will replace this file by calling
+  `write_predictions(..., is_sample=False)`, and the banner then goes away by itself.
+- `public/data/county_shapes.json`: the county outlines, from US Census Bureau boundaries packaged
+  by us-atlas. It only needs rebuilding to draw another state (see the top of `src/county_shapes.py`).
+
 ## Run the data and model code
 
 ```bash
