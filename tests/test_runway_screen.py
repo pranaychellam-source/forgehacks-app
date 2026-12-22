@@ -50,6 +50,7 @@ def test_every_result_ends_with_the_911_line_and_never_says_stay_home():
     ("nope", "jackery_explorer_1000", 1, 2),
     ("home_o2_everflo", "nope", 1, 2),
     ("jackery_explorer_1000", "home_o2_everflo", 1, 2),  # swapped kinds
+    ("home_o2_everflo", "inogen_g5_single", 1, 2),  # battery does not fit
     ("home_o2_everflo", "jackery_explorer_1000", 5, 2),  # low above high
     ("home_o2_everflo", "jackery_explorer_1000", -1, 2),
 ])
@@ -67,3 +68,33 @@ def test_command_line(monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.StringIO("{}"))
     assert rs.main(["x", "result"]) == 1
     assert "error" in json.loads(capsys.readouterr().out)
+
+
+def test_each_machine_is_only_offered_batteries_that_fit():
+    stations = {"jackery_explorer_1000", "ecoflow_river2_pro"}
+    extra = {"poc_inogen_g5": {"inogen_g5_single", "inogen_g5_double"},
+             "cpap_airsense11": {"medistrom_pilot24_lite"},
+             "vent_astral150": {"astral_internal"}}
+    for d in rs.options()["devices"]:
+        assert set(d["battery_ids"]) == stations | extra.get(d["id"], set()), d["id"]
+
+
+def test_result_accepts_exactly_the_offered_pairs():
+    opts = rs.options()
+    for d in opts["devices"]:
+        for b in opts["batteries"]:
+            if b["id"] in d["battery_ids"]:
+                assert rs.result(d["id"], b["id"], 1, 2)["hours"] > 0
+            else:
+                with pytest.raises(ValueError, match="cannot power"):
+                    rs.result(d["id"], b["id"], 1, 2)
+
+
+def test_battery_with_blank_works_with_fits_nothing():
+    assert not rs.works_together({"id": "x"}, {"works_with": ""})
+
+
+def test_short_backup_has_a_warning_title():
+    assert set(rs.STATUS_TITLE) == set(rs.STATUS_TEXT)
+    for status, title in rs.STATUS_TITLE.items():
+        assert title.startswith("Warning") == (status != "covered")

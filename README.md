@@ -17,9 +17,14 @@ Built for Michigan, works for any US county. Built at ForgeHacks, December 2026 
 2. Copy `.env.example` to `.env` and paste your Gemini API key (free at https://aistudio.google.com).
 3. Run `npm start` and open http://localhost:3000.
 
-The page is the backup runway screen: pick a machine and a battery from `data/devices.csv`, type
-the outage range (until the county prediction is built), and it shows how many hours the battery
-lasts, whether that is enough, and each row's source and note. The server runs the arithmetic in
+The page is the backup runway screen. Pick a machine, a battery and a Michigan county, and it shows
+"Your backup lasts about X hours. This outage may last Y to Z hours", with a clear warning when the
+backup is shorter than the longest likely outage. It also shows each row's source and note.
+Machines and batteries come from `data/devices.csv`. Only batteries that work with the chosen
+machine are offered, and the server refuses any other pair: the `works_with` column says `any` for
+power stations with a wall-type outlet, or lists the machine ids the battery fits, separated by `;`.
+Outage hours come from `public/data/county_predictions.json`. **They are fake for now**, and the
+page says so. The server runs the arithmetic in
 Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherwise, so Python 3
 is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
 
@@ -28,11 +33,11 @@ is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives 
 With the app running, open http://localhost:3000/map.html. It colors each Michigan county by its
 likely outage length, and hovering or picking a county shows the hours.
 
-**The map's numbers are fake for now**, and the page says so in a banner. It reads two files:
+**The map's numbers are fake for now**, and the page says so in a banner. Both pages read these two files:
 
 - `public/data/county_predictions.json`: the hours for each county. `python3 -m src.county_predictions`
   writes the fake ones. The model's export will replace this file by calling
-  `write_predictions(..., is_sample=False)`, and the banner then goes away by itself.
+  `write_predictions(..., is_sample=False)`, and the banners then go away by themselves.
 - `public/data/county_shapes.json`: the county outlines, from US Census Bureau boundaries packaged
   by us-atlas. It only needs rebuilding to draw another state (see the top of `src/county_shapes.py`).
 

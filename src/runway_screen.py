@@ -19,6 +19,11 @@ DEVICES_CSV = Path(__file__).parent.parent / "data" / "devices.csv"
 # Fixed wording, written by us and never by the language model. Every plan and result ends
 # with EMERGENCY_LINE. No message for "runs_out" or "at_risk" may tell someone to stay home.
 EMERGENCY_LINE = "If someone has trouble breathing or their equipment stops working, call 911 now."
+STATUS_TITLE = {
+    "runs_out": "Warning: your backup is too short",
+    "at_risk": "Warning: your backup may be too short",
+    "covered": "Your backup should be long enough",
+}
 STATUS_TEXT = {
     "runs_out": ("Your backup is likely to run out before the power comes back. "
                  "Plan now to move to a place with power, such as a shelter, a hospital or a "
@@ -41,15 +46,28 @@ def cautious_watts(row):
     return float(row["watts_max"] or row["watts_typical"])
 
 
+def works_together(device, battery):
+    """Whether this battery can power this machine, from the battery's works_with column.
+
+    "any" is a power station with a wall-type outlet. Otherwise it lists the ids of the only
+    machines the battery fits, separated by ";". A blank means none, so a battery added without
+    this filled in is never offered.
+    """
+    allowed = battery["works_with"].split(";")
+    return allowed == ["any"] or device["id"] in allowed
+
+
 def _public(row):
     return {"id": row["id"], "name": row["name"], "category": row["category"],
             "source_url": row["source_url"], "notes": row["notes"]}
 
 
 def options(rows=None):
-    """Lists for the two dropdowns."""
+    """Lists for the two dropdowns. Each device names the batteries that can power it."""
     rows = rows if rows is not None else load_rows()
-    devices = [dict(_public(r), watts=cautious_watts(r)) for r in rows if r["kind"] == "device"]
+    devices = [dict(_public(r), watts=cautious_watts(r),
+                    battery_ids=[b["id"] for b in rows if b["kind"] == "battery" and works_together(r, b)])
+               for r in rows if r["kind"] == "device"]
     batteries = [dict(_public(r), watt_hours=float(r["watt_hours"]))
                  for r in rows if r["kind"] == "battery"]
     return {"devices": devices, "batteries": batteries}
@@ -64,6 +82,8 @@ def result(device_id, battery_id, outage_low, outage_high, rows=None):
         raise ValueError("Unknown machine")
     if not battery or battery["kind"] != "battery":
         raise ValueError("Unknown battery")
+    if not works_together(device, battery):
+        raise ValueError(f"The {battery['name']} cannot power the {device['name']}")
     low, high = float(outage_low), float(outage_high)
     if low < 0:
         raise ValueError("Outage hours must be zero or more")
@@ -75,6 +95,7 @@ def result(device_id, battery_id, outage_low, outage_high, rows=None):
     return {
         "hours": hours,
         "status": status,
+        "title": STATUS_TITLE[status],
         "message": STATUS_TEXT[status],
         "emergency_line": EMERGENCY_LINE,
         "watts_used": watts,

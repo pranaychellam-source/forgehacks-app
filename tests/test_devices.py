@@ -45,3 +45,12 @@ def test_known_example():
     hours = runway_hours(float(rows["jackery_explorer_1000"]["watt_hours"]),
                          cautious_watts(rows["home_o2_everflo"]))
     assert 2.3 < hours < 2.5
+
+
+def test_works_with_names_real_devices():
+    devices = {r["id"] for r in ROWS if r["kind"] == "device"}
+    for r in ROWS:
+        if r["kind"] == "device":
+            assert not r["works_with"], r["id"]
+        else:
+            assert r["works_with"] == "any" or set(r["works_with"].split(";")) <= devices, r["id"]

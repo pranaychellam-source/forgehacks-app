@@ -8,11 +8,14 @@
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.5; }
     label { display: block; margin-top: 1rem; font-weight: 600; }
     select, input { width: 100%; font: inherit; padding: .5rem; box-sizing: border-box; }
-    .row { display: flex; gap: 1rem; } .row > div { flex: 1; }
+    #sample { background: #fff1c9; border: 2px solid #8a5a00; border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; }
+    [hidden] { display: none !important; }
+    .fake { color: #8a5a00; font-weight: 600; }
     .hint { color: #555; font-size: .9rem; margin: .25rem 0 0; }
-    button { margin-top: 1.2rem; padding: .6rem 1.2rem; font: inherit; cursor: pointer; }
+    button { display: block; margin-top: 1.2rem; padding: .6rem 1.2rem; font: inherit; cursor: pointer; }
     #out { margin-top: 1.5rem; }
-    .big { font-size: 2rem; font-weight: 700; margin: 0; }
+    .big { font-size: 1.6rem; font-weight: 700; margin: 0; line-height: 1.3; }
+    .status h2 { margin: 0; font-size: 1.3rem; } .runs_out h2, .at_risk h2 { color: #b00020; }
     .status { padding: .8rem 1rem; border-radius: 6px; margin: 1rem 0; }
     .runs_out, .at_risk { background: #fde8e8; border-left: 5px solid #b00020; }
     .covered { background: #e6f4ea; border-left: 5px solid #1e7e34; }
@@ -24,6 +27,7 @@
 </head>
 <body>
   <h1>How long will your backup last?</h1>
+  <div id="sample" role="note" hidden><strong>FAKE OUTAGE NUMBERS.</strong> <span id="note">These are placeholders for testing, not predictions.</span></div>
   <p>Pick the machine and the battery you have. We work out how many hours it can run and
     compare that with how long the outage may last.</p>
 
@@ -31,26 +35,38 @@
   <select id="device"></select>
   <label for="battery">Backup battery</label>
   <select id="battery"></select>
+  <p class="hint">Only batteries that work with this machine are listed.</p>
 
-  <div class="row">
-    <div><label for="low">Outage: shortest likely (hours)</label><input id="low" type="number" min="0" step="any" value="10"></div>
-    <div><label for="high">Outage: longest likely (hours)</label><input id="high" type="number" min="0" step="any" value="40"></div>
-  </div>
-  <p class="hint">For now, type the outage range yourself. The county prediction will fill this in once the model is built.</p>
+  <label for="county">Michigan county</label>
+  <select id="county"><option value="">Pick a county</option></select>
+  <p class="hint">This fills in how long the outage may last. <a href="map.html">See every county on the map</a></p>
 
-  <button id="go">Work it out</button>
+  <button id="go" disabled>Work it out</button>
   <div id="out" aria-live="polite"></div>
 
   <footer>Not an official warning and not medical advice. In an emergency, call 911.</footer>
 
-  <script>
+  <script type="module">
+    import { hoursText, isSample, joinCounties } from "./map-logic.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
+    let devices, batteries, counties, fake = true;
+    let asked = 0; // goes up whenever a choice changes, so a late answer to an old choice is dropped
 
-    function fill(select, items) {
-      for (const it of items) select.append(new Option(it.name, it.id));
+    async function load(url) {
+      const r = await fetch(url, { cache: "no-store" });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || `could not load ${url} (${r.status})`);
+      return data;
     }
+
+    function fillBatteries() {
+      const ids = devices.find((d) => d.id === $("device").value).battery_ids;
+      $("battery").replaceChildren(...batteries.filter((b) => ids.includes(b.id)).map((b) => new Option(b.name, b.id)));
+    }
+
+    function clearResult() { asked++; $("out").replaceChildren(); }
 
     function source(label, item) {
       const p = el("p", "source");
@@ -61,39 +77,54 @@
       return p;
     }
 
-    function show(r) {
+    function show(r, county) {
       const out = $("out"); out.replaceChildren();
-      out.append(el("p", "big", `About ${fmt(r.hours)} hours of backup`));
-      out.append(el("p", null, `Predicted outage: ${fmt(r.outage_low)} to ${fmt(r.outage_high)} hours.`));
+      out.append(el("p", "big", `Your backup lasts about ${hoursText(r.hours)}. ` +
+        `This outage may last ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}.`));
+      out.append(el("p", null, `${county.name} County. A typical outage here: about ${hoursText(county.prediction.hours_typical)}.`));
+      if (fake) out.append(el("p", "fake", "The outage hours are fake, for testing only. Do not use them to make a decision."));
       const box = el("div", "status " + r.status);
-      box.append(el("p", null, r.message), el("p", "emergency", r.emergency_line));
+      box.append(el("h2", null, r.title), el("p", null, r.message), el("p", "emergency", r.emergency_line));
       out.append(box);
       out.append(el("p", "hint",
         `How we worked it out: ${fmt(r.watt_hours)} Wh battery × ${Math.round(r.efficiency * 100)}% ` +
-        `(our assumption for power lost in the inverter) ÷ ${fmt(r.watts_used)} W, the machine's highest listed draw.`));
+        `(our assumption for power lost in the inverter) ÷ ${fmt(r.watts_used)} W, the highest draw we have for the machine. ` +
+        `We compare that with the longest likely outage, to be careful.`));
       out.append(source("Machine", r.device), source("Battery", r.battery));
     }
 
-    function fail(msg) { const out = $("out"); out.replaceChildren(el("p", "error", "Something went wrong: " + msg)); }
+    function fail(msg) { $("out").replaceChildren(el("p", "error", msg)); }
 
-    (async () => {
-      try {
-        const r = await fetch("/api/runway/options"); const data = await r.json();
-        if (!r.ok) throw new Error(data.error);
-        fill($("device"), data.devices); fill($("battery"), data.batteries);
-      } catch (e) { fail(e.message); }
-    })();
+    try {
+      const [options, shapes, predictions] = await Promise.all(
+        ["/api/runway/options", "data/county_shapes.json", "data/county_predictions.json"].map(load));
+      ({ devices, batteries } = options);
+      counties = joinCounties(shapes, predictions).sort((a, b) => a.name.localeCompare(b.name));
+      fake = isSample(predictions);
+      $("sample").hidden = !fake;
+      if (fake && predictions.note) $("note").textContent = predictions.note;
+      $("device").append(...devices.map((d) => new Option(d.name, d.id)));
+      $("county").append(...counties.map((c) => new Option(c.name, c.fips)));
+      fillBatteries();
+      $("device").onchange = () => { fillBatteries(); clearResult(); };
+      $("battery").onchange = $("county").onchange = clearResult;
+      $("go").disabled = false;
+    } catch (e) { fail("The page could not load: " + e.message); }
 
     $("go").onclick = async () => {
-      const btn = $("go"); btn.disabled = true;
+      clearResult();
+      const mine = asked;
+      const county = counties.find((c) => c.fips === $("county").value);
+      if (!county) return fail("Pick your county first.");
+      if (!county.prediction) return fail(`There is no prediction for ${county.name} County yet.`);
       try {
         const body = { device_id: $("device").value, battery_id: $("battery").value,
-                       outage_low: Number($("low").value), outage_high: Number($("high").value) };
+                       outage_low: county.prediction.hours_low, outage_high: county.prediction.hours_high };
         const r = await fetch("/api/runway", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const data = await r.json();
         if (!r.ok) throw new Error(data.error);
-        show(data);
-      } catch (e) { fail(e.message); } finally { btn.disabled = false; }
+        if (mine === asked) show(data, county);
+      } catch (e) { if (mine === asked) fail("Something went wrong: " + e.message); }
     };
   </script>
 </body>
