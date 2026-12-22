@@ -1,18 +1,42 @@
 // The county map's decisions, kept apart from the page so they can be tested (tests/map-logic.test.mjs).
 
-// Longest wait is darkest. `below` is the first number of hours that belongs to the next band.
-export const BANDS = [
-  { below: 6, label: "Under 6 hours", color: "#cce3fd" },
-  { below: 12, label: "6 to 12 hours", color: "#84b9f3" },
-  { below: 24, label: "12 to 24 hours", color: "#338ced" },
-  { below: 48, label: "1 to 2 days", color: "#1b64be" },
-  { below: Infinity, label: "2 days or more", color: "#0e3d7e" },
-];
 export const NO_DATA = { label: "No prediction", color: "#dddddd" };
 
-export function bandFor(hours) {
-  if (typeof hours !== "number" || !(hours >= 0)) return NO_DATA;
-  return BANDS.find((b) => hours < b.below);
+// View 1. The same rule as LONG_OUTAGE_HOURS in src/runway.py: a high number over this many hours
+// brings the "could last many days" warning.
+export const WARNING_HOURS = 24;
+export const WARNED = { label: "Warned: could last many days (high number over 24 hours)", color: "#c2410c" };
+export const NOT_WARNED = { label: "No such warning (high number 24 hours or less)", color: "#5598e7" };
+
+// View 2. Longest is darkest. `below` is the first number of hours that belongs to the next band.
+const DAY = 24, WEEK = 7 * DAY;
+export const ACTUAL_BANDS = [
+  { below: DAY, label: "Under 1 day", color: "#84b9f3" },
+  { below: 3 * DAY, label: "1 to 3 days", color: "#4f97e8" },
+  { below: WEEK, label: "3 days to 1 week", color: "#2a74d0" },
+  { below: 2 * WEEK, label: "1 to 2 weeks", color: "#1b55a3" },
+  { below: Infinity, label: "2 weeks or more", color: "#0c3168" },
+];
+
+const isHours = (n) => typeof n === "number" && n >= 0;
+
+export function warningBand(prediction) {
+  const high = prediction?.hours_high;
+  if (!isHours(high)) return NO_DATA;
+  return high > WARNING_HOURS ? WARNED : NOT_WARNED;
+}
+
+export function actualBand(prediction) {
+  const hours = prediction?.hours_actual;
+  return isHours(hours) ? ACTUAL_BANDS.find((b) => hours < b.below) : NO_DATA;
+}
+
+// How the warning did, counted from the same rows the map colors.
+export function warningSummary(rows) {
+  const warned = (r) => warningBand(r) === WARNED;
+  const long = rows.filter((r) => r.hours_actual > WEEK);
+  return `Of the ${long.length} counties where power was out for over a week, ${long.filter(warned).length} got our ` +
+    `\u201ccould last many days\u201d warning. Overall, ${rows.filter(warned).length} of ${rows.length} counties got it.`;
 }
 
 // Show the fake-numbers banner unless the file clearly says the numbers are real.
@@ -42,8 +66,5 @@ export function hoursText(hours) {
 
 export function joinCounties(shapes, predictions) {
   const byFips = new Map(predictions.counties.map((p) => [p.fips, p]));
-  return shapes.counties.map((c) => {
-    const p = byFips.get(c.fips) || null;
-    return { ...c, prediction: p, band: bandFor(p?.hours_typical) };
-  });
+  return shapes.counties.map((c) => ({ ...c, prediction: byFips.get(c.fips) || null }));
 }

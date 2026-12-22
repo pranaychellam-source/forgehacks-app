@@ -6,6 +6,7 @@ import pytest
 
 from src import county_predictions as cp
 from src import county_shapes as cs
+from src.runway import LONG_OUTAGE_HOURS
 
 
 def tiny_topology():
@@ -72,6 +73,11 @@ def test_bad_rows_are_refused(change):
         cp.check_rows([{**good, **change}])
     with pytest.raises(ValueError):
         cp.check_rows([good, good])
+
+
+def test_map_warns_at_the_same_hours_as_the_backup_screen():
+    js = (cs.ROOT / "public" / "map-logic.js").read_text()
+    assert f"WARNING_HOURS = {LONG_OUTAGE_HOURS};" in js
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="Node.js is not installed")

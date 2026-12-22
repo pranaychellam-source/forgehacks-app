@@ -1,15 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BANDS, NO_DATA, actualText, bandFor, banner, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm } from "../public/map-logic.js";
+import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "../public/map-logic.js";
 
 test("each boundary falls in the longer band", () => {
-  const cases = [[0, 0], [5.9, 0], [6, 1], [12, 2], [23.9, 2], [24, 3], [48, 4], [500, 4]];
-  for (const [hours, i] of cases) assert.equal(bandFor(hours), BANDS[i], `${hours} hours`);
+  const cases = [[0, 0], [23.9, 0], [24, 1], [72, 2], [167.9, 2], [168, 3], [335.9, 3], [336, 4], [830, 4]];
+  for (const [hours, i] of cases) assert.equal(actualBand({ hours_actual: hours }), ACTUAL_BANDS[i], `${hours} hours`);
+});
+
+test("only a high number over 24 hours is a many-days warning", () => {
+  assert.equal(warningBand({ hours_high: 24 }), NOT_WARNED);
+  assert.equal(warningBand({ hours_high: 24.1 }), WARNED);
 });
 
 test("missing or broken hours are never colored as a short outage", () => {
-  for (const bad of [undefined, null, NaN, -1, "5"]) assert.equal(bandFor(bad), NO_DATA);
+  for (const bad of [undefined, null, NaN, -1, "5"]) {
+    assert.equal(actualBand({ hours_actual: bad }), NO_DATA);
+    assert.equal(warningBand({ hours_high: bad }), NO_DATA);
+  }
+  assert.equal(actualBand(null), NO_DATA);
+  assert.equal(warningBand(null), NO_DATA);
+});
+
+test("the summary counts long outages, how many were warned, and warnings overall", () => {
+  const rows = [[30, 169], [20, 400], [30, 168], [10, 5]].map(([hours_high, hours_actual]) => ({ hours_high, hours_actual }));
+  assert.equal(warningSummary(rows), "Of the 2 counties where power was out for over a week, 1 got our " +
+    "“could last many days” warning. Overall, 2 of 4 counties got it.");
+});
+
+test("the published file gives the counts in docs/results.md", () => {
+  const file = JSON.parse(readFileSync(new URL("../public/data/county_predictions.json", import.meta.url), "utf8"));
+  const line = warningSummary(file.counties);
+  assert.match(line, /Of the 12 counties .* 12 got our/);
+  assert.match(line, /50 of 57 counties got it/);
 });
 
 test("the fake banner only goes away when the file says the numbers are real", () => {
@@ -43,8 +66,7 @@ test("a county without a prediction stays on the map", () => {
   const shapes = { counties: [{ fips: "26001", name: "A" }, { fips: "26003", name: "B" }] };
   const [a, b] = joinCounties(shapes, { counties: [{ fips: "26003", hours_typical: 30 }] });
   assert.equal(a.prediction, null);
-  assert.equal(a.band, NO_DATA);
-  assert.equal(b.band, BANDS[3]);
+  assert.equal(b.prediction.hours_typical, 30);
 });
 
 test("hours read naturally", () => {

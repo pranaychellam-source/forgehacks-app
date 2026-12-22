@@ -38,8 +38,10 @@ written by AI. The server's log says why each try failed.
 
 ### County map
 
-With the app running, open http://localhost:3000/map.html. It colors each Michigan county by its
-likely outage length, and hovering or picking a county shows the hours.
+With the app running, open http://localhost:3000/map.html. A switch picks what colors
+each Michigan county: "What our model warned" (was the high number over 24 hours, our "could last many
+days" warning) or "What really happened" (how long the power was out). A line above it, counted from
+the same data, says how often the warning was given. Picking a county shows all its hours.
 
 **Both pages replay the March 2025 ice storm. They are not a live forecast**, and a banner says so.
 Next to each prediction they show how long the power was really out. Both pages read these two files:

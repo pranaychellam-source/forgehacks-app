@@ -150,6 +150,8 @@ longest major outage in those days, next to how long the power was really out.
 
 - **In 47 of the 57 counties, the power was out longer than the high number.** The other 10 ended
   inside the range, and none ended before the low number.
+- **The "could last many days" warning (high number over 24 hours) reached all 12 counties that were
+  out for over a week.** But 50 of the 57 counties got it, so it did not show which would be out longest.
 - The highest number for any county was 93 hours. Twelve counties were out for over 400 hours.
 - 31 of the 57 counties had no ice in their weather data. They are in the south and lost power on
   March 30 and 31, after the ice storm began in the north.
