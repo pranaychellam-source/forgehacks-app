@@ -19,7 +19,10 @@ Built for Michigan, works for any US county. Built at ForgeHacks, December 2026 
 
 The page is the backup runway screen. Pick a machine, a battery and a Michigan county, and it shows
 "Your backup lasts about X hours. This outage may last Y to Z hours", with a clear warning when the
-backup is shorter than the longest likely outage. It also shows each row's source and note.
+backup is shorter than the longest likely outage. The high number is not a safe upper limit, so the
+page never says the backup is enough or that staying home is safe. Over 24 hours it warns that the
+outage could last many days and says to arrange a place with power now. Otherwise, a backup that
+outlasts the high number still gets "outages can last longer", so have a place to go. It also shows each row's source and note.
 Machines and batteries come from `data/devices.csv`. Only batteries that work with the chosen
 machine are offered, and the server refuses any other pair: the `works_with` column says `any` for
 power stations with a wall-type outlet, or lists the machine ids the battery fits, separated by `;`.
@@ -140,8 +143,9 @@ Design rule: the language model writes only words; every number comes from data 
 - **AI-written plan** (`src/plan.py`, `/api/plan` in `server.js`). After the runway result, Gemini
   writes four to six steps for the family. The prompt names only the kind of machine and battery,
   the county and whether the backup will last; it contains no numbers. What comes back is checked
-  in Python before anyone sees it: any digit (in any script) or, when the backup may run out, any
-  "stay home / shelter in place / ride it out" wording rejects the whole plan. The 911 line under
+  in Python before anyone sees it: any digit (in any script), or any wording like
+  "stay home", "shelter in place", "ride it out" or "long enough", rejects the whole plan, however
+  long the backup lasts. The 911 line under
   the steps is fixed text from our code, never from the model. Tests: `tests/test_plan.py`.
 - **Outage prediction model:** to be written.
 

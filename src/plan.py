@@ -2,7 +2,8 @@
 
 The model only writes words. We give it no numbers, and any digit in its answer is rejected,
 so every number on screen still comes from our code. The 911 line is added by us, never by the
-model. When the backup may run out, a plan that tells someone to stay home is rejected.
+model. A plan that tells someone to stay home, or that their backup is long enough, is always
+rejected, because an outage can outlast the predicted range.
 
 The web server (server.js) runs this as a helper, around its call to Gemini:
 
@@ -24,8 +25,19 @@ DIGIT = re.compile(r"\d")
 # Never reassure: the predicted range can be badly wrong in a big storm.
 ALL_CLEAR = re.compile(r"\byou(?:'re| are| will be|'ll be) (?:safe|fine|ok(?:ay)?)\b|\bno need to (?:worry|leave|go)\b", re.IGNORECASE)
 STAY_HOME = re.compile(
-    r"\b(stay|remain|wait|ride (it|this) out|shelter)\b[^.!?\n]{0,25}\b(home|house|in place|put|where you are|inside)\b"
-    r"|\bride (it|this) out\b",
+    r"\b(stay|remain|wait|shelter)(ing)?\b[^.!?\n]{0,25}\b(home|house|in place|put|where you are|inside|indoors)\b"
+    r"|\brid(e|ing) (it|this) out\b"
+    r"|\b(safe|fine|okay) (at|in your) home\b"
+    r"|(\bno|\bnot|n['’]t) (need|have) to (leave|move|go|evacuate)\b"
+    r"|\blong enough\b",
+    re.IGNORECASE,
+)
+# Good advice that looks like the above, taken out before the check: going to someone else's home,
+# and warning that the backup will "not last long enough".
+ALLOWED = re.compile(
+    r"\b(friend|relative|neighbou?r|family member|loved one)s?['’]s? (home|house)\b"
+    r"|\bhome of an? (friend|relative|neighbou?r|family member|loved one)\b"
+    r"|(\bnot|n['’]t) (last |be )?long enough\b",
     re.IGNORECASE,
 )
 
@@ -39,18 +51,20 @@ KIND = {
 SITUATION = {
     "runs_out": "Their backup battery will most likely run out before the power comes back.",
     "at_risk": "Their backup battery may run out before the power comes back.",
-    "covered": "Their backup battery should outlast the predicted outage, but big storms can last much longer than predicted.",
+    "many_days": "The outage could last many days, longer than their backup battery.",
+    "covered": "Their backup battery covers the likely outage, but outages can last longer than predicted.",
 }
 MUST = {
     "runs_out": "The plan must tell them to move early to a place with power, such as a hospital, "
-                "a warming centre or shelter, or a friend's home with power, before the battery runs low. "
-                "Never suggest staying home or waiting it out.",
+                "a warming centre or shelter, or a friend's home with power, before the battery runs low.",
     "at_risk": "The plan must tell them to get ready to move to a place with power, such as a hospital, "
-               "a warming centre or shelter, or a friend's home with power, and to go before the battery runs low. "
-               "Never suggest staying home or waiting it out.",
-    "covered": "The plan should help them keep the backup charged, choose now where they would go, such as a "
-               "hospital, a warming centre or shelter, or a friend's home with power, and go there if the outage "
-               "goes on longer than expected or the battery runs low. Never tell them they are safe.",
+               "a warming centre or shelter, or a friend's home with power, and to go before the battery runs low.",
+    "many_days": "The plan must warn that the outage could last many days, and tell them to arrange a place "
+                 "with power now, such as a hospital, a warming centre or shelter, or a friend's home with "
+                 "power, and to go before the battery runs low.",
+    "covered": "The plan must tell them to keep the backup charged, to choose a place with power they can go "
+               "to, such as a hospital, a warming centre or shelter, or a friend's home with power, and to go "
+               "there before the battery runs low.",
 }
 
 
@@ -70,6 +84,9 @@ def build_prompt(r, county):
         f"They live in {county} County, Michigan. {SITUATION[r['status']]}\n\n"
         "Write a short, calm plan of four to six steps they can follow now, while phones still work. "
         f"{MUST[r['status']]}\n\n"
+        "Never suggest staying home or waiting it out, and never say the backup is long enough "
+        "or that they are safe. "
+        "Do not mention staying or waiting at home at all, not even to warn against it.\n\n"
         "Rules: one step per line, each line starting with \"- \". Plain words a worried person can "
         "follow. Do not write any numbers, digits, times, phone numbers or amounts. Do not give medical "
         "advice or change any medical settings; say to ask their doctor or equipment supplier instead. "
@@ -89,8 +106,8 @@ def check_plan(text, status):
         raise ValueError("The plan contained numbers")
     if ALL_CLEAR.search(text):
         raise ValueError("The plan said they are safe")
-    if status != "covered" and STAY_HOME.search(text):
-        raise ValueError("The plan suggested staying home")
+    if STAY_HOME.search(ALLOWED.sub("", text)):
+        raise ValueError("The plan suggested staying home or relying on the backup")
     steps = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in text.splitlines()]
     steps = [s.replace("**", "") for s in steps if s]
     return {"steps": steps, "emergency_line": EMERGENCY_LINE}

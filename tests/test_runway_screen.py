@@ -37,13 +37,41 @@ def test_status_follows_runs_out_first(low, high, status):
     assert rs.result("home_o2_everflo", "jackery_explorer_1000", low, high)["status"] == status
 
 
-def test_every_result_ends_with_the_911_line_and_never_says_stay_home():
-    for status, text in rs.STATUS_TEXT.items():
-        if status != "covered":
-            assert "stay home" not in text.lower()
-            assert "move to a place with power" in text
-    r = rs.result("home_o2_everflo", "jackery_explorer_1000", 10, 40)
-    assert "911" in r["emergency_line"]
+def test_no_result_says_the_backup_is_enough_or_to_stay_home():
+    for status in rs.STATUS_TEXT:
+        words = (rs.STATUS_TITLE[status] + ". " + rs.STATUS_TEXT[status]).lower()
+        assert "long enough" not in words and "stay" not in words and "safe" not in words
+        assert "place with power" in words
+    assert "911" in rs.result("home_o2_everflo", "jackery_explorer_1000", 10, 40)["emergency_line"]
+
+
+def result_with_backup_hours(hours, low, high):
+    """A real machine on a made-up battery that runs it for this many hours."""
+    rows = [dict(r) for r in rs.load_rows()]
+    for r in rows:
+        if r["id"] == "jackery_explorer_1000":
+            r["watt_hours"] = hours * 350 / rs.INVERTER_EFFICIENCY
+    return rs.result("home_o2_everflo", "jackery_explorer_1000", low, high, rows)
+
+
+def test_cheboygan_ice_storm_with_a_100_hour_backup_still_warns():
+    # The model's range was 3 to 91 hours; the outage really lasted 566.
+    r = result_with_backup_hours(100, 3, 91)
+    assert r["hours"] == pytest.approx(100) and r["status"] == "many_days"
+    assert r["title"].startswith("Warning")
+    assert "could last many days" in r["message"] and "Arrange a place with power now" in r["message"]
+
+
+@pytest.mark.parametrize("backup", [1, 10, 100])
+def test_many_days_warning_depends_only_on_the_high_number(backup):
+    assert "many days" in result_with_backup_hours(backup, 3, 24.5)["message"]
+    assert "many days" not in result_with_backup_hours(backup, 3, 24)["message"]
+
+
+def test_short_outage_with_enough_backup_still_says_have_a_place_to_go():
+    r = result_with_backup_hours(100, 3, 20)
+    assert r["status"] == "covered"
+    assert "covers the likely outage, but outages can last longer" in r["message"]
 
 
 @pytest.mark.parametrize("args", [

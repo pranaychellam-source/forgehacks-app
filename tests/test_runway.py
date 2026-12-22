@@ -18,8 +18,11 @@ def test_runway_rejects_bad_input():
 @pytest.mark.parametrize("runway,low,high,expected", [
     (5, 10, 40, "runs_out"),
     (20, 10, 40, "at_risk"),
-    (50, 10, 40, "covered"),
-    (40, 10, 40, "covered"),
+    (50, 10, 40, "many_days"),
+    (40, 10, 40, "many_days"),
+    (100, 3, 91, "many_days"),   # Cheboygan, March 2025: really lasted 566 hours
+    (30, 10, 24.1, "many_days"),
+    (30, 10, 24, "covered"),
 ])
 def test_runs_out_first(runway, low, high, expected):
     assert runs_out_first(runway, low, high) == expected

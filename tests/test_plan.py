@@ -29,18 +29,35 @@ def test_any_digit_is_rejected(text):
         plan.check_plan(text, "covered")
 
 
+@pytest.mark.parametrize("status", ["runs_out", "at_risk", "many_days", "covered"])
 @pytest.mark.parametrize("text", [
     "- Stay home and keep warm.", "- It is fine to stay at home.", "- Shelter in place.",
     "- Stay put until crews arrive.", "- Ride it out with blankets.", "- Remain in your house.",
+    "- Staying at home is best.", "- You are safe at home.", "- You don't need to leave.",
+    "- Your backup should be long enough.", "- Stay home, not at a friend's home.",
 ])
-def test_stay_home_is_rejected_when_backup_may_run_out(text):
-    for status in ("runs_out", "at_risk"):
-        with pytest.raises(ValueError, match="staying home"):
-            plan.check_plan(text, status)
+def test_stay_home_is_rejected_for_every_result(text, status):
+    with pytest.raises(ValueError, match="staying home|they are safe"):
+        plan.check_plan(text, status)
 
 
-def test_moving_somewhere_is_allowed():
-    plan.check_plan("- Go to a friend's home with power before the battery runs low.", "runs_out")
+@pytest.mark.parametrize("text", [
+    "- Go to a friend's home with power before the battery runs low.",
+    "- Pick a shelter or a friend's home with power.", "- Ask to stay at a relative’s house.",
+    "- Go to a hospital, a shelter, or the home of a friend who has electricity.",
+    "- Your backup battery will not last long enough.",
+])
+def test_moving_somewhere_is_allowed(text):
+    plan.check_plan(text, "many_days")
+
+
+@pytest.mark.parametrize("low,high,status", [(10, 40, "runs_out"), (1, 40, "at_risk"),
+                                             (0, 2, "covered"), (0, 91, "many_days")])
+def test_every_prompt_forbids_staying_home_and_asks_for_a_place_with_power(low, high, status):
+    r = dict(result("home_o2_everflo", "jackery_explorer_1000", low, high), status=status)
+    p = plan.build_prompt(r, "Cheboygan")
+    assert "Never suggest staying home" in p and "place with power" in p
+    assert not plan.DIGIT.search(p)
 
 
 @pytest.mark.parametrize("text", ["", "   ", "x" * 2000, None])

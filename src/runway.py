@@ -8,6 +8,10 @@ Plain arithmetic, no AI. Every assumption is a named constant so it can be shown
 # figure for the specific battery when one is available.
 INVERTER_EFFICIENCY = 0.85
 
+# Above this, the high number is least trustworthy: most outages that passed 24 hours outlasted
+# the model's high number in testing (docs/results.md).
+LONG_OUTAGE_HOURS = 24
+
 
 def runway_hours(battery_wh: float, device_watts: float,
                  efficiency: float = INVERTER_EFFICIENCY) -> float:
@@ -27,8 +31,10 @@ def runs_out_first(runway: float, outage_low: float, outage_high: float) -> str:
     Returns one of:
       "runs_out"  backup ends before even the shortest likely outage ends
       "at_risk"   backup ends somewhere inside the likely range
-      "covered"   backup outlasts the longest likely outage
-    The cautious reading is used on purpose: anything short of "covered" means act now.
+      "many_days" backup outlasts the high number, but that number is over 24 hours, so the
+                  outage could go on for many days
+      "covered"   backup outlasts the high number, which is 24 hours or less
+    The high number is not a safe upper limit, so no result means it is safe to stay home.
     """
     if outage_low > outage_high:
         raise ValueError("outage_low must not exceed outage_high")
@@ -36,4 +42,6 @@ def runs_out_first(runway: float, outage_low: float, outage_high: float) -> str:
         return "runs_out"
     if runway < outage_high:
         return "at_risk"
+    if outage_high > LONG_OUTAGE_HOURS:
+        return "many_days"
     return "covered"

@@ -12,16 +12,18 @@ import json
 import sys
 from pathlib import Path
 
-from src.runway import INVERTER_EFFICIENCY, runs_out_first, runway_hours
+from src.runway import INVERTER_EFFICIENCY, LONG_OUTAGE_HOURS, runs_out_first, runway_hours
 
 DEVICES_CSV = Path(__file__).parent.parent / "data" / "devices.csv"
 
 # Fixed wording, written by us and never by the language model. Every plan and result ends
-# with EMERGENCY_LINE. No message for "runs_out" or "at_risk" may tell someone to stay home.
+# with EMERGENCY_LINE. No message may say it is safe to stay home or that the backup is long enough:
+# outages can outlast the high number.
 EMERGENCY_LINE = "If someone has trouble breathing or their equipment stops working, call 911 now."
 STATUS_TITLE = {
     "runs_out": "Warning: your backup is too short",
     "at_risk": "Warning: your backup may be too short",
+    "many_days": "Warning: this outage could last many days",
     "covered": "Your backup covers the likely outage, but not every storm",
 }
 STATUS_TEXT = {
@@ -32,12 +34,16 @@ STATUS_TEXT = {
                 "Plan now to move to a place with power, such as a shelter, a hospital or a "
                 "friend's home, before the battery runs low."),
     # Our model's high number is not a safe limit: in tests, most outages over a day outlasted it,
-    # and in the March 2025 ice storm power was out for weeks. So "covered" must never sound like "all clear".
-    "covered": ("Your backup should outlast the outage we predict, but big storms can last much longer "
-                "than any prediction: in the March 2025 ice storm, some northern Michigan counties were "
-                "without power for over three weeks. Keep the battery charged, and decide now where you "
-                "would go if the power stays out longer or the battery runs low."),
+    # and in the March 2025 ice storm power was out for weeks. So no result may sound like "all clear".
+    "many_days": ("Do not count on your backup to last until the power comes back. "
+                  "Arrange a place with power now, such as a shelter, a hospital or a friend's home, "
+                  "and go before the battery runs low."),
+    "covered": ("Your backup covers the likely outage, but outages can last longer than predicted: in the "
+                "March 2025 ice storm, some northern Michigan counties were without power for over three "
+                "weeks. Keep the battery charged, and decide now on a place with power where you would go, "
+                "such as a shelter, a hospital or a friend's home. Go before the battery runs low."),
 }
+MANY_DAYS = "This outage could last many days. "
 
 
 def load_rows(path=DEVICES_CSV):
@@ -96,11 +102,12 @@ def result(device_id, battery_id, outage_low, outage_high, rows=None):
     wh = float(battery["watt_hours"])
     hours = runway_hours(wh, watts)
     status = runs_out_first(hours, low, high)
+    message = (MANY_DAYS if high > LONG_OUTAGE_HOURS else "") + STATUS_TEXT[status]
     return {
         "hours": hours,
         "status": status,
         "title": STATUS_TITLE[status],
-        "message": STATUS_TEXT[status],
+        "message": message,
         "emergency_line": EMERGENCY_LINE,
         "watts_used": watts,
         "watt_hours": wh,
