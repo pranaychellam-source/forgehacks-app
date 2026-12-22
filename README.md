@@ -43,15 +43,18 @@ Michigan county. **It does not predict whether the power will go out. It estimat
 outage might last if one started now. Its accuracy with live forecasts has not been tested**: the model
 was tested with weather records, not forecasts.
 
-- **Weather:** `src/live.py` asks Open-Meteo's forecast API (free, no key) for the 12 hours before and
-  after now, in GMT, at the same county point the training weather came from.
+- **Weather:** the visitor's browser fetches the forecast from Open-Meteo (free, no key), because our web
+  server could not get it from there. It asks for the hours around now, in GMT, at the same county point
+  the training weather came from. Open-Meteo therefore sees the visitor's network address and county.
+- **Checks:** the browser sends the forecast to our server, where `src/live.py` checks the place, units
+  and hours, and that each number it uses is possible weather. The server makes the prediction.
 - **Model:** the web server needs only plain Python. `python -m src.export_model` writes the trained
   model, and each county's customer count, usual outage length and map point, to `data/live_model.json`
   (committed). Run it again after any change to the model or its data. `tests/test_live.py` checks that
   it gives the same low, middle and high as the real model on every Michigan outage from 2024 and 2025.
-- **Cache:** each county's weather is kept for an hour in `data/cache/forecast/`, and the page shows when
-  it was fetched. If a forecast can't be fetched or has hours missing, the page says so and offers the
-  replay. It never shows old or made-up numbers.
+- **No saved weather:** every estimate uses a newly fetched forecast, and the page shows when it was
+  fetched. If it can't be fetched or fails a check, the page says so and offers the replay. It never
+  shows old or made-up numbers.
 - **AI plan:** written for today. The prompt says the power may still be on, and describes the
   county's forecast in words.
 

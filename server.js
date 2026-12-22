@@ -1,4 +1,4 @@
-// Serves public/, runs the runway helper, and forwards questions to Gemini so the API key never reaches the browser.
+// Serves public/, runs the Python helpers, and asks Gemini for plans so the API key never reaches the browser.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -39,7 +39,6 @@ async function ask(question, model = MODEL, timeout = 30_000) {
 }
 
 // All runway arithmetic lives in Python (src/runway_screen.py); this just passes JSON through.
-// 20 seconds leaves room for the weather forecast, which src/live.py gives up on after 10.
 function runway(command, input, module = "src.runway_screen") {
   return new Promise((resolve) => {
     const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 20_000 }, (err, stdout) => {
@@ -70,15 +69,21 @@ createServer(async (req, res) => {
     return send(res, out.error ? 400 : 200, out);
   }
 
-  // "If the power went out now": today's forecast through the exported model (src/live.py).
+  // "If the power went out now" (src/live.py). The browser asks where to get the forecast, fetches it from
+  // Open-Meteo itself, and sends it here to be checked and put through the exported model.
+  if (req.method === "POST" && req.url === "/api/live/url") {
+    const raw = await readBody(req);
+    if (raw === null) return send(res, 413, { error: "Request is too long" });
+    const out = await runway("url", raw, "src.live");
+    return send(res, out.error ? 400 : 200, out);
+  }
   if (req.method === "POST" && req.url === "/api/live") {
     const raw = await readBody(req);
     if (raw === null) return send(res, 413, { error: "Request is too long" });
     const out = await runway("estimate", raw, "src.live");
     if (!out.error) return send(res, 200, out);
     console.warn(`Live estimate failed: ${out.error}`);
-    if (!out.no_forecast) return send(res, 400, { error: out.error });
-    return send(res, 503, { no_forecast: true, error: "We could not get the weather forecast, so we cannot make an estimate for now." });
+    return send(res, 400, { error: out.error, no_forecast: out.no_forecast });
   }
 
   // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks them.
@@ -93,23 +98,6 @@ createServer(async (req, res) => {
       ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
       check: (text, status) => runway("check", JSON.stringify({ text, status }), "src.plan"),
     }));
-  }
-
-  if (req.method === "POST" && req.url === "/api/ask") {
-    if (!KEY) return send(res, 500, { error: "GEMINI_API_KEY is missing. Put it in the .env file and restart." });
-    let raw = "";
-    for await (const chunk of req) {
-      raw += chunk;
-      if (raw.length > 20_000) return send(res, 413, { error: "Question is too long" });
-    }
-    let question;
-    try { question = JSON.parse(raw).question; } catch { return send(res, 400, { error: "Bad request" }); }
-    if (typeof question !== "string" || !question.trim()) return send(res, 400, { error: "Type a question first" });
-    try {
-      return send(res, 200, { answer: await ask(question.trim()) });
-    } catch (e) {
-      return send(res, 502, { error: e.message });
-    }
   }
 
   // Static files; normalize + prefix check blocks ../ path tricks.

@@ -64,6 +64,7 @@
 
   <script type="module">
     import { actualText, banner, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
+    import { liveEstimate } from "./live-forecast.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
@@ -196,14 +197,11 @@
         ? `${county.name} County had no major outage in this storm, so there is nothing to replay. Pick another county.`
         : `There is no prediction for ${county.name} County yet.`);
       try {
-        let p = county.prediction;
+        let p = county.prediction, forecast;
         if (live) {
           $("out").append(el("p", "hint", "Getting the weather forecast…"));
-          const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fips: county.fips }) });
-          p = await r.json();
+          ({ prediction: p, forecast } = await liveEstimate(county.fips));
           if (mine !== asked) return;
-          if (p.no_forecast) return noForecast(p.error);
-          if (!r.ok) throw new Error(p.error);
         }
         const body = { device_id: $("device").value, battery_id: $("battery").value,
                        outage_low: p.hours_low, outage_high: p.hours_high };
@@ -212,8 +210,12 @@
         if (!r.ok) throw new Error(data.error);
         if (mine !== asked) return;
         show(data, county, p);
-        writePlan({ ...body, fips: county.fips, live }, mine);
-      } catch (e) { if (mine === asked) fail("Something went wrong: " + e.message); }
+        writePlan({ ...body, fips: county.fips, live, forecast }, mine);
+      } catch (e) {
+        if (mine !== asked) return;
+        if (e.noForecast) { console.warn(e.cause); return noForecast(e.message); }
+        fail("Something went wrong: " + e.message);
+      }
     };
   </script>
 </body>

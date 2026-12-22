@@ -6,44 +6,38 @@ the web server may not have pandas or scikit-learn: the model comes from data/li
 written by src/export_model.py.
 
 Weather: Open-Meteo's forecast API, hourly, in GMT, at the county point the model was trained on.
-The features follow the rules in src/weather.py (the 12 hours up to now and the 12 hours after) and
-src/model.py. tests/test_live.py checks both against the originals. Each county's weather is cached
-for an hour in data/cache/forecast/. When it is older than that and cannot be fetched again, or any
-hour is missing, there is no answer: never old or made-up numbers.
+The visitor's browser fetches it from the address forecast_url gives and sends it back, because
+Open-Meteo did not answer our web server. Anyone can send anything, so weather_features checks every
+number it uses, and nothing sent is stored or shown to anyone else. If any hour is missing or looks
+wrong, there is no answer: never old or made-up numbers. The features follow the rules in
+src/weather.py (the 12 hours up to now and the 12 hours after) and src/model.py. tests/test_live.py
+checks both against the originals.
 
-    echo '{"fips": "26031"}' | python3 -m src.live
+    echo '{"fips": "26031"}' | python3 -m src.live url
+    echo '{"fips": "26031", "forecast": {...}}' | python3 -m src.live estimate
 """
 import json
 import math
-import os
-import ssl
 import sys
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 MODEL_FILE = ROOT / "data" / "live_model.json"
-CACHE = ROOT / "data" / "cache" / "forecast"
 API = "https://api.open-meteo.com/v1/forecast"
-CACHE_FOR = timedelta(hours=1)
-FETCH_SECONDS = 10
 # The names and units the model was trained on.
 UNITS = {"temperature_2m": "°C", "rain": "mm", "snowfall": "cm", "wind_gusts_10m": "km/h"}
+# The lowest and highest value we accept for one hour, a little beyond anything recorded in the US.
+LIMITS = {"temperature_2m": (-65, 60), "rain": (0, 310), "snowfall": (0, 40), "wind_gusts_10m": (0, 420)}
+# Open-Meteo answers for the nearest point on its grid, which is at most 0.25 degrees wide.
+MAX_DEGREES_AWAY = 0.25
 HOURS_EACH_SIDE = 12
 ICE_TEMP_LOW, ICE_TEMP_HIGH = -2.0, 1.0
 
 # For describing today's weather to the AI in words. Our own cut-offs; the model does not use them.
 HOT_C, STRONG_GUST_KMH = 30, 60
-
-try:  # python.org builds on macOS ship without trusted certificates; certifi supplies them
-    import certifi
-    SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
-except ImportError:
-    SSL_CONTEXT = ssl.create_default_context()
-
 
 class ForecastError(Exception):
     """There is no usable forecast, so there is no estimate."""
@@ -63,14 +57,19 @@ def county(fips):
 
 # ---------- weather ----------
 
-def fetch_forecast(lat, lon):
-    """Yesterday to tomorrow, hourly, in GMT."""
-    query = urllib.parse.urlencode({
-        "latitude": f"{lat:.4f}", "longitude": f"{lon:.4f}", "hourly": ",".join(UNITS),
+def forecast_url(fips):
+    """Where the browser gets the weather: yesterday to tomorrow, hourly, in GMT."""
+    place = county(fips)
+    return API + "?" + urllib.parse.urlencode({
+        "latitude": f"{place['lat']:.4f}", "longitude": f"{place['lon']:.4f}", "hourly": ",".join(UNITS),
         "timezone": "GMT", "past_days": 1, "forecast_days": 2})
-    req = urllib.request.Request(f"{API}?{query}", headers={"User-Agent": "python-weather-client/1.0"})
-    with urllib.request.urlopen(req, timeout=FETCH_SECONDS, context=SSL_CONTEXT) as r:
-        return json.loads(r.read())
+
+
+def number_between(value, low, high):
+    """The value, if it is a real number in the range. Text, true/false, NaN and infinity are refused."""
+    if type(value) not in (int, float) or not low <= value <= high:
+        raise ValueError(f"not a number from {low} to {high}")
+    return value
 
 
 def block_features(rows, suffix):
@@ -85,67 +84,28 @@ def block_features(rows, suffix):
     return {k + suffix: v for k, v in f.items()}
 
 
-def weather_features(data, now):
-    """Features for an outage starting now. Raises ForecastError unless every hour is there."""
+def weather_features(fips, data, now):
+    """Features for an outage starting now, from a forecast a browser sent. Raises ForecastError unless
+    it is for this county and every hour we need is there and believable."""
+    place = county(fips)
     hour = now.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0, tzinfo=None)
     try:
+        for name, ours in (("latitude", place["lat"]), ("longitude", place["lon"])):
+            number_between(data[name], ours - MAX_DEGREES_AWAY, ours + MAX_DEGREES_AWAY)
         hourly = data["hourly"]
         if data["utc_offset_seconds"] != 0 or any(data["hourly_units"][v] != u for v, u in UNITS.items()):
-            raise ForecastError("the forecast came in unexpected units")
+            raise ValueError("unexpected units")
+        if any(len(hourly[v]) != len(hourly["time"]) for v in UNITS):
+            raise ValueError("the lists have different lengths")
         at = {t: i for i, t in enumerate(hourly["time"])}
         rows = []
         for step in range(1 - HOURS_EACH_SIDE, HOURS_EACH_SIDE + 1):
             i = at[(hour + timedelta(hours=step)).strftime("%Y-%m-%dT%H:%M")]
-            row = {v: float(hourly[v][i]) for v in UNITS}
-            if not all(map(math.isfinite, row.values())):
-                raise ValueError("not a number")
-            rows.append(row)
-    except (KeyError, IndexError, TypeError, ValueError) as e:
-        raise ForecastError(f"the forecast is missing hours we need ({e!r})") from e
+            rows.append({v: number_between(hourly[v][i], *LIMITS[v]) for v in UNITS})
+    except (KeyError, TypeError, ValueError) as e:
+        raise ForecastError(f"the forecast is incomplete or looks wrong ({e!r})") from e
     return {**block_features(rows[:HOURS_EACH_SIDE], "_before"),
             **block_features(rows[HOURS_EACH_SIDE:], "_after")}
-
-
-def read_cache(path, now):
-    """(data, fetched_at) if it was fetched within the last hour, else None."""
-    try:
-        saved = json.loads(path.read_text())
-        fetched_at = datetime.fromisoformat(saved["fetched_at"])
-        if timedelta(0) <= now - fetched_at < CACHE_FOR:
-            return saved["data"], fetched_at
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    return None
-
-
-def write_cache(path, data, fetched_at):
-    """A server that cannot write files still works; it just fetches every time."""
-    tmp = path.with_suffix(f".{os.getpid()}.tmp")       # never leave half-written cache files
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(json.dumps({"fetched_at": fetched_at.isoformat(), "data": data}))
-        tmp.replace(path)
-    except OSError:
-        pass
-
-
-def weather_now(fips, now, fetch=fetch_forecast, cache=CACHE):
-    """(weather features, when the forecast was fetched)."""
-    place = county(fips)                                 # also stops odd text reaching the file name
-    path = cache / f"{fips}.json"
-    saved = read_cache(path, now)
-    if saved:
-        try:
-            return weather_features(saved[0], now), saved[1]
-        except ForecastError:
-            pass                                         # damaged cache: fetch again
-    try:
-        data = fetch(place["lat"], place["lon"])
-    except (OSError, ValueError) as e:                   # network, HTTP and bad-JSON errors
-        raise ForecastError(f"could not fetch the forecast ({e})") from e
-    features = weather_features(data, now)
-    write_cache(path, data, now)
-    return features, now
 
 
 # ---------- model ----------
@@ -167,17 +127,17 @@ def predict_hours(features):
     return [max(0.0, math.expm1(e)) for e in edges]
 
 
-def estimate(fips, now=None, fetch=fetch_forecast, cache=CACHE):
-    """How long a major outage might last if one started now."""
+def estimate(fips, forecast, now=None):
+    """How long a major outage might last if one started now, with the forecast a browser just fetched."""
     now = now or datetime.now(timezone.utc)
     place = county(fips)
-    weather, fetched_at = weather_now(fips, now, fetch, cache)
+    weather = weather_features(fips, forecast, now)
     gmt = now.astimezone(timezone.utc)
     low, middle, high = predict_hours({
         **weather, "customers": place["customers"], "usual_hours": place["usual_hours"],
         "state_code": int(fips[:2]), "month": gmt.month, "hour": gmt.hour, "weekday": gmt.weekday()})
     return {"fips": fips, "hours_low": round(low, 1), "hours_typical": round(middle, 1),
-            "hours_high": round(high, 1), "fetched_at": fetched_at.isoformat(timespec="seconds")}
+            "hours_high": round(high, 1), "fetched_at": gmt.isoformat(timespec="seconds")}
 
 
 def weather_words(f):
@@ -198,9 +158,15 @@ def weather_words(f):
     return ", ".join(words) or "no rain, snow, strong wind, freezing cold or great heat"
 
 
-def main():
+def main(argv):
     try:
-        out = estimate(json.load(sys.stdin)["fips"])
+        req = json.load(sys.stdin)
+        if argv[1:] == ["url"]:
+            out = {"url": forecast_url(req["fips"])}
+        elif argv[1:] == ["estimate"]:
+            out = estimate(req["fips"], req.get("forecast"))
+        else:
+            raise ValueError("Use 'url' or 'estimate'")
     except ForecastError as e:
         out = {"error": str(e), "no_forecast": True}
     except KeyError as e:
@@ -212,4 +178,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

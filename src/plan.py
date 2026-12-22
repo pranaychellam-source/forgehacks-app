@@ -6,7 +6,7 @@ model. A plan that tells someone to stay home, or that their backup is long enou
 rejected, because an outage can outlast the predicted range.
 
 With "live": true in the request, the plan is for today: the prompt says the power may still be on
-and describes the county's forecast in words.
+and describes in words the county's forecast, which the browser sends as "forecast" (see src/live.py).
 
 When the AI cannot give a plan that passes, the page shows OUR_PLAN, which we wrote ourselves.
 
@@ -114,10 +114,10 @@ def county_name(fips, path=SHAPES):
     raise ValueError("Unknown county")
 
 
-def today_words(fips):
+def today_words(fips, forecast):
     """The forecast in words, or None: a plan without the weather is better than no plan."""
     try:
-        return live.weather_words(live.weather_now(fips, datetime.now(timezone.utc))[0])
+        return live.weather_words(live.weather_features(fips, forecast, datetime.now(timezone.utc)))
     except live.ForecastError:
         return None
 
@@ -184,7 +184,7 @@ def main(argv):
         if argv[1:] == ["prompt"]:
             r = result(req["device_id"], req["battery_id"], req["outage_low"], req["outage_high"])
             name, today = county_name(req["fips"]), req.get("live") is True
-            words = today_words(req["fips"]) if today else None
+            words = today_words(req["fips"], req.get("forecast")) if today else None
             out = {"prompt": build_prompt(r, name, today, words), "status": r["status"],
                    "fallback": our_plan(r["status"])}
         elif argv[1:] == ["check"]:
