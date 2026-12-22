@@ -1,0 +1,49 @@
+/* Shared by all three pages. Night colors for the story, light and calm for the tool and the map. */
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root {
+  --night: #0a1017; --night-2: #111b26; --ice: #e9f0f5; --ice-dim: #a9b8c5; --line: #2a3947;
+  --lamp: #ffb950; --ink: #14202b; --ink-dim: #4a5a68; --paper: #f4f7f9; --rule: #cfd9e1;
+  --alarm: #b00020; --caution: #7a4f00; --link: #14549c;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: Archivo, system-ui, sans-serif; font-size: 1.125rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-stretch: 110%; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+::selection { background: #ffb95066; }
+
+.bar { background: var(--night); color: var(--ice); }
+.bar nav { max-width: 1120px; margin: 0 auto; padding: .9rem 1.25rem; display: flex; align-items: center; gap: .25rem 1.5rem; }
+.bar a { color: var(--ice); text-decoration: none; padding: .55rem 0; font-size: 1rem; }
+.bar a:hover, .bar a[aria-current] { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; text-decoration-color: var(--lamp); }
+.bar .mark { margin-right: auto; font-weight: 700; font-stretch: 112%; letter-spacing: -.02em; font-size: 1.15rem; white-space: nowrap; }
+.bar .mark:hover { text-decoration: none; }
+
+.button { display: inline-block; background: var(--lamp); color: #1b1203; border: 0; border-radius: 10px; padding: .95rem 1.6rem; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background .2s; }
+.button:hover { background: #ffcb7a; }
+
+/* ---------- the tool and the map ---------- */
+.page { background: var(--paper); color: var(--ink); }
+.page main { max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+.page h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 750; margin: 0 0 1.25rem; }
+.page :focus-visible { outline-color: var(--link); }
+.page main a:not(.button) { color: var(--link); }
+.page select { width: 100%; font: inherit; color: inherit; min-height: 3.1rem; padding: .6rem .7rem; background: #fff; border: 2px solid #6b7b88; border-radius: 8px; }
+.page fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+.page legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
+.page fieldset label { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .65rem 1rem; min-height: 3rem; background: #fff; border: 2px solid #6b7b88; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.page fieldset label:has(:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
+.page fieldset label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.page fieldset input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--lamp); outline: none; }
+#sample { background: #fff1c9; border: 2px solid #8a5a00; border-radius: 8px; padding: .8rem 1rem; margin: 0 0 1.25rem; font-size: 1rem; }
+.fake { color: var(--caution); font-weight: 650; }
+.hint { color: var(--ink-dim); font-size: 1rem; }
+.error { color: var(--alarm); font-weight: 600; }
+.page footer { background: var(--night); color: var(--ice-dim); font-size: 1rem; }
+.page footer p { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem; }
+
+@media (max-width: 480px) {
+  .bar nav { flex-wrap: wrap; padding-block: .6rem; }
+  .bar .mark { width: 100%; padding-bottom: 0; }
+}

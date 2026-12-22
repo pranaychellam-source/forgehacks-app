@@ -51,14 +51,14 @@ test("a past storm is labeled as one, and fake numbers never are", () => {
 });
 
 test("the pages never call a prediction a typical outage", () => {
-  for (const page of ["index.html", "map.html"]) {
+  for (const page of ["index.html", "check.html", "map.html"]) {
     const words = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8").replaceAll("hours_typical", "");
     assert.doesNotMatch(words, /typical/i, page);
   }
 });
 
 test("the backup screen says what the live estimate is not", () => {
-  const page = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../public/check.html", import.meta.url), "utf8");
   assert.ok(page.includes("This does not predict whether the power will go out. It estimates how long a major outage might last if one started now."));
   assert.ok(page.includes("How accurate it is with live forecasts has not been tested."));
 });
