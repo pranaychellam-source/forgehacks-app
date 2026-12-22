@@ -18,9 +18,10 @@ def test_options_use_cautious_watts():
     # Inogen At Home lists 100 W typical and 275 W max: the screen must use 275.
     devices = {d["id"]: d for d in rs.options()["devices"]}
     assert devices["home_o2_inogen"]["watts"] == 275
-    # DreamStation has only a max figure; G5 has only a typical figure.
+    # DreamStation has only a max figure. The G5 and Astral must use the high figure too, so hours are never overstated.
     assert devices["bipap_dreamstation"]["watts"] == 80
-    assert devices["poc_inogen_g5"]["watts"] == 14.5
+    assert devices["poc_inogen_g5"]["watts"] == 51.4  # its hungriest setting, not setting 1
+    assert devices["vent_astral150"]["watts"] == 90  # upper bound, not typical use
 
 
 def test_known_example_jackery_everflo():

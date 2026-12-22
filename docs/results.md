@@ -10,8 +10,8 @@ Tested Dec 22, 2026. Every number here is printed by `python -m src.model`.
   the range. For outages over 24 hours, only 42% did, and the other 58% lasted **longer than the high number**.
 - **Once an outage has lasted 12 or 24 hours, the model is hardly better than the county's usual
   length.** For long outages the difference is too small to call.
-- **It missed the March 2025 ice storm badly.** Its highest guess at the start was about 3 to 4 days. The
-  power was out for 19 to 24 days.
+- **It missed the March 2025 ice storm badly.** In the three counties below, its highest guess
+  at the start was about 3 to 4 days. The power was out for 19 to 24 days.
 
 **What this means for the app:** the high number is not a safe upper limit. If a backup outlasts
 the high number, that must never be shown as "you are safe to stay home".
