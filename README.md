@@ -7,6 +7,9 @@ how long a family's home medical equipment can run on backup, and gives them a p
 phones still work. It also shows county emergency managers where people who rely on powered
 equipment face the longest outages.
 
+**Try it:** https://forgehacks-app.onrender.com (free hosting: the first visit after a quiet spell
+takes about a minute to wake up).
+
 The app covers all 83 Michigan counties. The model is trained and tested on five Midwest states. Built at ForgeHacks, December 2026 (AI for Social Good).
 
 > Work in progress. Not an official warning and not medical advice. In an emergency, call 911.
@@ -162,7 +165,7 @@ hours left after 6, 12 and 24 hours without power. Both tables are committed, so
 the raw data. It does not change the website. `python -m src.model --tune` compares model
 settings using 2014 to 2021 only.
 
-## Data sources (planned)
+## Data sources
 
 - EAGLE-I county power outage data, 2014 to 2025 (US Department of Energy / Oak Ridge National Laboratory)
 - Open-Meteo historical weather archive (hourly, by county centre of population)
@@ -190,7 +193,18 @@ Design rule: the language model writes only words; every number comes from data 
   the steps is fixed text from our code, never from the model. Tests: `tests/test_plan.py`.
   After three failed tries the page shows `OUR_PLAN` from `src/plan.py`, which people wrote, not AI. It
   must pass the same check. The retries are in `plan-writer.js`, tested in `tests/plan-writer.test.mjs`.
-- **Outage prediction model:** to be written.
+- **Outage prediction model** (`src/model.py`). Machine learning predicts how long a major outage
+  will last in a county: a low, middle and high number of hours. It is three gradient-boosted tree
+  models (scikit-learn `HistGradientBoostingRegressor`, quantile loss at the 10th, 50th and 90th
+  percentiles, on log hours), trained on 26,824 outages from 2014 to 2021. They see only what is
+  known when an outage starts: the county, its number of customers, the month, weekday and hour,
+  the weather in the 12 hours before and after the start, and the county's usual outage length.
+  The range is then widened or narrowed on 2022 so that about 10% of outages fall under the low
+  number and 10% over the high one. It is tested on 2024 and 2025, which nothing was fitted to.
+  Separate models predict the hours left once the power has been out for 6, 12 or 24 hours.
+  These numbers are what the map, the storm replay and the live estimate show. For the website,
+  `src/export_model.py` writes the trained trees to `data/live_model.json`, so the server needs
+  only plain Python. See Results and Limits below.
 
 ## Results
 
