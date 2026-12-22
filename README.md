@@ -2,12 +2,12 @@
 
 **When a storm knocks out power, how long can your oxygen machine keep running, and will the power be back before it stops?**
 
-Lifeline Hours predicts how long a storm outage is likely to last in a US county, compares that with
+Lifeline Hours estimates how long a storm outage may last in a Michigan county, compares that with
 how long a family's home medical equipment can run on backup, and gives them a plan while their
 phones still work. It also shows county emergency managers where people who rely on powered
 equipment face the longest outages.
 
-Built for Michigan, works for any US county. Built at ForgeHacks, December 2026 (AI for Social Good).
+The app covers all 83 Michigan counties. The model is trained and tested on five Midwest states. Built at ForgeHacks, December 2026 (AI for Social Good).
 
 > Work in progress. Not an official warning and not medical advice. In an emergency, call 911.
 
@@ -17,7 +17,16 @@ Built for Michigan, works for any US county. Built at ForgeHacks, December 2026 
 2. Copy `.env.example` to `.env` and paste your Gemini API key (free at https://aistudio.google.com).
 3. Run `npm start` and open http://localhost:3000.
 
-The page is the backup runway screen. Pick a machine, a battery and a Michigan county, and it shows
+There are three pages in the same style, with shared styles in `public/site.css`:
+
+- `/` tells the story of the March 2025 ice storm. Scrolling turns the counties dark and brings them back
+  on the day each one really got power back (`public/story.js`). `tests/test_home_page.py` checks every
+  number written on the page against the data. If the predictions file ever holds fake numbers, the map
+  is not shown.
+- `/check.html` is the backup screen, described next.
+- `/map.html` is the county map, described further down.
+
+On the backup screen, pick a machine, a battery and a Michigan county, and it shows
 "Your backup lasts about X hours. This outage may last Y to Z hours", with a clear warning when the
 backup is shorter than the longest likely outage. The high number is not a safe upper limit, so the
 page never says the backup is enough or that staying home is safe. Over 24 hours it warns that the
@@ -35,6 +44,8 @@ Under the result, the page asks Gemini for a short plan (see "How AI is used" be
 busy or its plan fails our safety check, the server tries twice more with `gemini-flash-lite-latest`.
 If that fails too, or there is no API key, the page shows a plan we wrote ourselves, labelled as not
 written by AI. The server's log says why each try failed.
+To protect our Gemini quota, one visitor can ask for 12 AI plans in 10 minutes, and all visitors together
+for 60. Past that they get our own plan (`plan-limit.js`).
 
 ### If the power went out now
 
@@ -195,9 +206,29 @@ where it does badly, are in [docs/results.md](docs/results.md).
 
 ## Limits
 
-To be written.
+- **The high number is not a safe upper limit.** 58% of test outages over 24 hours lasted longer than it.
+  In the March 2025 ice storm that happened in 47 of 57 counties. So the app never says a backup is
+  enough, and always says to have a place with power to go to.
+- **It warns often.** Our "could last many days" warning (a high number over 24 hours) caught 82% of the
+  long test outages, but was right only 31% of the time. In the ice storm it warned all 12 counties that were out for
+  over a week, and also 38 others. It could not tell days from weeks.
+- **It does not predict whether the power will go out.** It estimates how long a major outage might last.
+  It learned only from outages that became major, which nobody knows at the start.
+- **Live accuracy is untested.** We tested with weather records. Live, the app uses a forecast.
+- **It does not see damage**, repair crews or how many customers are out now.
+- **Weather is one point per county**, so it can miss what happened at the other end of a large county.
+- **Five Midwest states only**, with no 2023 data. Late 2022 is missing too.
+- **"Back" means nearly every customer in the county.** Many homes get power back sooner.
+- **Battery hours are estimates.** We assume 85% of a battery's energy reaches the machine, and some
+  power figures are our own estimates, marked in `data/devices.csv`. Old or cold batteries last less.
+- **Patient counts cover Medicare only**, so the real number of people on powered equipment is higher.
+- **The AI plan is general advice, not medical advice.** Our word checks catch numbers and "stay home"
+  wording, but cannot judge every sentence.
+
+More detail is in [docs/results.md](docs/results.md) and [docs/data-notes.md](docs/data-notes.md).
 
 ## Built during the event
 
 A generic starter page and server (no project logic) was set up on Dec 19; everything else was
-written during ForgeHacks (Dec 20 to 27, 2026), with help from Claude Code.
+written during ForgeHacks (Dec 20 to 27, 2026), with help from Claude Code. The font is Archivo, under the
+SIL Open Font License (`public/fonts/OFL.txt`).

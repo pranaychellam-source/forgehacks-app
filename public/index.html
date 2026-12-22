@@ -3,220 +3,245 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lifeline Hours: backup runway</title>
+  <title>Lifeline Hours: will your backup outlast the outage?</title>
+  <meta name="description" content="How long a storm outage may last in your Michigan county, how long your medical equipment can run on backup, and a plan while phones still work.">
+  <style>html, body { background: #0a1017; }</style>
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.5; }
-    label { display: block; margin-top: 1rem; font-weight: 600; }
-    select, input { width: 100%; font: inherit; padding: .5rem; box-sizing: border-box; }
-    #sample { background: #fff1c9; border: 2px solid #8a5a00; border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; }
-    [hidden] { display: none !important; }
-    #modes { border: 0; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-    #modes legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
-    #modes label { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .5rem .8rem; border: 2px solid #767676; border-radius: 6px; cursor: pointer; }
-    #modes label:has(:checked) { border-color: #1a1a1a; background: #eef4fc; }
-    #modes label:has(:focus-visible) { outline: 3px solid #1b64be; outline-offset: 2px; }
-    #modes input { width: auto; margin: 0; }
-    #live-note { background: #eef4fc; border: 2px solid #1b64be; border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; }
-    .fake { color: #8a5a00; font-weight: 600; }
-    .hint { color: #555; font-size: .9rem; margin: .25rem 0 0; }
-    button { display: block; margin-top: 1.2rem; padding: .6rem 1.2rem; font: inherit; cursor: pointer; }
-    #out { margin-top: 1.5rem; }
-    .big { font-size: 1.6rem; font-weight: 700; margin: 0; line-height: 1.3; }
-    .status h2 { margin: 0; font-size: 1.3rem; } .runs_out h2, .at_risk h2, .many_days h2 { color: #b00020; }
-    .status { padding: .8rem 1rem; border-radius: 6px; margin: 1rem 0; }
-    .runs_out, .at_risk, .many_days { background: #fde8e8; border-left: 5px solid #b00020; }
-    .covered { background: #fff6e0; border-left: 5px solid #8a5a00; } /* amber, not green: never an all clear */
-    .emergency { font-weight: 700; }
-    .source { font-size: .9rem; color: #333; margin: .6rem 0; }
-    .error { color: #b00020; }
-    .plan { border: 1px solid #ccc; border-radius: 6px; padding: .8rem 1rem; margin: 1rem 0; }
-    .plan h2 { margin: 0 0 .3rem; font-size: 1.2rem; } .plan ol { padding-left: 1.3rem; } .plan li { margin: .3rem 0; }
-    footer { margin-top: 3rem; font-size: .85rem; color: #555; }
+    body { color: var(--ice); overflow-x: clip; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .bar { position: absolute; inset: 0 0 auto; z-index: 3; background: none; }
+
+    /* ---------- opening ---------- */
+    .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: linear-gradient(#0a1017 0%, #14212e 58%, #24384a 100%); }
+    .hero svg, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--night)); }
+    .hero .wrap { position: relative; z-index: 2; width: 100%; padding-top: 7rem; padding-bottom: clamp(2rem, 6vh, 4.5rem); }
+    .hero h1 { margin: 0; font-size: clamp(2.7rem, 8.2vw, 7rem); font-weight: 780; font-stretch: 118%; letter-spacing: -.045em; line-height: .95; text-shadow: 0 2px 30px #0a1017b0; }
+    .hero h1 span { display: block; }
+    .hero h1 .short { color: var(--lamp); }
+    .hero .sub { max-width: 37rem; margin: 1.5rem 0 1.75rem; font-size: clamp(1.1rem, 1.6vw, 1.3rem); text-shadow: 0 1px 14px var(--night); }
+    .window { fill: var(--lamp); }
+    .glow { fill: url(#lamp); }
+    .goes-out { animation: out 2.6s 1s both; }
+    @keyframes out { 0%, 38%, 46%, 60% { opacity: 1; } 42%, 53% { opacity: .15; } 64%, 100% { opacity: 0; } }
+
+    /* ---------- the storm, by scrolling ---------- */
+    .track { height: 560vh; position: relative; }
+    .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .stage .wrap { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; }
+    .stage svg { width: 100%; height: min(88vh, 88svh); display: block; }
+    .stage path { stroke: var(--night); stroke-width: 1.5; transition: fill .45s, stroke .45s; }
+    .lit { fill: #f0ae49; }
+    .out { fill: #17232f; stroke: #3b4d5d !important; }
+    .warned { fill: #5e1d10; stroke: #ff7a4d !important; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+    .steps li { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
+    .steps li.on { opacity: 1; visibility: visible; }
+    .steps h2 { margin: 0 0 1rem; font-size: clamp(1.9rem, 4.2vw, 3.6rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.02; }
+    .steps p { margin: 0 0 .8rem; max-width: 30rem; color: #cfdae3; }
+    .steps .day { font-variant-numeric: tabular-nums; font-size: clamp(3.4rem, 9.5vw, 8rem); }
+    .small { font-size: 1rem; color: var(--ice-dim) !important; }
+    .key { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; font-size: 1rem; color: var(--ice-dim); }
+    .key li { display: flex; align-items: center; gap: .5rem; }
+    .key i { width: 1.1rem; height: 1.1rem; border-radius: 3px; border: 1.5px solid transparent; }
+    .key .lit { background: #f0ae49; } .key .out { background: #17232f; border-color: #3b4d5d; } .key .warned { background: #5e1d10; border-color: #ff7a4d; }
+
+    /* ---------- after the storm ---------- */
+    section.plain { padding: clamp(4.5rem, 11vw, 8.5rem) 0; }
+    .plain h2 { margin: 0 0 1.5rem; font-size: clamp(2rem, 5vw, 4rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.02; max-width: 17ch; }
+    .plain p { max-width: 38rem; color: #cfdae3; }
+    .people { background: var(--lamp); color: #1b1203; }
+    .people h2 { max-width: 20ch; }
+    .people p { color: #35240a; }
+    .people a { color: inherit; }
+    .how { list-style: none; margin: 3rem 0 0; padding: 0; }
+    .how li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: .5rem 2rem; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+    .how h3 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 700; }
+    .how p { margin: 0; }
+    .limits { background: var(--ice); color: var(--ink); }
+    .limits p, .limits li { color: #2c3b48; max-width: 42rem; }
+    .limits ul { padding-left: 1.2rem; } .limits li { margin: .8rem 0; } .limits li::marker { color: #b4481f; }
+    .end { min-height: 70vh; display: grid; align-items: center; }
+    .end .wrap { width: 100%; }
+    .end p { margin-bottom: 2rem; }
+    footer { border-top: 1px solid var(--line); color: var(--ice-dim); font-size: 1rem; }
+    footer p { margin: 0; padding: 1.75rem 0; }
+    footer a { color: var(--ice); }
+
+    @media (max-width: 800px) {
+      .hero svg { height: 54%; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+      .stage .wrap { grid-template-columns: 1fr; grid-template-rows: 47svh auto; gap: .75rem; align-content: start; padding-top: 1rem; }
+      .stage svg { height: 47svh; }
+      .stage .words { grid-row: 2; align-self: start; }
+      .steps li { align-self: start; }
+      .steps h2 { margin-bottom: .6rem; }
+      .key { margin-top: .75rem; }
+      .how li { grid-template-columns: 1fr; }
+    }
+    @media (max-height: 700px) and (max-width: 800px) { .stage .wrap { grid-template-rows: 38svh auto; } .stage svg { height: 38svh; } .steps p, .key, .small { font-size: .95rem; } }
+    /* Without scripts the map cannot be drawn, so the words are simply listed. */
+    @media (scripting: none) { .track, .stage { height: auto; position: static; } .stage svg, .key { display: none; } .stage .wrap { display: block; } .steps { display: block; } .steps li { opacity: 1; visibility: visible; margin: 3rem 0; } }
+    @media (prefers-reduced-motion: reduce) { .goes-out { animation: none; opacity: 0; } .stage path, .steps li { transition: none; } .hero canvas { display: none; } }
   </style>
 </head>
 <body>
-  <h1>How long will your backup last?</h1>
-  <fieldset id="modes">
-    <legend>Which outage?</legend>
-    <label><input type="radio" name="mode" value="replay" checked> March 2025 storm replay</label>
-    <label><input type="radio" name="mode" value="live"> If the power went out now</label>
-  </fieldset>
-  <div id="live-note" role="note" hidden><strong>This does not predict whether the power will go out. It estimates how long a major outage might last if one started now.</strong>
-    It uses today's weather forecast. How accurate it is with live forecasts has not been tested.</div>
-  <div id="sample" role="note" hidden><strong id="label"></strong> <span id="note"></span></div>
-  <p>Pick the machine and the battery you have. We work out how many hours it can run and
-    compare that with the outage length our model predicts.</p>
+  <header class="bar"><nav aria-label="Main">
+    <a class="mark" href="/" aria-current="page">Lifeline Hours</a>
+    <a href="map.html">Storm map</a>
+    <a href="check.html">Check my backup</a>
+  </nav></header>
 
-  <label for="device">Machine</label>
-  <select id="device"></select>
-  <label for="battery">Backup battery</label>
-  <select id="battery"></select>
-  <p class="hint">Only batteries that work with this machine are listed.</p>
+  <main>
+    <div class="hero">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs><radialGradient id="lamp"><stop offset="0" stop-color="#ffb950" stop-opacity=".5"/><stop offset="1" stop-color="#ffb950" stop-opacity="0"/></radialGradient></defs>
+        <g id="line" fill="none" stroke="#060b10"></g>
+        <path fill="#0d1720" d="M0 742C220 700 420 728 640 712S1080 676 1440 706V900H0Z"/>
+        <g fill="#070c12">
+          <path d="M1108 700V640L1160 598L1212 640V700Z"/><path d="M1204 700V654H1262V700Z"/><path d="M1180 622V596H1192V632Z"/>
+          <path d="M1312 704L1334 622L1356 704ZM1346 706L1374 596L1402 706Z"/>
+        </g>
+        <g class="goes-out"><circle class="glow" cx="1146" cy="664" r="150"/><path class="window" d="M1130 652H1146V674H1130ZM1150 652H1166V674H1150ZM1224 668H1240V682H1224Z"/></g>
+      </svg>
+      <canvas id="sleet" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h1><span>23 days of outage.</span> <span class="short">2.4 hours of battery.</span></h1>
+        <p class="sub">In March 2025, ice took down the power in Cheboygan County, Michigan. It was 23 days before nearly everyone had it back. A Jackery Explorer 1000 battery runs a Philips EverFlo home oxygen machine for about 2.4 hours.</p>
+        <a class="button" href="check.html">Check my backup</a>
+      </div>
+    </div>
 
-  <label for="county">Michigan county</label>
-  <select id="county"><option value="">Pick a county</option></select>
-  <p class="hint">This fills in the predicted outage length. <a id="maplink" href="map.html">See every county on the map</a></p>
+    <div class="track" id="track">
+      <div class="stage"><div class="wrap">
+        <div class="words">
+          <ol class="steps" id="steps">
+            <li class="on"><h2>Michigan, before the storm.</h2><p>Late March 2025. Freezing rain is about to cover the north of the state in ice.</p></li>
+            <li><h2>57 counties lose power.</h2><p>Each had a major outage starting between March 28 and 31. Many in the south went dark a day or two after the ice, with none in their own weather data.</p></li>
+            <li><h2>What we would have said.</h2><p>We gave our model the weather around each outage. It had never seen this storm. In 50 of the 57 counties it warned: this could last many days.</p></li>
+            <li><h2 class="day"><span id="day">Day 0</span></h2><p><strong id="count">57 counties</strong> are still waiting for nearly every home to have power.</p><p class="small">Days since each county lost power. Many homes got it back sooner.</p></li>
+            <li><h2>The last lights come back.</h2><p>All 12 counties that were out for more than a week had got our warning. But it could not tell which would wait days and which would wait weeks.</p><p class="small">So we never tell a family their backup is enough.</p></li>
+          </ol>
+          <ul class="key" aria-label="Map colors"><li><i class="lit"></i>Power on</li><li><i class="out"></i>Out</li><li><i class="warned"></i>Out, and we warned</li></ul>
+        </div>
+        <svg id="map" role="img" aria-label="Map of Michigan counties losing power in the March 2025 storm and slowly getting it back. The storm map page has every number."></svg>
+      </div></div>
+    </div>
 
-  <button id="go" disabled>Work it out</button>
-  <div id="out" aria-live="polite"></div>
+    <section class="plain people"><div class="wrap">
+      <h2>3,562 people in those 12 counties rely on powered medical equipment.</h2>
+      <p>Oxygen machines, ventilators, power wheelchairs. The count covers people on Medicare only, from the federal <a href="https://empowerprogram.hhs.gov/empower-rest.html">HHS emPOWER program</a>, so the real number is higher.</p>
+    </div></section>
 
-  <footer>Not an official warning and not medical advice. In an emergency, call 911.</footer>
+    <section class="plain"><div class="wrap">
+      <h2>Know before the phones go down.</h2>
+      <ol class="how">
+        <li><h3>How long might it last?</h3><p>A model trained on 26,824 past outages in five Midwest states gives a low, middle and high number of hours for your county, from the weather and past outages there.</p></li>
+        <li><h3>How long can you run?</h3><p>Pick your machine and your battery. We work out the hours from published power figures, and always use the highest draw we have.</p></li>
+        <li><h3>What should you do?</h3><p>AI turns the result into a short plan in plain words. It never writes a number, and our code rejects any plan that tells you to stay home and wait.</p></li>
+      </ol>
+    </div></section>
+
+    <section class="plain limits"><div class="wrap">
+      <h2>Where it gets things wrong.</h2>
+      <p>We tested it on 8,307 outages from 2024 and 2025 that it had never seen.</p>
+      <ul>
+        <li><strong>Long outages fool it.</strong> 58% of outages over 24 hours lasted longer than its high number. In this storm, that happened in 47 of 57 counties.</li>
+        <li><strong>It warns often.</strong> When its high number was over 24 hours, the outage really lasted that long 31% of the time.</li>
+        <li><strong>It cannot say whether your power will go out.</strong> It only estimates how long a major outage might last.</li>
+        <li><strong>Live forecasts are untested.</strong> We tested with weather records, not with forecasts.</li>
+      </ul>
+    </div></section>
+
+    <section class="plain end"><div class="wrap">
+      <h2>Find your hours today, while the lights are on.</h2>
+      <p>It takes about a minute. Pick your machine, your battery and your county.</p>
+      <a class="button" href="check.html">Check my backup</a>
+    </div></section>
+  </main>
+
+  <footer><div class="wrap"><p>Not an official warning and not medical advice. In an emergency, call 911. Outage data: EAGLE-I, Oak Ridge National Laboratory. <a href="map.html">See every county</a>.</p></div></footer>
 
   <script type="module">
-    import { actualText, banner, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
-    import { liveEstimate } from "./live-forecast.js";
+    import { countOut, light, scene } from "./story.js";
+    import { pastStorm } from "./map-logic.js";
     const $ = (id) => document.getElementById(id);
-    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
-    let devices, batteries, counties, fileFake = true, fileStorm = null, words = null;
-    let live = false, fake = true, storm = null; // about the numbers being shown now
-    let asked = 0; // goes up whenever a choice changes, so a late answer to an old choice is dropped
+    const SVG = "http://www.w3.org/2000/svg";
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-    async function load(url) {
-      const r = await fetch(url, { cache: "no-store" });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || `could not load ${url} (${r.status})`);
-      return data;
-    }
+    // Power poles walking off into the distance, with wires sagging under the ice.
+    (function drawLine() {
+      const add = (d, width, stroke) => { const e = document.createElementNS(SVG, "path"); e.setAttribute("d", d); e.setAttribute("stroke-width", width); if (stroke) e.setAttribute("stroke", stroke); $("line").append(e); };
+      const poles = [[1500, 90, 760, 1.5], [1010, 268, 722, .86], [872, 402, 716, .5], [808, 494, 712, .31], [774, 556, 712, .2]];
+      const arms = ([x, top, , s]) => [[-95, 34], [-35, 34], [95, 34], [70, 96]].map(([dx, dy]) => [x + dx * s, top + dy * s]);
+      poles.forEach((p, i) => {
+        const [x, top, foot, s] = p;
+        add(`M${x} ${top}V${foot}`, 15 * s);
+        add(`M${x - 105 * s} ${top + 40 * s}H${x + 105 * s}M${x - 75 * s} ${top + 102 * s}H${x + 80 * s}`, 9 * s);
+        const next = poles[i + 1];
+        if (next) arms(p).forEach(([ax, ay], k) => {
+          const [bx, by] = arms(next)[k], sag = (k === 3 ? 190 : 105) * s;
+          add(`M${ax} ${ay}Q${(ax + bx) / 2} ${(ay + by) / 2 + sag} ${bx} ${by}`, Math.max(1, 3.4 * s), "#8fa6b8");
+        });
+      });
+    })();
 
-    function fillBatteries() {
-      const ids = devices.find((d) => d.id === $("device").value).battery_ids;
-      $("battery").replaceChildren(...batteries.filter((b) => ids.includes(b.id)).map((b) => new Option(b.name, b.id)));
-    }
-
-    function setMode() {
-      live = document.querySelector("#modes input:checked").value === "live";
-      fake = !live && fileFake;
-      storm = live ? null : fileStorm;
-      $("live-note").hidden = !live;
-      $("sample").hidden = live || !words;
-      $("maplink").hidden = live;
-      clearResult();
-    }
-
-    function clearResult() { asked++; $("out").replaceChildren(); }
-
-    function source(label, item) {
-      const p = el("p", "source");
-      p.append(el("strong", null, label + ": "), item.name + ". ");
-      if (item.notes) p.append(item.notes + ". ");
-      const a = el("a", null, "Source"); a.href = item.source_url; a.target = "_blank"; a.rel = "noopener";
-      p.append(a);
-      return p;
-    }
-
-    function show(r, county, p) {
-      const out = $("out"); out.replaceChildren();
-      out.append(el("p", "big", `Your backup lasts about ${hoursText(r.hours)}. ` +
-        (storm ? "For this past outage, our model would have predicted" :
-          live ? "If a major outage started now, it might last about" : "This outage may last") +
-        ` ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}.`));
-      if (storm) out.append(el("p", "big", `The power was really out for ${actualText(p.hours_actual)}.`),
-        el("p", "hint", "That is until nearly every customer in the county had power back. Many homes got it back sooner."));
-      out.append(el("p", null, `${county.name} County. Our middle prediction: about ${hoursText(p.hours_typical)}.`));
-      if (live) {
-        const from = el("p", "hint", `Weather forecast fetched ${fetchedText(p.fetched_at)}, from `);
-        const a = el("a", null, "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener";
-        from.append(a, ". This is an estimate, not a forecast of an outage, and its live accuracy has not been tested.");
-        out.append(from);
-      }
-      if (storm) out.append(el("p", "fake", `Past storm, ${storm}. Not a live forecast. The advice below is what we would have shown as the outage began.`));
-      if (fake) out.append(el("p", "fake", "The outage hours are fake, for testing only. Do not use them to make a decision."));
-      const box = el("div", "status " + r.status);
-      box.append(el("h2", null, r.title), el("p", null, r.message), el("p", "emergency", r.emergency_line));
-      out.append(box);
-      out.append(el("p", "hint",
-        `How we worked it out: ${fmt(r.watt_hours)} Wh battery × ${Math.round(r.efficiency * 100)}% ` +
-        `(our assumption for power lost in the inverter) ÷ ${fmt(r.watts_used)} W, the highest draw we have for the machine. ` +
-        `We compare that with the high prediction, but an outage can last longer than that.`));
-      out.append(source("Machine", r.device), source("Battery", r.battery));
-    }
-
-    // The AI writes the steps only; the 911 line under them is fixed text from our code.
-    async function writePlan(body, mine) {
-      const box = el("div", "plan");
-      const planTitle = storm ? "Example plan for this past storm" : live ? "Your plan for today, in case the power goes out" : "Your plan";
-      box.append(el("h2", null, planTitle), el("p", "hint", "Writing your plan with AI… This can take up to a minute."));
-      $("out").append(box);
-      let data;
-      try {
-        const r = await fetch("/api/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        data = await r.json().catch(() => ({ error: "The plan could not be written." }));
-        if (!r.ok) throw new Error(data.error);
-      } catch (e) {
-        if (mine !== asked) return;
-        const again = el("button", null, "Try again");
-        again.onclick = () => { box.remove(); writePlan(body, mine); };
-        return box.replaceChildren(el("h2", null, planTitle), el("p", "error", e.message), again,
-          el("p", "emergency", "Until then, follow the steps above. In an emergency, call 911."));
-      }
-      if (mine !== asked) return;
-      const list = el("ol"); list.append(...data.steps.map((s) => el("li", null, s)));
-      const byAI = data.written_by === "ai";
-      box.replaceChildren(el("h2", null, planTitle));
-      if (!byAI) box.append(el("p", "fake", "Not written by AI. The AI could not give us a plan just now, so this is our own ready-made plan for this result."));
-      box.append(list, el("p", "emergency", data.emergency_line),
-        el("p", "hint", (byAI ? "Steps written by AI (Google Gemini) from the result above. " : "") +
-          "It is not medical advice: check with your doctor or equipment supplier."));
-    }
-
-    // No forecast means no estimate: say so, and offer the replay instead.
-    function noForecast(msg) {
-      const go = el("button", null, "Use the March 2025 storm replay instead");
-      go.onclick = () => { document.querySelector('#modes input[value="replay"]').checked = true; setMode(); $("go").click(); };
-      $("out").replaceChildren(el("p", "error", msg), go);
-    }
-
-    function fail(msg) { $("out").replaceChildren(el("p", "error", msg)); }
-
-    try {
-      const [options, shapes, predictions] = await Promise.all(
-        ["/api/runway/options", "data/county_shapes.json", "data/county_predictions.json"].map(load));
-      ({ devices, batteries } = options);
-      counties = joinCounties(shapes, predictions).sort((a, b) => a.name.localeCompare(b.name));
-      fileFake = isSample(predictions);
-      fileStorm = pastStorm(predictions);
-      words = banner(predictions);
-      if (words) { $("label").textContent = words.title; $("note").textContent = words.note; }
-      $("device").append(...devices.map((d) => new Option(d.name, d.id)));
-      $("county").append(...counties.map((c) => new Option(c.name, c.fips)));
-      fillBatteries();
-      $("device").onchange = () => { fillBatteries(); clearResult(); };
-      $("battery").onchange = $("county").onchange = clearResult;
-      $("modes").onchange = setMode;
-      setMode(); // a reload can keep the last choice
-      $("go").disabled = false;
-    } catch (e) { fail("The page could not load: " + e.message); }
-
-    $("go").onclick = async () => {
-      clearResult();
-      const mine = asked;
-      const county = counties.find((c) => c.fips === $("county").value);
-      if (!county) return fail("Pick your county first.");
-      if (!live && !county.prediction) return fail(storm
-        ? `${county.name} County had no major outage in this storm, so there is nothing to replay. Pick another county.`
-        : `There is no prediction for ${county.name} County yet.`);
-      try {
-        let p = county.prediction, forecast;
-        if (live) {
-          $("out").append(el("p", "hint", "Getting the weather forecast…"));
-          ({ prediction: p, forecast } = await liveEstimate(county.fips));
-          if (mine !== asked) return;
+    // Sleet over the opening. It stops when out of sight, and never starts if motion is turned down.
+    (function sleet() {
+      const c = $("sleet"), g = c.getContext("2d");
+      let drops = [], w, h, seen = false, last = 0;
+      const size = () => {
+        const r = Math.min(devicePixelRatio || 1, 2);
+        w = c.clientWidth; h = c.clientHeight; c.width = w * r; c.height = h * r; g.setTransform(r, 0, 0, r, 0, 0);
+        drops = Array.from({ length: Math.min(260, Math.round(w * h / 5200)) }, () => { const z = Math.random(); return { x: Math.random() * w * 1.3, y: Math.random() * h, z }; });
+      };
+      const frame = (t) => {
+        if (!seen || calm.matches) { last = 0; return; }
+        const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t;
+        g.clearRect(0, 0, w, h); g.strokeStyle = "#cfe0ee"; g.lineCap = "round";
+        for (const d of drops) {
+          const v = 260 + d.z * 520;
+          d.y += v * dt; d.x -= v * .32 * dt;
+          if (d.y > h || d.x < -20) { d.y = -20; d.x = Math.random() * w * 1.3; }
+          g.globalAlpha = .12 + d.z * .4; g.lineWidth = .7 + d.z * 1.1;
+          g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - (5 + d.z * 9) * .32, d.y + 5 + d.z * 9); g.stroke();
         }
-        const body = { device_id: $("device").value, battery_id: $("battery").value,
-                       outage_low: p.hours_low, outage_high: p.hours_high };
-        const r = await fetch("/api/runway", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error);
-        if (mine !== asked) return;
-        show(data, county, p);
-        writePlan({ ...body, fips: county.fips, live, forecast }, mine);
-      } catch (e) {
-        if (mine !== asked) return;
-        if (e.noForecast) { console.warn(e.cause); return noForecast(e.message); }
-        fail("Something went wrong: " + e.message);
+        requestAnimationFrame(frame);
+      };
+      const start = () => { last = 0; if (seen && !calm.matches) requestAnimationFrame(frame); };
+      size(); addEventListener("resize", size); calm.addEventListener("change", start);
+      new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) start(); }).observe(c);
+    })();
+
+    // The storm map. The scroll position picks the moment; the data decides which counties are dark.
+    (async function storm() {
+      const load = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} (${r.status})`); return r.json(); };
+      const [shapes, predictions] = await Promise.all(["data/county_shapes.json", "data/county_predictions.json"].map(load));
+      if (!pastStorm(predictions)) throw new Error("the predictions file is not the storm replay"); // never tell this story with fake numbers
+      const rows = predictions.counties, byFips = new Map(rows.map((r) => [r.fips, r]));
+      const map = $("map"), track = $("track"), steps = [...$("steps").children];
+      map.setAttribute("viewBox", `-3 -3 ${shapes.width + 6} ${shapes.height + 6}`);
+      const top = (c) => Number(c.path.match(/^M[\d.-]+,([\d.-]+)/)[1]);
+      const order = shapes.counties.filter((c) => byFips.has(c.fips)).sort((a, b) => top(a) - top(b)).map((c) => c.fips); // the north went first
+      const drawn = shapes.counties.map((c) => {
+        const e = document.createElementNS(SVG, "path"); e.setAttribute("d", c.path); map.append(e);
+        return { e, p: byFips.get(c.fips), rank: order.indexOf(c.fips) / order.length };
+      });
+      let queued = false;
+      function update() {
+        queued = false;
+        const s = scene(-track.getBoundingClientRect().top / (track.offsetHeight - innerHeight));
+        for (const { e, p, rank } of drawn) { const c = light(p, rank, s); if (e.getAttribute("class") !== c) e.setAttribute("class", c); }
+        steps.forEach((li, i) => li.classList.toggle("on", i === s.step));
+        const n = countOut(rows, s.day);
+        $("day").textContent = `Day ${s.day}`;
+        $("count").textContent = `${n} ${n === 1 ? "county" : "counties"}`;
       }
-    };
+      const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+      addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+      update();
+    })().catch((e) => { console.warn("The storm map could not load:", e); $("track").hidden = true; });
   </script>
 </body>
 </html>

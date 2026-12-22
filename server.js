@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { extname, join, normalize } from "node:path";
 import { writePlan } from "./plan-writer.js";
+import { planLimit } from "./plan-limit.js";
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
@@ -16,7 +17,8 @@ const ROOT = import.meta.dirname;
 // Use the project's virtual environment if it exists; the runway code needs only plain Python.
 const VENV_PY = join(ROOT, ".venv", "bin", "python");
 const PYTHON = process.env.PYTHON || (existsSync(VENV_PY) ? VENV_PY : "python3");
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const mayUseAI = planLimit();
 
 function send(res, status, body, type = "application/json") {
   res.writeHead(status, { "Content-Type": type });
@@ -87,14 +89,16 @@ createServer(async (req, res) => {
   }
 
   // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks them.
-  // Up to 3 tries, then the plan we wrote ourselves, so a family always gets a plan.
+  // Up to 3 tries, then the plan we wrote ourselves, so a family always gets a plan. Someone who asks
+  // too often goes straight to ours. On Render the visitor's address is first in x-forwarded-for.
   if (req.method === "POST" && req.url === "/api/plan") {
     const raw = await readBody(req);
     if (raw === null) return send(res, 413, { error: "Request is too long" });
     const p = await runway("prompt", raw, "src.plan");
     if (p.error) return send(res, 400, p);
+    const who = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
     return send(res, 200, await writePlan(p, {
-      models: [MODEL, FALLBACK_MODEL, FALLBACK_MODEL],
+      models: mayUseAI(who) ? [MODEL, FALLBACK_MODEL, FALLBACK_MODEL] : [],
       ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
       check: (text, status) => runway("check", JSON.stringify({ text, status }), "src.plan"),
     }));
