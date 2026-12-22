@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lifeline Hours: county map</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; background: #fff; line-height: 1.5; }
+    h1 { margin-bottom: .25rem; }
+    #sample { background: #fff1c9; border: 2px solid #8a5a00; border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; }
+    [hidden] { display: none !important; }
+    .layout { display: flex; gap: 2rem; align-items: flex-start; }
+    .mapbox { flex: 1 1 auto; min-width: 0; position: relative; }
+    .side { flex: 0 0 260px; }
+    svg { width: 100%; height: auto; display: block; }
+    path { stroke: #fff; stroke-width: 1.2; cursor: pointer; }
+    path:hover { stroke: #1a1a1a; stroke-width: 2; }
+    #outline { fill: none; stroke: #1a1a1a; stroke-width: 3.5; pointer-events: none; }
+    #tip { position: absolute; pointer-events: none; background: #1a1a1a; color: #fff; padding: .35rem .6rem; border-radius: 4px; font-size: .9rem; white-space: nowrap; }
+    label, .side h2 { display: block; font-weight: 600; font-size: 1rem; margin: 0 0 .25rem; }
+    select { width: 100%; font: inherit; padding: .5rem; box-sizing: border-box; }
+    #detail { min-height: 9.5rem; margin: 1rem 0; }
+    .big { font-size: 1.8rem; font-weight: 700; margin: 0; line-height: 1.2; }
+    #detail p { margin: .3rem 0; }
+    .fake { color: #8a5a00; font-weight: 600; }
+    .key { list-style: none; padding: 0; margin: 0; }
+    .key li { display: flex; align-items: center; gap: .6rem; }
+    .swatch { width: 1.4rem; height: 1rem; border-radius: 2px; box-shadow: inset 0 0 0 1px #0003; }
+    details { margin-top: 2rem; }
+    table { border-collapse: collapse; width: 100%; max-width: 560px; }
+    th, td { text-align: right; padding: .3rem .6rem; border-bottom: 1px solid #ddd; font-variant-numeric: tabular-nums; }
+    th:first-child, td:first-child { text-align: left; }
+    .error { color: #b00020; }
+    footer { margin-top: 2rem; font-size: .85rem; color: #555; }
+    @media (max-width: 700px) { .layout { flex-direction: column; gap: 1rem; } .mapbox, .side { flex: none; width: 100%; } }
+  </style>
+</head>
+<body>
+  <h1>How long could the power be out?</h1>
+  <p>Predicted outage length for each Michigan county. Darker means longer. Pick a county to see its numbers.</p>
+  <div id="sample" role="note"><strong>FAKE NUMBERS.</strong> <span id="note">These are placeholders to test the map, not predictions.</span></div>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <div class="layout">
+    <div class="mapbox">
+      <svg id="map" role="img" aria-label="Map of Michigan counties colored by outage length. The same numbers are in the table below."></svg>
+      <div id="tip" hidden></div>
+    </div>
+    <div class="side">
+      <label for="county">County</label>
+      <select id="county"><option value="">Pick a county</option></select>
+      <div id="detail" aria-live="polite"></div>
+      <h2>Likely outage length</h2>
+      <ul class="key" id="key"></ul>
+    </div>
+  </div>
+
+  <details>
+    <summary>See every county as a table</summary>
+    <table>
+      <thead><tr><th>County</th><th>Shortest likely</th><th>Typical</th><th>Longest likely</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </details>
+
+  <p><a href="/">Check how long your backup battery lasts</a></p>
+  <footer>Not an official warning and not medical advice. In an emergency, call 911. <span id="source"></span></footer>
+
+  <script type="module">
+    import { BANDS, NO_DATA, hoursText, isSample, joinCounties } from "./map-logic.js";
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+    async function load(url) {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error(`could not load ${url} (${r.status})`);
+      return r.json();
+    }
+
+    function keyItem(band) {
+      const li = el("li"), s = el("span", "swatch");
+      s.style.background = band.color;
+      li.append(s, band.label);
+      return li;
+    }
+
+    function draw(shapes, predictions) {
+      const fake = isSample(predictions);
+      const counties = joinCounties(shapes, predictions);
+      const byFips = new Map(counties.map((c) => [c.fips, c]));
+      $("sample").hidden = !fake;
+      if (fake && predictions.note) $("note").textContent = predictions.note;
+      $("source").textContent = `County shapes: ${shapes.source}.`;
+
+      const map = $("map"), outline = svg("path", { id: "outline" });
+      map.setAttribute("viewBox", `-3 -3 ${shapes.width + 6} ${shapes.height + 6}`);
+
+      function pick(fips) {
+        const c = byFips.get(fips), box = $("detail");
+        $("county").value = c ? fips : "";
+        outline.setAttribute("d", c ? c.path : "");
+        box.replaceChildren();
+        if (!c) return;
+        box.append(el("p", null, `${c.name} County`));
+        if (!c.prediction) return box.append(el("p", null, "No prediction for this county yet."));
+        const p = c.prediction;
+        box.append(el("p", "big", `About ${hoursText(p.hours_typical)}`),
+                   el("p", null, `Likely between ${hoursText(p.hours_low)} and ${hoursText(p.hours_high)}.`));
+        if (fake) box.append(el("p", "fake", "Fake number, for testing only."));
+      }
+
+      for (const c of counties) {
+        const shape = svg("path", { d: c.path, fill: c.band.color, "data-fips": c.fips });
+        shape.addEventListener("click", () => pick(c.fips));
+        shape.addEventListener("pointermove", (e) => {
+          const tip = $("tip"), r = map.getBoundingClientRect();
+          tip.textContent = `${c.name}: ${c.prediction ? hoursText(c.prediction.hours_typical) + (fake ? " (fake)" : "") : "no prediction"}`;
+          tip.hidden = false;
+          tip.style.left = Math.max(0, Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth)) + "px";
+          tip.style.top = e.clientY - r.top + 18 + "px";
+        });
+        shape.addEventListener("pointerleave", () => { $("tip").hidden = true; });
+        map.append(shape);
+      }
+      map.append(outline);
+
+      for (const c of [...counties].sort((a, b) => a.name.localeCompare(b.name))) {
+        $("county").append(new Option(c.name, c.fips));
+        const tr = el("tr"), p = c.prediction;
+        tr.append(el("td", null, c.name));
+        for (const k of ["hours_low", "hours_typical", "hours_high"]) tr.append(el("td", null, p ? hoursText(p[k]) : "none"));
+        $("rows").append(tr);
+      }
+      $("key").append(...BANDS.map(keyItem));
+      if (counties.some((c) => !c.prediction)) $("key").append(keyItem(NO_DATA));
+      $("county").onchange = (e) => pick(e.target.value);
+    }
+
+    try {
+      draw(...await Promise.all([load("data/county_shapes.json"), load("data/county_predictions.json")]));
+    } catch (e) {
+      $("error").textContent = "The map could not load: " + e.message;
+      $("error").hidden = false;
+    }
+  </script>
+</body>
+</html>
