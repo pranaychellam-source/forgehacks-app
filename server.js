@@ -4,10 +4,11 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { extname, join, normalize } from "node:path";
+import { writePlan } from "./plan-writer.js";
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
-// Used for plans when the main model is busy, which happens often at peak times.
+// Used for a plan's second and third tries. It is quicker, and has its own usage limit.
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
 const KEY = process.env.GEMINI_API_KEY;
 const PUBLIC = join(import.meta.dirname, "public");
@@ -22,12 +23,13 @@ function send(res, status, body, type = "application/json") {
   res.end(type === "application/json" ? JSON.stringify(body) : body);
 }
 
-async function ask(question, model = MODEL) {
+async function ask(question, model = MODEL, timeout = 30_000) {
+  if (!KEY) throw new Error("GEMINI_API_KEY is missing. Put it in the .env file and restart.");
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
     body: JSON.stringify({ contents: [{ parts: [{ text: question }] }] }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeout),
   }).catch((e) => { throw Object.assign(new Error("Gemini took too long to answer"), { status: 503, cause: e }); });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.error?.message || `Gemini returned status ${r.status}`), { status: r.status });
@@ -68,22 +70,17 @@ createServer(async (req, res) => {
   }
 
   // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks them.
+  // Up to 3 tries, then the plan we wrote ourselves, so a family always gets a plan.
   if (req.method === "POST" && req.url === "/api/plan") {
-    if (!KEY) return send(res, 500, { error: "GEMINI_API_KEY is missing. Put it in the .env file and restart." });
     const raw = await readBody(req);
     if (raw === null) return send(res, 413, { error: "Request is too long" });
     const p = await runway("prompt", raw, "src.plan");
     if (p.error) return send(res, 400, p);
-    let text;
-    const isBusy = (e) => [429, 500, 503].includes(e.status);
-    try {
-      text = await ask(p.prompt).catch((e) => { if (isBusy(e)) return ask(p.prompt, FALLBACK_MODEL); throw e; });
-    } catch (e) {
-      const busy = isBusy(e);
-      return send(res, busy ? 503 : 502, { error: busy ? "The AI is busy right now. Try again in a minute." : e.message });
-    }
-    const out = await runway("check", JSON.stringify({ text, status: p.status }), "src.plan");
-    return send(res, out.error ? 502 : 200, out.error ? { error: "The AI's plan did not pass our safety check, so we are not showing it. Try again." } : out);
+    return send(res, 200, await writePlan(p, {
+      models: [MODEL, FALLBACK_MODEL, FALLBACK_MODEL],
+      ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
+      check: (text, status) => runway("check", JSON.stringify({ text, status }), "src.plan"),
+    }));
   }
 
   if (req.method === "POST" && req.url === "/api/ask") {

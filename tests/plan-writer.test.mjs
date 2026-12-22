@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { writePlan } from "../plan-writer.js";
+
+const fallback = { steps: ["ours"], emergency_line: "911", written_by: "us" };
+const busy = () => { throw Object.assign(new Error("overloaded"), { status: 503 }); };
+
+// Each answer is one try: a function that throws, "bad" (rejected) or "good".
+async function run(...answers) {
+  const asked = [], logs = [];
+  const out = await writePlan({ prompt: "p", status: "runs_out", fallback }, {
+    models: ["main", "lite", "lite"], pause: 0, log: (l) => logs.push(l),
+    ask: async (_, model) => { const a = answers[asked.push(model) - 1]; return typeof a === "function" ? a() : a; },
+    check: async (text) => (text === "good" ? { steps: ["ai"], written_by: "ai" } : { error: 'said "stay home"' }),
+  });
+  return { out, asked, logs };
+}
+
+test("a good first plan is used with no retry", async () => {
+  const { out, asked, logs } = await run("good");
+  assert.equal(out.written_by, "ai");
+  assert.deepEqual([asked, logs], [["main"], []]);
+});
+
+test("a rejected plan and a busy AI are both retried, and each reason is logged", async () => {
+  const { out, asked, logs } = await run("bad", busy, "good");
+  assert.equal(out.written_by, "ai");
+  assert.deepEqual(asked, ["main", "lite", "lite"]);
+  assert.match(logs[0], /try 1 of 3 \(main, runs_out\): rejected: said "stay home"/);
+  assert.match(logs[1], /try 2 of 3 .*no answer: 503 overloaded/);
+});
+
+test("after three failures we show our own plan, never the rejected one", async () => {
+  for (const answers of [["bad", "bad", "bad"], [busy, busy, busy], [busy, "bad", busy]]) {
+    const { out, asked } = await run(...answers, "good");
+    assert.equal(out, fallback);
+    assert.equal(asked.length, 3);
+  }
+});

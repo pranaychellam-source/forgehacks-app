@@ -32,7 +32,9 @@ Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherw
 is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
 
 Under the result, the page asks Gemini for a short plan (see "How AI is used" below). If Gemini is
-busy, the server tries `gemini-flash-lite-latest`, then shows "try again in a minute".
+busy or its plan fails our safety check, the server tries twice more with `gemini-flash-lite-latest`.
+If that fails too, or there is no API key, the page shows a plan we wrote ourselves, labelled as not
+written by AI. The server's log says why each try failed.
 
 ### County map
 
@@ -151,6 +153,8 @@ Design rule: the language model writes only words; every number comes from data 
   "stay home", "shelter in place", "ride it out" or "long enough", rejects the whole plan, however
   long the backup lasts. The 911 line under
   the steps is fixed text from our code, never from the model. Tests: `tests/test_plan.py`.
+  After three failed tries the page shows `OUR_PLAN` from `src/plan.py`, which people wrote, not AI. It
+  must pass the same check. The retries are in `plan-writer.js`, tested in `tests/plan-writer.test.mjs`.
 - **Outage prediction model:** to be written.
 
 ## Results

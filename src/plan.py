@@ -5,6 +5,8 @@ so every number on screen still comes from our code. The 911 line is added by us
 model. A plan that tells someone to stay home, or that their backup is long enough, is always
 rejected, because an outage can outlast the predicted range.
 
+When the AI cannot give a plan that passes, the page shows OUR_PLAN, which we wrote ourselves.
+
 The web server (server.js) runs this as a helper, around its call to Gemini:
 
     echo '{"device_id": "...", "battery_id": "...", "outage_low": 10, "outage_high": 40, "fips": "26031"}' \
@@ -23,20 +25,28 @@ MAX_CHARS = 1500
 # Any digit in any script (\d is Unicode-aware in Python, so Arabic-Indic digits count too).
 DIGIT = re.compile(r"\d")
 # Never reassure: the predicted range can be badly wrong in a big storm.
-ALL_CLEAR = re.compile(r"\byou(?:'re| are| will be|'ll be) (?:safe|fine|ok(?:ay)?)\b|\bno need to (?:worry|leave|go)\b", re.IGNORECASE)
+ALL_CLEAR = re.compile(
+    r"\byou(?:['’]re| are|['’]ll be| (?:will|should|can|may) (?:be|feel)) "
+    r"(?:(?:perfectly|completely|totally|very|quite|all|probably) )?(?:safe|fine|ok(?:ay)?)\b"
+    r"|\bno need to (?:worry|leave|go)\b",
+    re.IGNORECASE,
+)
 STAY_HOME = re.compile(
     r"\b(stay|remain|wait|shelter)(ing)?\b[^.!?\n]{0,25}\b(home|house|in place|put|where you are|inside|indoors)\b"
     r"|\brid(e|ing) (it|this) out\b"
     r"|\b(safe|fine|okay) (at|in your) home\b"
     r"|(\bno|\bnot|n['’]t) (need|have) to (leave|move|go|evacuate)\b"
-    r"|\blong enough\b",
+    r"|\blong enough\b"
+    r"|\bhunker(ing)? down\b|\bsit(ting)? tight\b",
     re.IGNORECASE,
 )
 # Good advice that looks like the above, taken out before the check: going to someone else's home,
-# and warning that the backup will "not last long enough".
+# and warning that the backup will "not last long enough". "Their home" is only allowed after "you can"
+# or "ask to", where it must be someone else's: "they should stay in their home" is still rejected.
 ALLOWED = re.compile(
     r"\b(friend|relative|neighbou?r|family member|loved one)s?['’]s? (home|house)\b"
     r"|\bhome of an? (friend|relative|neighbou?r|family member|loved one)\b"
+    r"|\b(you (can|could|may|might)|ask(ing)? to) (stay|wait) (with them )?(at|in) their (home|house|place)\b"
     r"|(\bnot|n['’]t) (last |be )?long enough\b",
     re.IGNORECASE,
 )
@@ -67,6 +77,29 @@ MUST = {
                "there before the battery runs low.",
 }
 
+# Written by us, not AI. Shown, and labelled that way, when the AI gives no usable plan.
+_CALL = ("Call your doctor or your equipment supplier. Ask what to do if the machine loses power, and "
+         "whether they can lend you more backup.")
+_PACK = ("Pack the machine, its cords and chargers, the backup battery, medicines, and a list of your "
+         "doctors and supplies.")
+_CHARGE = "Charge the backup battery, the machine and your phones wherever there is power."
+_TELL = "Tell a friend or neighbor where you are going, and ask them to check on you."
+_PLACE = "such as a hospital, a shelter with power, or a friend's home that has power"
+OUR_PLAN = {
+    "runs_out": [f"Choose a place with power to go to now, {_PLACE}. Call first to check they have power.",
+                 _CALL, _PACK, _TELL,
+                 "Leave early, well before the battery runs low. Do not wait for the power to come back."],
+    "at_risk": [f"Choose a place with power to go to, {_PLACE}. Call now to check they have power.",
+                _CALL, _CHARGE, _PACK, _TELL,
+                "Go before the battery runs low. Do not wait for the power to come back."],
+    "many_days": [f"This outage could last many days. Arrange a place with power now, {_PLACE}.",
+                  _CALL, _CHARGE, _PACK, _TELL,
+                  "Go before the battery runs low. Do not count on the backup to last until the power is back."],
+    "covered": [f"Outages can last longer than predicted. Choose a place with power to go to, {_PLACE}.",
+                _CALL, _CHARGE, _PACK, _TELL,
+                "Go before the battery runs low, even if you expect the power back soon."],
+}
+
 
 def county_name(fips, path=SHAPES):
     """The county's name from our own map file, so nothing the visitor types reaches the prompt."""
@@ -86,12 +119,22 @@ def build_prompt(r, county):
         f"{MUST[r['status']]}\n\n"
         "Never suggest staying home or waiting it out, and never say the backup is long enough "
         "or that they are safe. "
+        "When you mention someone else's home, write \"a friend's home\", never \"their home\". "
         "Do not mention staying or waiting at home at all, not even to warn against it.\n\n"
         "Rules: one step per line, each line starting with \"- \". Plain words a worried person can "
         "follow. Do not write any numbers, digits, times, phone numbers or amounts. Do not give medical "
         "advice or change any medical settings; say to ask their doctor or equipment supplier instead. "
         "Do not mention emergency numbers; we add that line ourselves. No heading, no greeting."
     )
+
+
+def _found(match, text):
+    """The rejected words with a little around them, for the server's log."""
+    return " ".join(text[max(0, match.start() - 40):match.end() + 40].split())
+
+
+def our_plan(status):
+    return {"steps": OUR_PLAN[status], "emergency_line": EMERGENCY_LINE, "written_by": "us"}
 
 
 def check_plan(text, status):
@@ -102,15 +145,15 @@ def check_plan(text, status):
         raise ValueError("The plan was empty")
     if len(text) > MAX_CHARS:
         raise ValueError("The plan was too long")
-    if DIGIT.search(text):
-        raise ValueError("The plan contained numbers")
-    if ALL_CLEAR.search(text):
-        raise ValueError("The plan said they are safe")
-    if STAY_HOME.search(ALLOWED.sub("", text)):
-        raise ValueError("The plan suggested staying home or relying on the backup")
+    for pattern, words, why in (
+            (DIGIT, text, "The plan contained numbers"),
+            (ALL_CLEAR, text, "The plan said they are safe"),
+            (STAY_HOME, ALLOWED.sub("", text), "The plan suggested staying home or relying on the backup")):
+        if match := pattern.search(words):
+            raise ValueError(f'{why}: "...{_found(match, words)}..."')
     steps = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in text.splitlines()]
     steps = [s.replace("**", "") for s in steps if s]
-    return {"steps": steps, "emergency_line": EMERGENCY_LINE}
+    return {"steps": steps, "emergency_line": EMERGENCY_LINE, "written_by": "ai"}
 
 
 def main(argv):
@@ -118,7 +161,8 @@ def main(argv):
         req = json.load(sys.stdin)
         if argv[1:] == ["prompt"]:
             r = result(req["device_id"], req["battery_id"], req["outage_low"], req["outage_high"])
-            out = {"prompt": build_prompt(r, county_name(req["fips"])), "status": r["status"]}
+            out = {"prompt": build_prompt(r, county_name(req["fips"])), "status": r["status"],
+                   "fallback": our_plan(r["status"])}
         elif argv[1:] == ["check"]:
             out = check_plan(req["text"], req["status"])
         else:
