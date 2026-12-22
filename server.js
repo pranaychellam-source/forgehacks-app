@@ -2,8 +2,9 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, sep } from "node:path";
 import { writePlan } from "./plan-writer.js";
 import { planLimit } from "./plan-limit.js";
 
@@ -17,12 +18,36 @@ const ROOT = import.meta.dirname;
 // Use the project's virtual environment if it exists; the runway code needs only plain Python.
 const VENV_PY = join(ROOT, ".venv", "bin", "python");
 const PYTHON = process.env.PYTHON || (existsSync(VENV_PY) ? VENV_PY : "python3");
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const mayUseAI = planLimit();
+// Every /api call, per visitor, so nobody can flood the server (the AI plan has its own, tighter limit).
+const mayCallApi = planLimit({ perVisitor: 60, total: 600, windowMs: 60_000 });
+const MAX_HELPERS = 6; // Python helpers running at once; the free server has little memory
+let helpers = 0;
+
+// Sent with every response. The page's own inline script is allowed by its hash, nothing else.
+const SECURITY = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+};
+function csp(html) {
+  const hashes = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+    .filter((m) => m[1].trim())
+    .map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
+  return [`default-src 'self'`, `script-src 'self' ${hashes.join(" ")}`, `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' data:`, `font-src 'self'`, `connect-src 'self' https://api.open-meteo.com`,
+    `frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'self'`, `object-src 'none'`].join("; ");
+}
 
 function send(res, status, body, type = "application/json") {
-  res.writeHead(status, { "Content-Type": type });
-  res.end(type === "application/json" ? JSON.stringify(body) : body);
+  const headers = { ...SECURITY, "Content-Type": type };
+  if (type.startsWith("text/html")) headers["Content-Security-Policy"] = csp(String(body));
+  res.writeHead(status, headers);
+  res.end(typeof body === "object" && !Buffer.isBuffer(body) ? JSON.stringify(body) : body); // files go out as they are
 }
 
 async function ask(question, model = MODEL, timeout = 30_000) {
@@ -42,9 +67,15 @@ async function ask(question, model = MODEL, timeout = 30_000) {
 
 // All runway arithmetic lives in Python (src/runway_screen.py); this just passes JSON through.
 function runway(command, input, module = "src.runway_screen") {
+  if (helpers >= MAX_HELPERS) return Promise.resolve({ error: "The server is busy. Try again in a moment." });
+  helpers++;
   return new Promise((resolve) => {
     const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 20_000 }, (err, stdout) => {
-      try { resolve(JSON.parse(stdout)); } catch { resolve({ error: "The runway helper failed: " + (err?.message || "no output") }); }
+      helpers--;
+      try { resolve(JSON.parse(stdout)); } catch {
+        console.error(`${module} ${command} failed: ${err?.message || "no output"}`); // details stay in the log
+        resolve({ error: "Something went wrong on our side. Try again." });
+      }
     });
     child.stdin.end(input || "");
   });
@@ -59,7 +90,19 @@ async function readBody(req, limit = 20_000) {
   return raw;
 }
 
-createServer(async (req, res) => {
+// Only our own pages may call the API: a browser on another site sends its own Origin.
+function sameSite(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try { return new URL(origin).host === req.headers.host; } catch { return false; }
+}
+
+async function handle(req, res) {
+  if (req.url.startsWith("/api/")) {
+    if (!sameSite(req)) return send(res, 403, { error: "Not allowed" });
+    const who = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+    if (!mayCallApi(who)) return send(res, 429, { error: "Too many requests. Wait a minute and try again." });
+  }
   if (req.method === "GET" && req.url === "/api/runway/options") {
     const out = await runway("options");
     return send(res, out.error ? 500 : 200, out);
@@ -104,12 +147,23 @@ createServer(async (req, res) => {
     }));
   }
 
-  // Static files; normalize + prefix check blocks ../ path tricks.
-  const path = normalize(join(PUBLIC, req.url === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0])));
-  if (!path.startsWith(PUBLIC)) return send(res, 403, "Forbidden", "text/plain");
+  if (req.url.startsWith("/api/")) return send(res, 404, { error: "Not found" });
+  if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "Method not allowed", "text/plain");
+  // Static files; normalize + prefix check blocks ../ path tricks. A malformed address must not crash the server.
+  let file;
+  try { file = decodeURIComponent(req.url.split("?")[0]); } catch { return send(res, 400, "Bad request", "text/plain"); }
+  const path = normalize(join(PUBLIC, file === "/" ? "index.html" : file));
+  if (!path.startsWith(PUBLIC + sep)) return send(res, 403, "Forbidden", "text/plain");
   try {
     send(res, 200, await readFile(path), TYPES[extname(path)] || "application/octet-stream");
   } catch {
     send(res, 404, "Not found", "text/plain");
   }
-}).listen(PORT, () => console.log(`App running at http://localhost:${PORT}`));
+}
+
+// Last line of defence: one bad request must never take the whole site down.
+createServer((req, res) => handle(req, res).catch((e) => {
+  console.error(`Error on ${req.method} ${req.url}:`, e);
+  if (!res.headersSent) send(res, 500, { error: "Something went wrong on our side. Try again." });
+  else res.end();
+})).listen(PORT, () => console.log(`App running at http://localhost:${PORT}`));

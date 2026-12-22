@@ -241,6 +241,17 @@ where it does badly, are in [docs/results.md](docs/results.md).
 
 More detail is in [docs/results.md](docs/results.md) and [docs/data-notes.md](docs/data-notes.md).
 
+## Security
+
+There are no accounts, passwords or database: visitors' choices are not stored. The Gemini key
+lives only in `.env` (never committed) and in the host's settings, and is used only by the server.
+`server.js` serves only files inside `public/`, refuses calls to the API from other websites,
+limits each visitor to 60 API calls a minute (and 12 AI plans in 10 minutes), runs at most 6
+Python helpers at once, sends security headers with a Content-Security-Policy that allows only
+each page's own script, and answers a broken request with an error instead of crashing. Pages
+write text with `textContent`, never as HTML. `tests/server-security.test.mjs` attacks a running
+server to check all of this.
+
 ## Built during the event
 
 A generic starter page and server (no project logic) was set up on Dec 19; everything else was
