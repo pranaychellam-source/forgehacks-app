@@ -5,6 +5,9 @@ so every number on screen still comes from our code. The 911 line is added by us
 model. A plan that tells someone to stay home, or that their backup is long enough, is always
 rejected, because an outage can outlast the predicted range.
 
+With "live": true in the request, the plan is for today: the prompt says the power may still be on
+and describes the county's forecast in words.
+
 When the AI cannot give a plan that passes, the page shows OUR_PLAN, which we wrote ourselves.
 
 The web server (server.js) runs this as a helper, around its call to Gemini:
@@ -16,8 +19,10 @@ The web server (server.js) runs this as a helper, around its call to Gemini:
 import json
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
+from src import live
 from src.runway_screen import EMERGENCY_LINE, STATUS_TEXT, result
 
 SHAPES = Path(__file__).parent.parent / "public" / "data" / "county_shapes.json"
@@ -109,12 +114,29 @@ def county_name(fips, path=SHAPES):
     raise ValueError("Unknown county")
 
 
-def build_prompt(r, county):
-    """The words we send to Gemini for one runway result. Contains no numbers on purpose."""
+def today_words(fips):
+    """The forecast in words, or None: a plan without the weather is better than no plan."""
+    try:
+        return live.weather_words(live.weather_now(fips, datetime.now(timezone.utc))[0])
+    except live.ForecastError:
+        return None
+
+
+def build_prompt(r, county, today=False, weather=None):
+    """The words we send to Gemini for one runway result. Contains no numbers on purpose.
+    today: the family is planning for an outage that has not happened, with this weather."""
+    now = ""
+    if today:
+        now = ("This is a plan for today, in case a major power outage starts now. The power may still be on, "
+               "and nobody knows whether it will go out, so do not say that it is out or that an outage is "
+               "coming. Say what to get ready today while the power is on, and what to do if it goes out. "
+               + (f"The weather there in the coming hours: {weather}. Make the steps fit this weather. "
+                  if weather else "") + "\n\n")
     return (
         "You are helping a family in the United States prepare for a storm power outage. "
         f"Someone in their home uses {KIND[r['device']['category']]}, with {KIND[r['battery']['category']]} as backup. "
-        f"They live in {county} County, Michigan. {SITUATION[r['status']]}\n\n"
+        f"They live in {county} County, Michigan. {'If a major outage started now: ' if today else ''}{SITUATION[r['status']]}\n\n"
+        f"{now}"
         "Write a short, calm plan of four to six steps they can follow now, while phones still work. "
         f"{MUST[r['status']]}\n\n"
         "Never suggest staying home or waiting it out, and never say the backup is long enough "
@@ -161,7 +183,9 @@ def main(argv):
         req = json.load(sys.stdin)
         if argv[1:] == ["prompt"]:
             r = result(req["device_id"], req["battery_id"], req["outage_low"], req["outage_high"])
-            out = {"prompt": build_prompt(r, county_name(req["fips"])), "status": r["status"],
+            name, today = county_name(req["fips"]), req.get("live") is True
+            words = today_words(req["fips"]) if today else None
+            out = {"prompt": build_prompt(r, name, today, words), "status": r["status"],
                    "fallback": our_plan(r["status"])}
         elif argv[1:] == ["check"]:
             out = check_plan(req["text"], req["status"])

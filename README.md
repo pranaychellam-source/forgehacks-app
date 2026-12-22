@@ -26,7 +26,7 @@ outlasts the high number still gets "outages can last longer", so have a place t
 Machines and batteries come from `data/devices.csv`. Only batteries that work with the chosen
 machine are offered, and the server refuses any other pair: the `works_with` column says `any` for
 power stations with a wall-type outlet, or lists the machine ids the battery fits, separated by `;`.
-Outage hours come from `public/data/county_predictions.json`. They replay **a past storm, not a live
+For the replay, outage hours come from `public/data/county_predictions.json`. They replay **a past storm, not a live
 forecast**, and the page says so and shows how long the power was really out. The server runs the arithmetic in
 Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherwise, so Python 3
 is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
@@ -36,6 +36,25 @@ busy or its plan fails our safety check, the server tries twice more with `gemin
 If that fails too, or there is no API key, the page shows a plan we wrote ourselves, labelled as not
 written by AI. The server's log says why each try failed.
 
+### If the power went out now
+
+The backup screen has two choices: the March 2025 storm replay, and "If the power went out now" for any
+Michigan county. **It does not predict whether the power will go out. It estimates how long a major
+outage might last if one started now. Its accuracy with live forecasts has not been tested**: the model
+was tested with weather records, not forecasts.
+
+- **Weather:** `src/live.py` asks Open-Meteo's forecast API (free, no key) for the 12 hours before and
+  after now, in GMT, at the same county point the training weather came from.
+- **Model:** the web server needs only plain Python. `python -m src.export_model` writes the trained
+  model, and each county's customer count, usual outage length and map point, to `data/live_model.json`
+  (committed). Run it again after any change to the model or its data. `tests/test_live.py` checks that
+  it gives the same low, middle and high as the real model on every Michigan outage from 2024 and 2025.
+- **Cache:** each county's weather is kept for an hour in `data/cache/forecast/`, and the page shows when
+  it was fetched. If a forecast can't be fetched or has hours missing, the page says so and offers the
+  replay. It never shows old or made-up numbers.
+- **AI plan:** written for today. The prompt says the power may still be on, and describes the
+  county's forecast in words.
+
 ### County map
 
 With the app running, open http://localhost:3000/map.html. A switch picks what colors
@@ -43,7 +62,7 @@ each Michigan county: "What our model warned" (was the high number over 24 hours
 days" warning) or "What really happened" (how long the power was out). A line above it, counted from
 the same data, says how often the warning was given. Picking a county shows all its hours.
 
-**Both pages replay the March 2025 ice storm. They are not a live forecast**, and a banner says so.
+**The map and the replay show the March 2025 ice storm. They are not a live forecast**, and a banner says so.
 Next to each prediction they show how long the power was really out. Both pages read these two files:
 
 - `public/data/county_predictions.json`: the hours for each county, written by
@@ -150,7 +169,7 @@ Design rule: the language model writes only words; every number comes from data 
 
 - **AI-written plan** (`src/plan.py`, `/api/plan` in `server.js`). After the runway result, Gemini
   writes four to six steps for the family. The prompt names only the kind of machine and battery,
-  the county and whether the backup will last; it contains no numbers. What comes back is checked
+  the county, whether the backup will last and, for "now", today's weather in words; it contains no numbers. What comes back is checked
   in Python before anyone sees it: any digit (in any script), or any wording like
   "stay home", "shelter in place", "ride it out" or "long enough", rejects the whole plan, however
   long the backup lasts. The 911 line under

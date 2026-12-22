@@ -10,6 +10,13 @@
     select, input { width: 100%; font: inherit; padding: .5rem; box-sizing: border-box; }
     #sample { background: #fff1c9; border: 2px solid #8a5a00; border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; }
     [hidden] { display: none !important; }
+    #modes { border: 0; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+    #modes legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
+    #modes label { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .5rem .8rem; border: 2px solid #767676; border-radius: 6px; cursor: pointer; }
+    #modes label:has(:checked) { border-color: #1a1a1a; background: #eef4fc; }
+    #modes label:has(:focus-visible) { outline: 3px solid #1b64be; outline-offset: 2px; }
+    #modes input { width: auto; margin: 0; }
+    #live-note { background: #eef4fc; border: 2px solid #1b64be; border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; }
     .fake { color: #8a5a00; font-weight: 600; }
     .hint { color: #555; font-size: .9rem; margin: .25rem 0 0; }
     button { display: block; margin-top: 1.2rem; padding: .6rem 1.2rem; font: inherit; cursor: pointer; }
@@ -29,6 +36,13 @@
 </head>
 <body>
   <h1>How long will your backup last?</h1>
+  <fieldset id="modes">
+    <legend>Which outage?</legend>
+    <label><input type="radio" name="mode" value="replay" checked> March 2025 storm replay</label>
+    <label><input type="radio" name="mode" value="live"> If the power went out now</label>
+  </fieldset>
+  <div id="live-note" role="note" hidden><strong>This does not predict whether the power will go out. It estimates how long a major outage might last if one started now.</strong>
+    It uses today's weather forecast. How accurate it is with live forecasts has not been tested.</div>
   <div id="sample" role="note" hidden><strong id="label"></strong> <span id="note"></span></div>
   <p>Pick the machine and the battery you have. We work out how many hours it can run and
     compare that with the outage length our model predicts.</p>
@@ -41,7 +55,7 @@
 
   <label for="county">Michigan county</label>
   <select id="county"><option value="">Pick a county</option></select>
-  <p class="hint">This fills in the predicted outage length. <a href="map.html">See every county on the map</a></p>
+  <p class="hint">This fills in the predicted outage length. <a id="maplink" href="map.html">See every county on the map</a></p>
 
   <button id="go" disabled>Work it out</button>
   <div id="out" aria-live="polite"></div>
@@ -49,11 +63,12 @@
   <footer>Not an official warning and not medical advice. In an emergency, call 911.</footer>
 
   <script type="module">
-    import { actualText, banner, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
+    import { actualText, banner, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
-    let devices, batteries, counties, fake = true, storm = null;
+    let devices, batteries, counties, fileFake = true, fileStorm = null, words = null;
+    let live = false, fake = true, storm = null; // about the numbers being shown now
     let asked = 0; // goes up whenever a choice changes, so a late answer to an old choice is dropped
 
     async function load(url) {
@@ -68,6 +83,16 @@
       $("battery").replaceChildren(...batteries.filter((b) => ids.includes(b.id)).map((b) => new Option(b.name, b.id)));
     }
 
+    function setMode() {
+      live = document.querySelector("#modes input:checked").value === "live";
+      fake = !live && fileFake;
+      storm = live ? null : fileStorm;
+      $("live-note").hidden = !live;
+      $("sample").hidden = live || !words;
+      $("maplink").hidden = live;
+      clearResult();
+    }
+
     function clearResult() { asked++; $("out").replaceChildren(); }
 
     function source(label, item) {
@@ -79,14 +104,21 @@
       return p;
     }
 
-    function show(r, county) {
+    function show(r, county, p) {
       const out = $("out"); out.replaceChildren();
       out.append(el("p", "big", `Your backup lasts about ${hoursText(r.hours)}. ` +
-        (storm ? "For this past outage, our model would have predicted" : "This outage may last") +
+        (storm ? "For this past outage, our model would have predicted" :
+          live ? "If a major outage started now, it might last about" : "This outage may last") +
         ` ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}.`));
-      if (storm) out.append(el("p", "big", `The power was really out for ${actualText(county.prediction.hours_actual)}.`),
+      if (storm) out.append(el("p", "big", `The power was really out for ${actualText(p.hours_actual)}.`),
         el("p", "hint", "That is until nearly every customer in the county had power back. Many homes got it back sooner."));
-      out.append(el("p", null, `${county.name} County. Our middle prediction: about ${hoursText(county.prediction.hours_typical)}.`));
+      out.append(el("p", null, `${county.name} County. Our middle prediction: about ${hoursText(p.hours_typical)}.`));
+      if (live) {
+        const from = el("p", "hint", `Weather forecast fetched ${fetchedText(p.fetched_at)}, from `);
+        const a = el("a", null, "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener";
+        from.append(a, ". This is an estimate, not a forecast of an outage, and its live accuracy has not been tested.");
+        out.append(from);
+      }
       if (storm) out.append(el("p", "fake", `Past storm, ${storm}. Not a live forecast. The advice below is what we would have shown as the outage began.`));
       if (fake) out.append(el("p", "fake", "The outage hours are fake, for testing only. Do not use them to make a decision."));
       const box = el("div", "status " + r.status);
@@ -102,7 +134,7 @@
     // The AI writes the steps only; the 911 line under them is fixed text from our code.
     async function writePlan(body, mine) {
       const box = el("div", "plan");
-      const planTitle = storm ? "Example plan for this past storm" : "Your plan";
+      const planTitle = storm ? "Example plan for this past storm" : live ? "Your plan for today, in case the power goes out" : "Your plan";
       box.append(el("h2", null, planTitle), el("p", "hint", "Writing your plan with AI… This can take up to a minute."));
       $("out").append(box);
       let data;
@@ -127,6 +159,13 @@
           "It is not medical advice: check with your doctor or equipment supplier."));
     }
 
+    // No forecast means no estimate: say so, and offer the replay instead.
+    function noForecast(msg) {
+      const go = el("button", null, "Use the March 2025 storm replay instead");
+      go.onclick = () => { document.querySelector('#modes input[value="replay"]').checked = true; setMode(); $("go").click(); };
+      $("out").replaceChildren(el("p", "error", msg), go);
+    }
+
     function fail(msg) { $("out").replaceChildren(el("p", "error", msg)); }
 
     try {
@@ -134,16 +173,17 @@
         ["/api/runway/options", "data/county_shapes.json", "data/county_predictions.json"].map(load));
       ({ devices, batteries } = options);
       counties = joinCounties(shapes, predictions).sort((a, b) => a.name.localeCompare(b.name));
-      fake = isSample(predictions);
-      storm = pastStorm(predictions);
-      const words = banner(predictions);
-      $("sample").hidden = !words;
+      fileFake = isSample(predictions);
+      fileStorm = pastStorm(predictions);
+      words = banner(predictions);
       if (words) { $("label").textContent = words.title; $("note").textContent = words.note; }
       $("device").append(...devices.map((d) => new Option(d.name, d.id)));
       $("county").append(...counties.map((c) => new Option(c.name, c.fips)));
       fillBatteries();
       $("device").onchange = () => { fillBatteries(); clearResult(); };
       $("battery").onchange = $("county").onchange = clearResult;
+      $("modes").onchange = setMode;
+      setMode(); // a reload can keep the last choice
       $("go").disabled = false;
     } catch (e) { fail("The page could not load: " + e.message); }
 
@@ -152,18 +192,27 @@
       const mine = asked;
       const county = counties.find((c) => c.fips === $("county").value);
       if (!county) return fail("Pick your county first.");
-      if (!county.prediction) return fail(storm
+      if (!live && !county.prediction) return fail(storm
         ? `${county.name} County had no major outage in this storm, so there is nothing to replay. Pick another county.`
         : `There is no prediction for ${county.name} County yet.`);
       try {
+        let p = county.prediction;
+        if (live) {
+          $("out").append(el("p", "hint", "Getting the weather forecast…"));
+          const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fips: county.fips }) });
+          p = await r.json();
+          if (mine !== asked) return;
+          if (p.no_forecast) return noForecast(p.error);
+          if (!r.ok) throw new Error(p.error);
+        }
         const body = { device_id: $("device").value, battery_id: $("battery").value,
-                       outage_low: county.prediction.hours_low, outage_high: county.prediction.hours_high };
+                       outage_low: p.hours_low, outage_high: p.hours_high };
         const r = await fetch("/api/runway", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const data = await r.json();
         if (!r.ok) throw new Error(data.error);
         if (mine !== asked) return;
-        show(data, county);
-        writePlan({ ...body, fips: county.fips }, mine);
+        show(data, county, p);
+        writePlan({ ...body, fips: county.fips, live }, mine);
       } catch (e) { if (mine === asked) fail("Something went wrong: " + e.message); }
     };
   </script>

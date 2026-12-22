@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "../public/map-logic.js";
+import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, fetchedText, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "../public/map-logic.js";
 
 test("each boundary falls in the longer band", () => {
   const cases = [[0, 0], [23.9, 0], [24, 1], [72, 2], [167.9, 2], [168, 3], [335.9, 3], [336, 4], [830, 4]];
@@ -55,6 +55,17 @@ test("the pages never call a prediction a typical outage", () => {
     const words = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8").replaceAll("hours_typical", "");
     assert.doesNotMatch(words, /typical/i, page);
   }
+});
+
+test("the backup screen says what the live estimate is not", () => {
+  const page = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.ok(page.includes("This does not predict whether the power will go out. It estimates how long a major outage might last if one started now."));
+  assert.ok(page.includes("How accurate it is with live forecasts has not been tested."));
+});
+
+test("the fetch time names its time zone", () => {
+  const text = fetchedText("2026-12-22T20:05:00+00:00", "en-US", "America/Detroit").replaceAll("\u202f", " ");
+  assert.equal(text, "Dec 22, 2026, 3:05 PM EST");
 });
 
 test("long real outages also show days", () => {

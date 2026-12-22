@@ -39,9 +39,10 @@ async function ask(question, model = MODEL, timeout = 30_000) {
 }
 
 // All runway arithmetic lives in Python (src/runway_screen.py); this just passes JSON through.
+// 20 seconds leaves room for the weather forecast, which src/live.py gives up on after 10.
 function runway(command, input, module = "src.runway_screen") {
   return new Promise((resolve) => {
-    const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 10_000 }, (err, stdout) => {
+    const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 20_000 }, (err, stdout) => {
       try { resolve(JSON.parse(stdout)); } catch { resolve({ error: "The runway helper failed: " + (err?.message || "no output") }); }
     });
     child.stdin.end(input || "");
@@ -67,6 +68,17 @@ createServer(async (req, res) => {
     if (raw === null) return send(res, 413, { error: "Request is too long" });
     const out = await runway("result", raw);
     return send(res, out.error ? 400 : 200, out);
+  }
+
+  // "If the power went out now": today's forecast through the exported model (src/live.py).
+  if (req.method === "POST" && req.url === "/api/live") {
+    const raw = await readBody(req);
+    if (raw === null) return send(res, 413, { error: "Request is too long" });
+    const out = await runway("estimate", raw, "src.live");
+    if (!out.error) return send(res, 200, out);
+    console.warn(`Live estimate failed: ${out.error}`);
+    if (!out.no_forecast) return send(res, 400, { error: out.error });
+    return send(res, 503, { no_forecast: true, error: "We could not get the weather forecast, so we cannot make an estimate for now." });
   }
 
   // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks them.

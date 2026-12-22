@@ -144,7 +144,10 @@ has seen often. A family relying on the high number would have planned for under
 
 ## What the website shows
 
-Both pages replay the storm days of March 28 to 31, 2025, labeled as a past storm and not a live
+**"If the power went out now"** on the backup screen runs this same model on today's weather forecast.
+None of the results here measure that: every test above used weather records, not forecasts.
+
+The map and the storm replay cover March 28 to 31, 2025, labeled as a past storm and not a live
 forecast (`python -m src.storm_replay`). They show the prediction made at the start of each county's
 longest major outage in those days, next to how long the power was really out.
 

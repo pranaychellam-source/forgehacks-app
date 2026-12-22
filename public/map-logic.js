@@ -52,6 +52,12 @@ export function banner(data) {
   return null;
 }
 
+// When the forecast was fetched, in the reader's own time zone.
+export function fetchedText(iso, locale = "en-US", timeZone = undefined) {
+  return new Date(iso).toLocaleString(locale, { month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone });
+}
+
 export const noPredictionLabel = (data) => (pastStorm(data) ? "No major outage in this storm" : NO_DATA.label);
 
 // How long the power was really out, with days when it is long.
