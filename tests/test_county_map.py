@@ -64,7 +64,7 @@ def test_sample_numbers_are_marked_fake_and_repeatable(tmp_path):
 
 @pytest.mark.parametrize("change", [
     {"fips": 26001}, {"fips": "1001"}, {"hours_low": -1}, {"hours_low": 9},
-    {"hours_high": 4}, {"hours_typical": float("nan")}, {"hours_high": float("inf")}])
+    {"hours_actual": -1}, {"hours_high": 4}, {"hours_typical": float("nan")}, {"hours_high": float("inf")}])
 def test_bad_rows_are_refused(change):
     good = {"fips": "26001", "hours_low": 2, "hours_typical": 5, "hours_high": 15}
     cp.check_rows([good])

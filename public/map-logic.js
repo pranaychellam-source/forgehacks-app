@@ -18,6 +18,23 @@ export function bandFor(hours) {
 // Show the fake-numbers banner unless the file clearly says the numbers are real.
 export const isSample = (data) => data?.is_sample !== false;
 
+// When the numbers replay a past storm: its dates. Otherwise null.
+export const pastStorm = (data) => (!isSample(data) && data.past_storm) || null;
+
+// What the banner on both pages says, or null when the numbers are a live forecast.
+export function banner(data) {
+  if (isSample(data)) return { title: "FAKE NUMBERS.", note: data?.note || "These are placeholders for testing, not predictions." };
+  if (pastStorm(data)) return { title: "PAST STORM, NOT A LIVE FORECAST.", note: data.note };
+  return null;
+}
+
+export const noPredictionLabel = (data) => (pastStorm(data) ? "No major outage in this storm" : NO_DATA.label);
+
+// How long the power was really out, with days when it is long.
+export function actualText(hours) {
+  return hoursText(hours) + (hours >= 48 ? ` (${hoursText(hours / 24).replace(/ hours?$/, "")} days)` : "");
+}
+
 export function hoursText(hours) {
   const n = Math.round(hours * 10) / 10;
   return `${n.toLocaleString("en-US")} ${n === 1 ? "hour" : "hours"}`;

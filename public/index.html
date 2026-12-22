@@ -29,9 +29,9 @@
 </head>
 <body>
   <h1>How long will your backup last?</h1>
-  <div id="sample" role="note" hidden><strong>FAKE OUTAGE NUMBERS.</strong> <span id="note">These are placeholders for testing, not predictions.</span></div>
+  <div id="sample" role="note" hidden><strong id="label"></strong> <span id="note"></span></div>
   <p>Pick the machine and the battery you have. We work out how many hours it can run and
-    compare that with how long the outage may last.</p>
+    compare that with the outage length our model predicts.</p>
 
   <label for="device">Machine</label>
   <select id="device"></select>
@@ -41,7 +41,7 @@
 
   <label for="county">Michigan county</label>
   <select id="county"><option value="">Pick a county</option></select>
-  <p class="hint">This fills in how long the outage may last. <a href="map.html">See every county on the map</a></p>
+  <p class="hint">This fills in the predicted outage length. <a href="map.html">See every county on the map</a></p>
 
   <button id="go" disabled>Work it out</button>
   <div id="out" aria-live="polite"></div>
@@ -49,11 +49,11 @@
   <footer>Not an official warning and not medical advice. In an emergency, call 911.</footer>
 
   <script type="module">
-    import { hoursText, isSample, joinCounties } from "./map-logic.js";
+    import { actualText, banner, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
-    let devices, batteries, counties, fake = true;
+    let devices, batteries, counties, fake = true, storm = null;
     let asked = 0; // goes up whenever a choice changes, so a late answer to an old choice is dropped
 
     async function load(url) {
@@ -82,8 +82,12 @@
     function show(r, county) {
       const out = $("out"); out.replaceChildren();
       out.append(el("p", "big", `Your backup lasts about ${hoursText(r.hours)}. ` +
-        `This outage may last ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}.`));
-      out.append(el("p", null, `${county.name} County. A typical outage here: about ${hoursText(county.prediction.hours_typical)}.`));
+        (storm ? "For this past outage, our model would have predicted" : "This outage may last") +
+        ` ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}.`));
+      if (storm) out.append(el("p", "big", `The power was really out for ${actualText(county.prediction.hours_actual)}.`),
+        el("p", "hint", "That is until nearly every customer in the county had power back. Many homes got it back sooner."));
+      out.append(el("p", null, `${county.name} County. Our middle prediction: about ${hoursText(county.prediction.hours_typical)}.`));
+      if (storm) out.append(el("p", "fake", `Past storm, ${storm}. Not a live forecast. The advice below is what we would have shown as the outage began.`));
       if (fake) out.append(el("p", "fake", "The outage hours are fake, for testing only. Do not use them to make a decision."));
       const box = el("div", "status " + r.status);
       box.append(el("h2", null, r.title), el("p", null, r.message), el("p", "emergency", r.emergency_line));
@@ -91,14 +95,15 @@
       out.append(el("p", "hint",
         `How we worked it out: ${fmt(r.watt_hours)} Wh battery × ${Math.round(r.efficiency * 100)}% ` +
         `(our assumption for power lost in the inverter) ÷ ${fmt(r.watts_used)} W, the highest draw we have for the machine. ` +
-        `We compare that with the longest likely outage, to be careful.`));
+        `We compare that with the high prediction, but an outage can last longer than that.`));
       out.append(source("Machine", r.device), source("Battery", r.battery));
     }
 
     // The AI writes the steps only; the 911 line under them is fixed text from our code.
     async function writePlan(body, mine) {
       const box = el("div", "plan");
-      box.append(el("h2", null, "Your plan"), el("p", "hint", "Writing your plan with AI…"));
+      const planTitle = storm ? "Example plan for this past storm" : "Your plan";
+      box.append(el("h2", null, planTitle), el("p", "hint", "Writing your plan with AI…"));
       $("out").append(box);
       let data;
       try {
@@ -109,12 +114,12 @@
         if (mine !== asked) return;
         const again = el("button", null, "Try again");
         again.onclick = () => { box.remove(); writePlan(body, mine); };
-        return box.replaceChildren(el("h2", null, "Your plan"), el("p", "error", e.message), again,
+        return box.replaceChildren(el("h2", null, planTitle), el("p", "error", e.message), again,
           el("p", "emergency", "Until then, follow the steps above. In an emergency, call 911."));
       }
       if (mine !== asked) return;
       const list = el("ol"); list.append(...data.steps.map((s) => el("li", null, s)));
-      box.replaceChildren(el("h2", null, "Your plan"), list, el("p", "emergency", data.emergency_line),
+      box.replaceChildren(el("h2", null, planTitle), list, el("p", "emergency", data.emergency_line),
         el("p", "hint", "Steps written by AI (Google Gemini) from the result above. It is not medical advice: check with your doctor or equipment supplier."));
     }
 
@@ -126,8 +131,10 @@
       ({ devices, batteries } = options);
       counties = joinCounties(shapes, predictions).sort((a, b) => a.name.localeCompare(b.name));
       fake = isSample(predictions);
-      $("sample").hidden = !fake;
-      if (fake && predictions.note) $("note").textContent = predictions.note;
+      storm = pastStorm(predictions);
+      const words = banner(predictions);
+      $("sample").hidden = !words;
+      if (words) { $("label").textContent = words.title; $("note").textContent = words.note; }
       $("device").append(...devices.map((d) => new Option(d.name, d.id)));
       $("county").append(...counties.map((c) => new Option(c.name, c.fips)));
       fillBatteries();
@@ -141,7 +148,9 @@
       const mine = asked;
       const county = counties.find((c) => c.fips === $("county").value);
       if (!county) return fail("Pick your county first.");
-      if (!county.prediction) return fail(`There is no prediction for ${county.name} County yet.`);
+      if (!county.prediction) return fail(storm
+        ? `${county.name} County had no major outage in this storm, so there is nothing to replay. Pick another county.`
+        : `There is no prediction for ${county.name} County yet.`);
       try {
         const body = { device_id: $("device").value, battery_id: $("battery").value,
                        outage_low: county.prediction.hours_low, outage_high: county.prediction.hours_high };

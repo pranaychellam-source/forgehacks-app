@@ -26,8 +26,8 @@ outlasts the high number still gets "outages can last longer", so have a place t
 Machines and batteries come from `data/devices.csv`. Only batteries that work with the chosen
 machine are offered, and the server refuses any other pair: the `works_with` column says `any` for
 power stations with a wall-type outlet, or lists the machine ids the battery fits, separated by `;`.
-Outage hours come from `public/data/county_predictions.json`. **They are fake for now**, and the
-page says so. The server runs the arithmetic in
+Outage hours come from `public/data/county_predictions.json`. They replay **a past storm, not a live
+forecast**, and the page says so and shows how long the power was really out. The server runs the arithmetic in
 Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherwise, so Python 3
 is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
 
@@ -39,11 +39,15 @@ busy, the server tries `gemini-flash-lite-latest`, then shows "try again in a mi
 With the app running, open http://localhost:3000/map.html. It colors each Michigan county by its
 likely outage length, and hovering or picking a county shows the hours.
 
-**The map's numbers are fake for now**, and the page says so in a banner. Both pages read these two files:
+**Both pages replay the March 2025 ice storm. They are not a live forecast**, and a banner says so.
+Next to each prediction they show how long the power was really out. Both pages read these two files:
 
-- `public/data/county_predictions.json`: the hours for each county. `python3 -m src.county_predictions`
-  writes the fake ones. The model's export will replace this file by calling
-  `write_predictions(..., is_sample=False)`, and the banners then go away by themselves.
+- `public/data/county_predictions.json`: the hours for each county, written by
+  `python -m src.storm_replay` (a few seconds, with the virtual environment active). The model learned
+  from 2014 to 2021 and was adjusted on 2022, so it never saw this storm. It covers the 57 Michigan
+  counties with a major outage starting March 28 to 31, 2025 (GMT), using each county's longest one.
+  The other 26 are grey. `python3 -m src.county_predictions` replaces the file with fake numbers for
+  testing; the pages then say they are fake.
 - `public/data/county_shapes.json`: the county outlines, from US Census Bureau boundaries packaged
   by us-atlas. It only needs rebuilding to draw another state (see the top of `src/county_shapes.py`).
 

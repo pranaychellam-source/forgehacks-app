@@ -1,9 +1,10 @@
-"""The predictions file the county map reads, and the FAKE numbers in it until the model is ready.
+"""The predictions file both web pages read. src/storm_replay.py writes the real one.
 
-    python3 -m src.county_predictions        # writes fake numbers, marked "is_sample": true
+    python3 -m src.county_predictions        # REPLACES it with fake numbers, for testing the pages
 
-When the model is ready, its export should call write_predictions(rows, is_sample=False, ...).
-The map then drops its "fake numbers" banner by itself. Nothing in the web page has to change.
+The pages label the numbers from the file itself: "is_sample": true shows a fake-numbers banner, and
+"past_storm" shows a banner saying this is a past storm, not a live forecast.
+hours_actual, how long the power was really out, is allowed only with past_storm.
 Each row is one county: fips, hours_low, hours_typical, hours_high. A county with no prediction
 is simply left out, and the map shows it in grey. Uses only the standard library.
 """
@@ -29,11 +30,15 @@ def check_rows(rows):
         seen.add(fips)
         if not 0 <= r["hours_low"] <= r["hours_typical"] <= r["hours_high"] < float("inf"):
             raise ValueError(f"County {fips}: hours must run low <= typical <= high")
+        if not 0 <= r.get("hours_actual", 0) < float("inf"):
+            raise ValueError(f"County {fips}: hours_actual must be zero or more")
 
 
-def write_predictions(rows, is_sample, note, out=OUT):
+def write_predictions(rows, is_sample, note, out=OUT, past_storm=None):
     check_rows(rows)
-    data = {"is_sample": is_sample, "note": note, "counties": sorted(rows, key=lambda r: r["fips"])}
+    if not past_storm and any("hours_actual" in r for r in rows):
+        raise ValueError("Rows with hours_actual are from a past storm: say which with past_storm")
+    data = {"is_sample": is_sample, "past_storm": past_storm, "note": note, "counties": sorted(rows, key=lambda r: r["fips"])}
     out.write_text(json.dumps(data, indent=1) + "\n")
     return data
 

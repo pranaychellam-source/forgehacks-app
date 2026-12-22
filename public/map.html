@@ -30,7 +30,7 @@
     .key li { display: flex; align-items: center; gap: .6rem; }
     .swatch { width: 1.4rem; height: 1rem; border-radius: 2px; box-shadow: inset 0 0 0 1px #0003; }
     details { margin-top: 2rem; }
-    table { border-collapse: collapse; width: 100%; max-width: 560px; }
+    table { border-collapse: collapse; width: 100%; max-width: 680px; }
     th, td { text-align: right; padding: .3rem .6rem; border-bottom: 1px solid #ddd; font-variant-numeric: tabular-nums; }
     th:first-child, td:first-child { text-align: left; }
     .error { color: #b00020; }
@@ -39,21 +39,21 @@
   </style>
 </head>
 <body>
-  <h1>How long could the power be out?</h1>
-  <p>Predicted outage length for each Michigan county. Darker means longer. Pick a county to see its numbers.</p>
-  <div id="sample" role="note"><strong>FAKE NUMBERS.</strong> <span id="note">These are placeholders to test the map, not predictions.</span></div>
+  <h1>Predicted outage length by county</h1>
+  <div id="sample" role="note" hidden><strong id="label"></strong> <span id="note"></span></div>
+  <p>Each Michigan county, colored by our middle prediction. Darker means longer. Pick a county to see its numbers.</p>
   <p id="error" class="error" role="alert" hidden></p>
 
   <div class="layout">
     <div class="mapbox">
-      <svg id="map" role="img" aria-label="Map of Michigan counties colored by outage length. The same numbers are in the table below."></svg>
+      <svg id="map" role="img" aria-label="Map of Michigan counties colored by predicted outage length. The same numbers are in the table below."></svg>
       <div id="tip" hidden></div>
     </div>
     <div class="side">
       <label for="county">County</label>
       <select id="county"><option value="">Pick a county</option></select>
       <div id="detail" aria-live="polite"></div>
-      <h2>Likely outage length</h2>
+      <h2>Middle prediction</h2>
       <ul class="key" id="key"></ul>
     </div>
   </div>
@@ -61,9 +61,10 @@
   <details>
     <summary>See every county as a table</summary>
     <div class="tablewrap"><table>
-      <thead><tr><th>County</th><th>Shortest likely</th><th>Typical</th><th>Longest likely</th><th>People on powered equipment*</th></tr></thead>
+      <thead><tr><th>County</th><th>Low</th><th>Middle prediction</th><th>High</th><th id="really">Really out</th><th>People on powered equipment*</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
+    <p class="hint" id="really-note">Really out: hours until nearly every customer in the county had power back. Many homes got it back sooner.</p>
     <p class="hint">* Medicare patients only, so the real number is higher. <span id="empower-src"></span></p>
   </details>
 
@@ -71,7 +72,7 @@
   <footer>Not an official warning and not medical advice. In an emergency, call 911. <span id="source"></span></footer>
 
   <script type="module">
-    import { BANDS, NO_DATA, hoursText, isSample, joinCounties } from "./map-logic.js";
+    import { BANDS, NO_DATA, actualText, banner, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm } from "./map-logic.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -96,8 +97,10 @@
       const fake = isSample(predictions);
       const counties = joinCounties(shapes, predictions);
       const byFips = new Map(counties.map((c) => [c.fips, c]));
-      $("sample").hidden = !fake;
-      if (fake && predictions.note) $("note").textContent = predictions.note;
+      const storm = pastStorm(predictions), missing = noPredictionLabel(predictions), words = banner(predictions);
+      $("sample").hidden = !words;
+      if (words) { $("label").textContent = words.title; $("note").textContent = words.note; }
+      $("really").hidden = $("really-note").hidden = !storm;
       $("source").textContent = `County shapes: ${shapes.source}.`;
 
       const map = $("map"), outline = svg("path", { id: "outline" });
@@ -112,10 +115,12 @@
         box.append(el("p", null, `${c.name} County`));
         if (people.has(fips)) box.append(el("p", null,
           `${fmtCount(people.get(fips))} Medicare patients here use electricity-powered medical equipment at home.`));
-        if (!c.prediction) return box.append(el("p", null, "No prediction for this county yet."));
+        if (!c.prediction) return box.append(el("p", null, missing + "."));
         const p = c.prediction;
-        box.append(el("p", "big", `About ${hoursText(p.hours_typical)}`),
-                   el("p", null, `Likely between ${hoursText(p.hours_low)} and ${hoursText(p.hours_high)}.`));
+        box.append(el("p", "big", `${storm ? "Predicted: about" : "About"} ${hoursText(p.hours_typical)}`),
+                   el("p", null, `Predicted range: ${hoursText(p.hours_low)} to ${hoursText(p.hours_high)}.`));
+        if (storm) box.append(el("p", "big", `Really out: ${actualText(p.hours_actual)}`),
+                              el("p", "fake", `Past storm, ${storm}. Not a live forecast.`));
         if (fake) box.append(el("p", "fake", "Fake number, for testing only."));
       }
 
@@ -124,7 +129,8 @@
         shape.addEventListener("click", () => pick(c.fips));
         shape.addEventListener("pointermove", (e) => {
           const tip = $("tip"), r = map.getBoundingClientRect();
-          tip.textContent = `${c.name}: ${c.prediction ? hoursText(c.prediction.hours_typical) + (fake ? " (fake)" : "") : "no prediction"}`;
+          tip.textContent = `${c.name}: ${c.prediction ? (storm ? "predicted " : "") + hoursText(c.prediction.hours_typical) + (fake ? " (fake)" : "") +
+            (storm ? `, really ${actualText(c.prediction.hours_actual)}` : "") : missing.toLowerCase()}`;
           tip.hidden = false;
           tip.style.left = Math.max(0, Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth)) + "px";
           tip.style.top = e.clientY - r.top + 18 + "px";
@@ -139,11 +145,12 @@
         const tr = el("tr"), p = c.prediction;
         tr.append(el("td", null, c.name));
         for (const k of ["hours_low", "hours_typical", "hours_high"]) tr.append(el("td", null, p ? hoursText(p[k]) : "none"));
+        if (storm) tr.append(el("td", null, p ? actualText(p.hours_actual) : "none"));
         tr.append(el("td", null, people.has(c.fips) ? fmtCount(people.get(c.fips)) : "no data"));
         $("rows").append(tr);
       }
       $("key").append(...BANDS.map(keyItem));
-      if (counties.some((c) => !c.prediction)) $("key").append(keyItem(NO_DATA));
+      if (counties.some((c) => !c.prediction)) $("key").append(keyItem({ ...NO_DATA, label: missing }));
       $("county").onchange = (e) => pick(e.target.value);
     }
 

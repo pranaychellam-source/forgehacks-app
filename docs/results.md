@@ -142,6 +142,16 @@ has seen often. A family relying on the high number would have planned for under
 - **Five Midwest states only.** It has not been tested anywhere else.
 - Weather comes from one point per county (see `docs/data-notes.md`, #9).
 
-## Not on the website
+## What the website shows
 
-The web pages still show fake numbers, and say so. These predictions have not been exported.
+Both pages replay the storm days of March 28 to 31, 2025, labeled as a past storm and not a live
+forecast (`python -m src.storm_replay`). They show the prediction made at the start of each county's
+longest major outage in those days, next to how long the power was really out.
+
+- **In 47 of the 57 counties, the power was out longer than the high number.** The other 10 ended
+  inside the range, and none ended before the low number.
+- The highest number for any county was 93 hours. Twelve counties were out for over 400 hours.
+- 31 of the 57 counties had no ice in their weather data. They are in the south and lost power on
+  March 30 and 31, after the ice storm began in the north.
+- Picking each county's *longest* outage uses hindsight, and makes the model look worse than picking
+  a random one would. It is the outage families there would remember.
