@@ -1,0 +1,505 @@
+{
+ "source": "HHS emPOWER Program, Medicare beneficiaries using electricity-dependent medical equipment",
+ "source_url": "https://empowerprogram.hhs.gov/empower-rest.html",
+ "fetched_on": "2026-12-22",
+ "counties": [
+  {
+   "fips": "26001",
+   "name": "Alcona",
+   "people": 215,
+   "medicare": 4403
+  },
+  {
+   "fips": "26003",
+   "name": "Alger",
+   "people": 132,
+   "medicare": 2823
+  },
+  {
+   "fips": "26005",
+   "name": "Allegan",
+   "people": 1059,
+   "medicare": 24539
+  },
+  {
+   "fips": "26007",
+   "name": "Alpena",
+   "people": 510,
+   "medicare": 9803
+  },
+  {
+   "fips": "26009",
+   "name": "Antrim",
+   "people": 316,
+   "medicare": 7697
+  },
+  {
+   "fips": "26011",
+   "name": "Arenac",
+   "people": 423,
+   "medicare": 5941
+  },
+  {
+   "fips": "26013",
+   "name": "Baraga",
+   "people": 96,
+   "medicare": 2108
+  },
+  {
+   "fips": "26015",
+   "name": "Barry",
+   "people": 619,
+   "medicare": 12906
+  },
+  {
+   "fips": "26017",
+   "name": "Bay",
+   "people": 1428,
+   "medicare": 28399
+  },
+  {
+   "fips": "26019",
+   "name": "Benzie",
+   "people": 249,
+   "medicare": 5842
+  },
+  {
+   "fips": "26021",
+   "name": "Berrien",
+   "people": 1831,
+   "medicare": 42697
+  },
+  {
+   "fips": "26023",
+   "name": "Branch",
+   "people": 490,
+   "medicare": 10667
+  },
+  {
+   "fips": "26025",
+   "name": "Calhoun",
+   "people": 1787,
+   "medicare": 32004
+  },
+  {
+   "fips": "26027",
+   "name": "Cass",
+   "people": 531,
+   "medicare": 11470
+  },
+  {
+   "fips": "26029",
+   "name": "Charlevoix",
+   "people": 337,
+   "medicare": 8985
+  },
+  {
+   "fips": "26031",
+   "name": "Cheboygan",
+   "people": 322,
+   "medicare": 7946
+  },
+  {
+   "fips": "26033",
+   "name": "Chippewa",
+   "people": 452,
+   "medicare": 8875
+  },
+  {
+   "fips": "26035",
+   "name": "Clare",
+   "people": 864,
+   "medicare": 11113
+  },
+  {
+   "fips": "26037",
+   "name": "Clinton",
+   "people": 955,
+   "medicare": 19435
+  },
+  {
+   "fips": "26039",
+   "name": "Crawford",
+   "people": 217,
+   "medicare": 3941
+  },
+  {
+   "fips": "26041",
+   "name": "Delta",
+   "people": 474,
+   "medicare": 11826
+  },
+  {
+   "fips": "26043",
+   "name": "Dickinson",
+   "people": 327,
+   "medicare": 7850
+  },
+  {
+   "fips": "26045",
+   "name": "Eaton",
+   "people": 1414,
+   "medicare": 28881
+  },
+  {
+   "fips": "26047",
+   "name": "Emmet",
+   "people": 409,
+   "medicare": 11219
+  },
+  {
+   "fips": "26049",
+   "name": "Genesee",
+   "people": 5481,
+   "medicare": 100973
+  },
+  {
+   "fips": "26051",
+   "name": "Gladwin",
+   "people": 672,
+   "medicare": 9227
+  },
+  {
+   "fips": "26053",
+   "name": "Gogebic",
+   "people": 166,
+   "medicare": 4717
+  },
+  {
+   "fips": "26055",
+   "name": "Grand Traverse",
+   "people": 1015,
+   "medicare": 29088
+  },
+  {
+   "fips": "26057",
+   "name": "Gratiot",
+   "people": 590,
+   "medicare": 9982
+  },
+  {
+   "fips": "26059",
+   "name": "Hillsdale",
+   "people": 644,
+   "medicare": 11070
+  },
+  {
+   "fips": "26061",
+   "name": "Houghton",
+   "people": 313,
+   "medicare": 8239
+  },
+  {
+   "fips": "26063",
+   "name": "Huron",
+   "people": 481,
+   "medicare": 10349
+  },
+  {
+   "fips": "26065",
+   "name": "Ingham",
+   "people": 2571,
+   "medicare": 51338
+  },
+  {
+   "fips": "26067",
+   "name": "Ionia",
+   "people": 732,
+   "medicare": 13728
+  },
+  {
+   "fips": "26069",
+   "name": "Iosco",
+   "people": 555,
+   "medicare": 9813
+  },
+  {
+   "fips": "26071",
+   "name": "Iron",
+   "people": 222,
+   "medicare": 4351
+  },
+  {
+   "fips": "26073",
+   "name": "Isabella",
+   "people": 735,
+   "medicare": 11864
+  },
+  {
+   "fips": "26075",
+   "name": "Jackson",
+   "people": 1850,
+   "medicare": 39059
+  },
+  {
+   "fips": "26077",
+   "name": "Kalamazoo",
+   "people": 2397,
+   "medicare": 54227
+  },
+  {
+   "fips": "26079",
+   "name": "Kalkaska",
+   "people": 278,
+   "medicare": 5466
+  },
+  {
+   "fips": "26081",
+   "name": "Kent",
+   "people": 5463,
+   "medicare": 129633
+  },
+  {
+   "fips": "26083",
+   "name": "Keweenaw",
+   "people": 34,
+   "medicare": 769
+  },
+  {
+   "fips": "26085",
+   "name": "Lake",
+   "people": 305,
+   "medicare": 3979
+  },
+  {
+   "fips": "26087",
+   "name": "Lapeer",
+   "people": 1150,
+   "medicare": 22272
+  },
+  {
+   "fips": "26089",
+   "name": "Leelanau",
+   "people": 189,
+   "medicare": 6811
+  },
+  {
+   "fips": "26091",
+   "name": "Lenawee",
+   "people": 1195,
+   "medicare": 25860
+  },
+  {
+   "fips": "26093",
+   "name": "Livingston",
+   "people": 1679,
+   "medicare": 40277
+  },
+  {
+   "fips": "26095",
+   "name": "Luce",
+   "people": 114,
+   "medicare": 1724
+  },
+  {
+   "fips": "26097",
+   "name": "Mackinac",
+   "people": 172,
+   "medicare": 3805
+  },
+  {
+   "fips": "26099",
+   "name": "Macomb",
+   "people": 8810,
+   "medicare": 199723
+  },
+  {
+   "fips": "26101",
+   "name": "Manistee",
+   "people": 474,
+   "medicare": 8666
+  },
+  {
+   "fips": "26103",
+   "name": "Marquette",
+   "people": 592,
+   "medicare": 17110
+  },
+  {
+   "fips": "26105",
+   "name": "Mason",
+   "people": 486,
+   "medicare": 9280
+  },
+  {
+   "fips": "26107",
+   "name": "Mecosta",
+   "people": 607,
+   "medicare": 10871
+  },
+  {
+   "fips": "26109",
+   "name": "Menominee",
+   "people": 290,
+   "medicare": 6976
+  },
+  {
+   "fips": "26111",
+   "name": "Midland",
+   "people": 1118,
+   "medicare": 20386
+  },
+  {
+   "fips": "26113",
+   "name": "Missaukee",
+   "people": 247,
+   "medicare": 3826
+  },
+  {
+   "fips": "26115",
+   "name": "Monroe",
+   "people": 2053,
+   "medicare": 40167
+  },
+  {
+   "fips": "26117",
+   "name": "Montcalm",
+   "people": 984,
+   "medicare": 16959
+  },
+  {
+   "fips": "26119",
+   "name": "Montmorency",
+   "people": 244,
+   "medicare": 4869
+  },
+  {
+   "fips": "26121",
+   "name": "Muskegon",
+   "people": 2404,
+   "medicare": 43832
+  },
+  {
+   "fips": "26123",
+   "name": "Newaygo",
+   "people": 729,
+   "medicare": 12208
+  },
+  {
+   "fips": "26125",
+   "name": "Oakland",
+   "people": 11155,
+   "medicare": 282154
+  },
+  {
+   "fips": "26127",
+   "name": "Oceana",
+   "people": 440,
+   "medicare": 8241
+  },
+  {
+   "fips": "26129",
+   "name": "Ogemaw",
+   "people": 622,
+   "medicare": 7135
+  },
+  {
+   "fips": "26131",
+   "name": "Ontonagon",
+   "people": 125,
+   "medicare": 2554
+  },
+  {
+   "fips": "26133",
+   "name": "Osceola",
+   "people": 483,
+   "medicare": 7739
+  },
+  {
+   "fips": "26135",
+   "name": "Oscoda",
+   "people": 199,
+   "medicare": 2579
+  },
+  {
+   "fips": "26137",
+   "name": "Otsego",
+   "people": 369,
+   "medicare": 7769
+  },
+  {
+   "fips": "26139",
+   "name": "Ottawa",
+   "people": 2303,
+   "medicare": 65536
+  },
+  {
+   "fips": "26141",
+   "name": "Presque Isle",
+   "people": 252,
+   "medicare": 5694
+  },
+  {
+   "fips": "26143",
+   "name": "Roscommon",
+   "people": 705,
+   "medicare": 11100
+  },
+  {
+   "fips": "26145",
+   "name": "Saginaw",
+   "people": 2858,
+   "medicare": 48372
+  },
+  {
+   "fips": "26147",
+   "name": "Saint Clair",
+   "people": 2224,
+   "medicare": 43241
+  },
+  {
+   "fips": "26149",
+   "name": "Saint Joseph",
+   "people": 676,
+   "medicare": 14478
+  },
+  {
+   "fips": "26151",
+   "name": "Sanilac",
+   "people": 670,
+   "medicare": 11690
+  },
+  {
+   "fips": "26153",
+   "name": "Schoolcraft",
+   "people": 180,
+   "medicare": 3167
+  },
+  {
+   "fips": "26155",
+   "name": "Shiawassee",
+   "people": 1038,
+   "medicare": 18116
+  },
+  {
+   "fips": "26157",
+   "name": "Tuscola",
+   "people": 849,
+   "medicare": 15105
+  },
+  {
+   "fips": "26159",
+   "name": "Van Buren",
+   "people": 1033,
+   "medicare": 20909
+  },
+  {
+   "fips": "26161",
+   "name": "Washtenaw",
+   "people": 2349,
+   "medicare": 66926
+  },
+  {
+   "fips": "26163",
+   "name": "Wayne",
+   "people": 16740,
+   "medicare": 356948
+  },
+  {
+   "fips": "26165",
+   "name": "Wexford",
+   "people": 564,
+   "medicare": 9937
+  }
+ ]
+}

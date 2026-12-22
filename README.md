@@ -123,7 +123,11 @@ settings using 2014 to 2021 only.
 - EAGLE-I county power outage data, 2014 to 2025 (US Department of Energy / Oak Ridge National Laboratory)
 - Open-Meteo historical weather archive (hourly, by county centre of population)
 - US Census Bureau 2020 county centres of population
-- HHS emPOWER counts of electricity-dependent Medicare patients by ZIP code
+- HHS emPOWER: Medicare patients using electricity-dependent medical equipment, per county
+  (public REST service, de-identified, updated monthly). `python -m src.empower` downloads Michigan,
+  caches the raw answer in `data/cache/empower/` and writes `public/data/empower_counts.json`,
+  which the county map shows. Medicare covers mostly people 65 and over, so these counts are a
+  floor: the real number of people on such equipment is higher.
 - `data/devices.csv`: power draw of common home medical devices and capacity of common backup
   batteries, each with a source link. Rows marked "Our estimate" are worked out from official
   battery and runtime figures. The runway uses `watts_max` when it exists, so it never overstates

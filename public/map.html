@@ -23,6 +23,7 @@
     #detail { min-height: 9.5rem; margin: 1rem 0; }
     .big { font-size: 1.8rem; font-weight: 700; margin: 0; line-height: 1.2; }
     #detail p { margin: .3rem 0; }
+    .hint { color: #555; font-size: .9rem; }
     .fake { color: #8a5a00; font-weight: 600; }
     .key { list-style: none; padding: 0; margin: 0; }
     .key li { display: flex; align-items: center; gap: .6rem; }
@@ -59,9 +60,10 @@
   <details>
     <summary>See every county as a table</summary>
     <table>
-      <thead><tr><th>County</th><th>Shortest likely</th><th>Typical</th><th>Longest likely</th></tr></thead>
+      <thead><tr><th>County</th><th>Shortest likely</th><th>Typical</th><th>Longest likely</th><th>People on powered medical equipment*</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
+    <p class="hint">* Medicare patients only, so the real number is higher. <span id="empower-src"></span></p>
   </details>
 
   <p><a href="/">Check how long your backup battery lasts</a></p>
@@ -86,7 +88,10 @@
       return li;
     }
 
-    function draw(shapes, predictions) {
+    // People on electricity-dependent medical equipment, by county (HHS emPOWER). Optional: the map works without it.
+    const fmtCount = (n) => n.toLocaleString("en-US");
+    function draw(shapes, predictions, empower) {
+      const people = new Map((empower?.counties || []).map((r) => [r.fips, r.people]));
       const fake = isSample(predictions);
       const counties = joinCounties(shapes, predictions);
       const byFips = new Map(counties.map((c) => [c.fips, c]));
@@ -104,6 +109,8 @@
         box.replaceChildren();
         if (!c) return;
         box.append(el("p", null, `${c.name} County`));
+        if (people.has(fips)) box.append(el("p", null,
+          `${fmtCount(people.get(fips))} Medicare patients here use electricity-powered medical equipment at home.`));
         if (!c.prediction) return box.append(el("p", null, "No prediction for this county yet."));
         const p = c.prediction;
         box.append(el("p", "big", `About ${hoursText(p.hours_typical)}`),
@@ -131,6 +138,7 @@
         const tr = el("tr"), p = c.prediction;
         tr.append(el("td", null, c.name));
         for (const k of ["hours_low", "hours_typical", "hours_high"]) tr.append(el("td", null, p ? hoursText(p[k]) : "none"));
+        tr.append(el("td", null, people.has(c.fips) ? fmtCount(people.get(c.fips)) : "no data"));
         $("rows").append(tr);
       }
       $("key").append(...BANDS.map(keyItem));
@@ -139,7 +147,12 @@
     }
 
     try {
-      draw(...await Promise.all([load("data/county_shapes.json"), load("data/county_predictions.json")]));
+      const empower = await load("data/empower_counts.json").catch(() => null);
+      if (empower) {
+        const a = el("a", null, empower.source); a.href = empower.source_url; a.target = "_blank"; a.rel = "noopener";
+        $("empower-src").append("Source: ", a, `, downloaded ${empower.fetched_on}.`);
+      }
+      draw(...await Promise.all([load("data/county_shapes.json"), load("data/county_predictions.json")]), empower);
     } catch (e) {
       $("error").textContent = "The map could not load: " + e.message;
       $("error").hidden = false;
