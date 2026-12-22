@@ -24,6 +24,7 @@
     .big { font-size: 1.8rem; font-weight: 700; margin: 0; line-height: 1.2; }
     #detail p { margin: .3rem 0; }
     .hint { color: #555; font-size: .9rem; }
+    .tablewrap { overflow-x: auto; } /* on a phone the table scrolls sideways, not the whole page */
     .fake { color: #8a5a00; font-weight: 600; }
     .key { list-style: none; padding: 0; margin: 0; }
     .key li { display: flex; align-items: center; gap: .6rem; }
@@ -59,10 +60,10 @@
 
   <details>
     <summary>See every county as a table</summary>
-    <table>
-      <thead><tr><th>County</th><th>Shortest likely</th><th>Typical</th><th>Longest likely</th><th>People on powered medical equipment*</th></tr></thead>
+    <div class="tablewrap"><table>
+      <thead><tr><th>County</th><th>Shortest likely</th><th>Typical</th><th>Longest likely</th><th>People on powered equipment*</th></tr></thead>
       <tbody id="rows"></tbody>
-    </table>
+    </table></div>
     <p class="hint">* Medicare patients only, so the real number is higher. <span id="empower-src"></span></p>
   </details>
 
