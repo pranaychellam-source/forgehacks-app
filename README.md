@@ -109,6 +109,15 @@ hours, and millimetres of rain, falling while the temperature is between -2 and 
   is fetched twice. `--budget 0` rebuilds your file from your cache without fetching. An event
   appears only once all the days it needs are fetched.
 
+## Train and test the model
+
+Run `python -m src.model` (about 15 seconds). It learns a low, middle and high outage length from
+`major_events.parquet` and `weather.parquet` using 2014 to 2021, adjusts the range on 2022, tests on
+2024 and 2025, and prints every number in [docs/results.md](docs/results.md). It also predicts the
+hours left after 6, 12 and 24 hours without power. Both tables are committed, so you don't need
+the raw data. It does not change the website. `python -m src.model --tune` compares model
+settings using 2014 to 2021 only.
+
 ## Data sources (planned)
 
 - EAGLE-I county power outage data, 2014 to 2025 (US Department of Energy / Oak Ridge National Laboratory)
@@ -134,7 +143,15 @@ Design rule: the language model writes only words; every number comes from data 
 
 ## Results
 
-To be filled in with test results, including where the model does badly.
+Tested on 8,307 major outages from 2024 and 2025 that the model never saw. Full tables, including
+where it does badly, are in [docs/results.md](docs/results.md).
+
+- When an outage starts, the model's average miss is 8.3 hours. Using the county's usual outage
+  length instead misses by 9.5 hours. For outages over 24 hours, it is 50.0 against 56.0.
+- 80% of all outages ended inside its low-to-high range, but only 42% of those over 24 hours did.
+  The rest lasted longer than the high number, so it is **not a safe upper limit**.
+- After 12 or 24 hours without power, it is hardly better than the county's usual length.
+- In the March 2025 ice storm its highest guess was under 4 days. The outages lasted 19 to 24 days.
 
 ## Limits
 
