@@ -185,7 +185,7 @@
       const list = el("ol"); list.append(...data.steps.map((s) => el("li", null, s)));
       const byAI = data.written_by === "ai";
       box.replaceChildren(el("h2", null, planTitle));
-      if (!byAI) box.append(el("p", "fake", "Not written by AI. The AI could not give us a plan just now, so this is our own ready-made plan for this result."));
+      if (!byAI) box.append(el("p", "fake", "The AI could not give us a plan just now, so this is our own ready-made plan for this result."));
       box.append(list, el("p", "emergency", data.emergency_line),
         el("p", "hint", (byAI ? "Steps written by AI (Google Gemini) from the result above. " : "") +
           "It is not medical advice: check with your doctor or equipment supplier."));

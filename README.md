@@ -33,6 +33,7 @@ Built for **ForgeHacks, December 2026**, AI for Social Good track.
 - [How AI is used](#how-ai-is-used)
 - [Results](#results)
 - [Limits](#limits)
+- [Security](#security)
 - [Set up and run](#set-up-and-run)
 - [Data sources](#data-sources)
 - [Credits and honest AI use](#credits-and-honest-ai-use)
@@ -145,6 +146,14 @@ Design rule: **the language model writes only words. Every number comes from dat
 | **What it never sees** | How many customers end up without power, because nobody knows that at the start | Any number |
 | **How we check it** | Tested on 8,307 outages it had never seen | Any digit, "stay home" advice or "you are safe" wording rejects the whole plan |
 
+**The outage model in more detail** (`src/model.py`): three gradient-boosted tree models (scikit-learn
+`HistGradientBoostingRegressor`, quantile loss at the 10th, 50th and 90th percentiles, on log hours), trained
+on 26,824 outages from 2014 to 2021. The range is then adjusted on 2022, so that about 10% of outages fall
+under the low number and 10% over the high one. It is tested on 2024 and 2025, which nothing was fitted to.
+Separate models, which the website does not use, predict the hours left once the power has been out for 6, 12
+or 24 hours. `src/export_model.py` writes the trained trees to `data/live_model.json`, so the web server needs
+only plain Python.
+
 If Gemini is busy or its plan is rejected, the server tries twice more with a faster Gemini model. After that,
 the page shows a ready-made plan stored in our code. The same happens after 12 plans per visitor in 10
 minutes, or 60 for everyone, which protects our free quota.
@@ -168,7 +177,10 @@ Tested on **8,307 major outages from 2024 and 2025** that the model never saw.
 | Montmorency | 2, 16 and 80 hours | 512 hours (21.3 days) |
 | Otsego | 3, 20 and 84 hours | 448 hours (18.7 days) |
 
-It saw that this storm was worse than usual, but it was still far too low. After 12 or 24 hours without power,
+It saw that this storm was worse than usual, but it was still far too low. Antrim County shows how far: our range was
+2 to 36 hours, and the outage lasted 408 hours (17 days). Only 18 of the 26,824 outages it learned from lasted
+more than a week, so it has very little to learn that from. That is why the app gives a "could last many days" warning whenever the
+high number passes 24 hours, and never says a backup is enough. After 12 or 24 hours without power,
 it is hardly better than the county's usual length. Every table is in [docs/results.md](docs/results.md).
 
 ## Limits
@@ -186,13 +198,25 @@ it is hardly better than the county's usual length. Every table is in [docs/resu
 - **Weather is one point per county**, so it can miss what happened at the other end of a large county.
 - **Five Midwest states only**, with no 2023 data. Late 2022 is missing too.
 - **"Back" means nearly every customer in the county.** Many homes get power back sooner.
-- **Battery hours are estimates.** We assume 85% of a battery's energy reaches the machine, and some
+- **Battery hours are cautious estimates.** We use the highest power draw we could find for each machine, so
+  one on a low setting can last much longer. We assume 85% of a battery's energy reaches the machine, and some
   power figures are our own estimates, marked in `data/devices.csv`. Old or cold batteries last less.
 - **Patient counts cover Medicare only**, so the real number of people on powered equipment is higher.
 - **The AI plan is general advice, not medical advice.** Our word checks catch numbers and "stay home"
   wording, but cannot judge every sentence.
 
 More detail is in [docs/results.md](docs/results.md) and [docs/data-notes.md](docs/data-notes.md).
+
+## Security
+
+There are no accounts, passwords or database: visitors' choices are not stored. The Gemini key
+lives only in `.env` (never committed) and in the host's settings, and is used only by the server.
+`server.js` serves only files inside `public/`, refuses calls to the API from other websites,
+limits each visitor to 60 API calls a minute (and 12 AI plans in 10 minutes), runs at most 6
+Python helpers at once, sends security headers with a Content-Security-Policy that allows only
+each page's own script, and answers a broken request with an error instead of crashing. Pages
+write text with `textContent`, never as HTML. `tests/server-security.test.mjs` attacks a running
+server to check all of this.
 
 ## Set up and run
 
