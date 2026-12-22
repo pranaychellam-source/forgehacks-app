@@ -22,6 +22,8 @@
     .emergency { font-weight: 700; }
     .source { font-size: .9rem; color: #333; margin: .6rem 0; }
     .error { color: #b00020; }
+    .plan { border: 1px solid #ccc; border-radius: 6px; padding: .8rem 1rem; margin: 1rem 0; }
+    .plan h2 { margin: 0 0 .3rem; font-size: 1.2rem; } .plan ol { padding-left: 1.3rem; } .plan li { margin: .3rem 0; }
     footer { margin-top: 3rem; font-size: .85rem; color: #555; }
   </style>
 </head>
@@ -93,6 +95,29 @@
       out.append(source("Machine", r.device), source("Battery", r.battery));
     }
 
+    // The AI writes the steps only; the 911 line under them is fixed text from our code.
+    async function writePlan(body, mine) {
+      const box = el("div", "plan");
+      box.append(el("h2", null, "Your plan"), el("p", "hint", "Writing your plan with AI…"));
+      $("out").append(box);
+      let data;
+      try {
+        const r = await fetch("/api/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        data = await r.json().catch(() => ({ error: "The plan could not be written." }));
+        if (!r.ok) throw new Error(data.error);
+      } catch (e) {
+        if (mine !== asked) return;
+        const again = el("button", null, "Try again");
+        again.onclick = () => { box.remove(); writePlan(body, mine); };
+        return box.replaceChildren(el("h2", null, "Your plan"), el("p", "error", e.message), again,
+          el("p", "emergency", "Until then, follow the steps above. In an emergency, call 911."));
+      }
+      if (mine !== asked) return;
+      const list = el("ol"); list.append(...data.steps.map((s) => el("li", null, s)));
+      box.replaceChildren(el("h2", null, "Your plan"), list, el("p", "emergency", data.emergency_line),
+        el("p", "hint", "Steps written by AI (Google Gemini) from the result above. It is not medical advice: check with your doctor or equipment supplier."));
+    }
+
     function fail(msg) { $("out").replaceChildren(el("p", "error", msg)); }
 
     try {
@@ -123,7 +148,9 @@
         const r = await fetch("/api/runway", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const data = await r.json();
         if (!r.ok) throw new Error(data.error);
-        if (mine === asked) show(data, county);
+        if (mine !== asked) return;
+        show(data, county);
+        writePlan({ ...body, fips: county.fips }, mine);
       } catch (e) { if (mine === asked) fail("Something went wrong: " + e.message); }
     };
   </script>

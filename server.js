@@ -7,6 +7,8 @@ import { extname, join, normalize } from "node:path";
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+// Used for plans when the main model is busy, which happens often at peak times.
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
 const KEY = process.env.GEMINI_API_KEY;
 const PUBLIC = join(import.meta.dirname, "public");
 const ROOT = import.meta.dirname;
@@ -20,23 +22,24 @@ function send(res, status, body, type = "application/json") {
   res.end(type === "application/json" ? JSON.stringify(body) : body);
 }
 
-async function ask(question) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+async function ask(question, model = MODEL) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
     body: JSON.stringify({ contents: [{ parts: [{ text: question }] }] }),
-  });
+    signal: AbortSignal.timeout(30_000),
+  }).catch((e) => { throw Object.assign(new Error("Gemini took too long to answer"), { status: 503, cause: e }); });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error?.message || `Gemini returned status ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(data.error?.message || `Gemini returned status ${r.status}`), { status: r.status });
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join("");
   if (!text) throw new Error("Gemini sent back an empty answer");
   return text;
 }
 
 // All runway arithmetic lives in Python (src/runway_screen.py); this just passes JSON through.
-function runway(command, input) {
+function runway(command, input, module = "src.runway_screen") {
   return new Promise((resolve) => {
-    const child = execFile(PYTHON, ["-m", "src.runway_screen", command], { cwd: ROOT, timeout: 10_000 }, (err, stdout) => {
+    const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 10_000 }, (err, stdout) => {
       try { resolve(JSON.parse(stdout)); } catch { resolve({ error: "The runway helper failed: " + (err?.message || "no output") }); }
     });
     child.stdin.end(input || "");
@@ -62,6 +65,25 @@ createServer(async (req, res) => {
     if (raw === null) return send(res, 413, { error: "Request is too long" });
     const out = await runway("result", raw);
     return send(res, out.error ? 400 : 200, out);
+  }
+
+  // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks them.
+  if (req.method === "POST" && req.url === "/api/plan") {
+    if (!KEY) return send(res, 500, { error: "GEMINI_API_KEY is missing. Put it in the .env file and restart." });
+    const raw = await readBody(req);
+    if (raw === null) return send(res, 413, { error: "Request is too long" });
+    const p = await runway("prompt", raw, "src.plan");
+    if (p.error) return send(res, 400, p);
+    let text;
+    const isBusy = (e) => [429, 500, 503].includes(e.status);
+    try {
+      text = await ask(p.prompt).catch((e) => { if (isBusy(e)) return ask(p.prompt, FALLBACK_MODEL); throw e; });
+    } catch (e) {
+      const busy = isBusy(e);
+      return send(res, busy ? 503 : 502, { error: busy ? "The AI is busy right now. Try again in a minute." : e.message });
+    }
+    const out = await runway("check", JSON.stringify({ text, status: p.status }), "src.plan");
+    return send(res, out.error ? 502 : 200, out.error ? { error: "The AI's plan did not pass our safety check, so we are not showing it. Try again." } : out);
   }
 
   if (req.method === "POST" && req.url === "/api/ask") {

@@ -28,6 +28,9 @@ page says so. The server runs the arithmetic in
 Python (`src/runway_screen.py`), using `.venv` if it exists and `python3` otherwise, so Python 3
 is needed too. Example: a Jackery Explorer 1000 running a Philips EverFlo gives about 2.4 hours.
 
+Under the result, the page asks Gemini for a short plan (see "How AI is used" below). If Gemini is
+busy, the server tries `gemini-flash-lite-latest`, then shows "try again in a minute".
+
 ### County map
 
 With the app running, open http://localhost:3000/map.html. It colors each Michigan county by its
@@ -119,8 +122,15 @@ hours, and millimetres of rain, falling while the temperature is between -2 and 
 
 ## How AI is used
 
-To be written as the project is built. Design rule: the language model writes only words;
-every number comes from data or code.
+Design rule: the language model writes only words; every number comes from data or code.
+
+- **AI-written plan** (`src/plan.py`, `/api/plan` in `server.js`). After the runway result, Gemini
+  writes four to six steps for the family. The prompt names only the kind of machine and battery,
+  the county and whether the backup will last; it contains no numbers. What comes back is checked
+  in Python before anyone sees it: any digit (in any script) or, when the backup may run out, any
+  "stay home / shelter in place / ride it out" wording rejects the whole plan. The 911 line under
+  the steps is fixed text from our code, never from the model. Tests: `tests/test_plan.py`.
+- **Outage prediction model:** to be written.
 
 ## Results
 
