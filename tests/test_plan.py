@@ -52,3 +52,9 @@ def test_empty_or_huge_plans_are_rejected(text):
 def test_every_device_and_battery_kind_has_a_plain_name():
     from src.runway_screen import load_rows
     assert {r["category"] for r in load_rows()} <= set(plan.KIND)
+
+
+@pytest.mark.parametrize("text", ["- You are safe for now.", "- You'll be fine.", "- No need to leave."])
+def test_reassurance_is_rejected_even_when_covered(text):
+    with pytest.raises(ValueError, match="safe"):
+        plan.check_plan(text, "covered")

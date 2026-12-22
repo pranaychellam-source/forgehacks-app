@@ -21,6 +21,8 @@ SHAPES = Path(__file__).parent.parent / "public" / "data" / "county_shapes.json"
 MAX_CHARS = 1500
 # Any digit in any script (\d is Unicode-aware in Python, so Arabic-Indic digits count too).
 DIGIT = re.compile(r"\d")
+# Never reassure: the predicted range can be badly wrong in a big storm.
+ALL_CLEAR = re.compile(r"\byou(?:'re| are| will be|'ll be) (?:safe|fine|ok(?:ay)?)\b|\bno need to (?:worry|leave|go)\b", re.IGNORECASE)
 STAY_HOME = re.compile(
     r"\b(stay|remain|wait|ride (it|this) out|shelter)\b[^.!?\n]{0,25}\b(home|house|in place|put|where you are|inside)\b"
     r"|\bride (it|this) out\b",
@@ -37,7 +39,7 @@ KIND = {
 SITUATION = {
     "runs_out": "Their backup battery will most likely run out before the power comes back.",
     "at_risk": "Their backup battery may run out before the power comes back.",
-    "covered": "Their backup battery should last longer than the predicted outage.",
+    "covered": "Their backup battery should outlast the predicted outage, but big storms can last much longer than predicted.",
 }
 MUST = {
     "runs_out": "The plan must tell them to move early to a place with power, such as a hospital, "
@@ -46,8 +48,9 @@ MUST = {
     "at_risk": "The plan must tell them to get ready to move to a place with power, such as a hospital, "
                "a warming centre or shelter, or a friend's home with power, and to go before the battery runs low. "
                "Never suggest staying home or waiting it out.",
-    "covered": "The plan should help them stay safe and keep the backup charged, and say to move to a "
-               "place with power if the outage goes on longer than expected or the battery runs low.",
+    "covered": "The plan should help them keep the backup charged, choose now where they would go, such as a "
+               "hospital, a warming centre or shelter, or a friend's home with power, and go there if the outage "
+               "goes on longer than expected or the battery runs low. Never tell them they are safe.",
 }
 
 
@@ -84,6 +87,8 @@ def check_plan(text, status):
         raise ValueError("The plan was too long")
     if DIGIT.search(text):
         raise ValueError("The plan contained numbers")
+    if ALL_CLEAR.search(text):
+        raise ValueError("The plan said they are safe")
     if status != "covered" and STAY_HOME.search(text):
         raise ValueError("The plan suggested staying home")
     steps = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in text.splitlines()]

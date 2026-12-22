@@ -22,7 +22,7 @@ EMERGENCY_LINE = "If someone has trouble breathing or their equipment stops work
 STATUS_TITLE = {
     "runs_out": "Warning: your backup is too short",
     "at_risk": "Warning: your backup may be too short",
-    "covered": "Your backup should be long enough",
+    "covered": "Your backup covers the likely outage, but not every storm",
 }
 STATUS_TEXT = {
     "runs_out": ("Your backup is likely to run out before the power comes back. "
@@ -31,8 +31,12 @@ STATUS_TEXT = {
     "at_risk": ("Your backup may run out before the power comes back. "
                 "Plan now to move to a place with power, such as a shelter, a hospital or a "
                 "friend's home, before the battery runs low."),
-    "covered": ("Your backup should last longer than the predicted outage. "
-                "Keep it charged, and check again if the forecast changes."),
+    # Our model's high number is not a safe limit: in tests, most outages over a day outlasted it,
+    # and in the March 2025 ice storm power was out for weeks. So "covered" must never sound like "all clear".
+    "covered": ("Your backup should outlast the outage we predict, but big storms can last much longer "
+                "than any prediction: in the March 2025 ice storm, some northern Michigan counties were "
+                "without power for over three weeks. Keep the battery charged, and decide now where you "
+                "would go if the power stays out longer or the battery runs low."),
 }
 
 

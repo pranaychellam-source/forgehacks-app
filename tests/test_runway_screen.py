@@ -98,3 +98,10 @@ def test_short_backup_has_a_warning_title():
     assert set(rs.STATUS_TITLE) == set(rs.STATUS_TEXT)
     for status, title in rs.STATUS_TITLE.items():
         assert title.startswith("Warning") == (status != "covered")
+
+
+def test_covered_never_sounds_like_an_all_clear():
+    text = (rs.STATUS_TITLE["covered"] + " " + rs.STATUS_TEXT["covered"]).lower()
+    assert "not every storm" in text and "where you" in text
+    for word in ("safe", "long enough", "no need"):
+        assert word not in text
