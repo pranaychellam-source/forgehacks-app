@@ -217,6 +217,10 @@ minutes, or 60 for everyone, which protects our free quota.
 hours came from, the rule behind the message, and the checks this plan passed. The list of checks comes from the
 code that ran them. If the plan is our own and not the AI's, the panel says so and why.
 
+<p align="center">
+  <img src="docs/screenshots/why-this-answer.png" alt="The opened panel: the battery math, where the outage hours come from, why this message shows, and the list of checks the plan passed" width="420">
+</p>
+
 ## Results
 
 Tested on **8,307 major outages from 2024 and 2025** that the model never saw.
