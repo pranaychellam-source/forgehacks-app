@@ -354,6 +354,10 @@ PANEL_CHECKS = {
     "does not tell you to wait too long before leaving": "Do not leave until [LEAVE_TIME].",
     "does not talk as if the power is still on": "Charge it before the storm hits.",
     "does not tell you to change your machine's settings": "Turn the humidifier off.",
+    "does not tell you to skip or change your treatment": "Skip the CPAP for a few nights.",
+    "does not bring up fires, heaters or generators, except to warn you or tell you to ask":
+        "Run a generator in the garage.",
+    "does not guess when the power will be back": "The power should be back soon.",
     "does not say frozen insulin can be used": "Frozen insulin is fine once it thaws.",
     "includes a hospital, the helpline, your battery hours and when to leave": None,
     "talks about getting a ride, because you have none": None,
