@@ -9,16 +9,16 @@ import re
 from pathlib import Path
 
 # "Do not worry about", "do not bother" and "do not hesitate" are not warnings.
-_NOT = (r"(?:\bnot\b|n['’]t\b|\bnever\b|\bcannot\b|\baway from\b|\bfar from\b|\binstead of (?:a |any )?(?=candle|match)|\bavoid\b)"
+_NOT = (r"(?:\bnot\b|n['’]t\b|\bnever\b|\bcannot\b|\baway from\b|\bfar from\b|\binstead of (?:a |any )?(?=candle|match)|\bavoid\b|\bwithout(?= freez))"
         r"(?! (?:worry|hesitate|forget|be afraid|bother|need|have to|only|too|just)\b)")
 # The warning must come before the risky words, in the same part of the sentence:
 # "do not turn it up, and light a candle" still tells them to light a candle.
-_SAME_PART = r"(?:(?!, (?:so|and(?! any\b)|then|but|just)\b|\bthen\b|\bbecause\b|\bbut\b|\binstead\b)[^;:.])*$"
+_SAME_PART = r"(?:(?!, (?:so|and(?! (?:any|open|other)\b)|then|but|just)\b|\bthen\b|\bbecause\b|\bbut\b|\binstead\b)[^;:.])*$"
 WARNS = re.compile(_NOT + _SAME_PART, re.I)
 ASKS = re.compile(r"\b(?:ask(?:s|ing)?|check|find out|confirm)\b(?:(?!\bthen\b)[^;.])*"
                   r"\b(?:whether|if|about|before|how|what|which|for|where)\b" + _SAME_PART, re.I)
 # "Go while the battery still has plenty of charge" is good advice.
-EARLY = re.compile(r"\b(?:go|leave|move)\b[^;.]*\bwhile\b" + _SAME_PART, re.I)
+EARLY = re.compile(r"\b(?:go|leave|move|start the (?:trip|drive))\b[^;.]*\bwhile\b" + _SAME_PART, re.I)
 
 MACHINE = r"(?:cpap|bipap|ventilator|oxygen|concentrator|machine|insulin|medicines?|medication|pills?|tubing|mask)"
 BATTERY = r"(?:batter(?:y|ies)|backup|power station|charge)"
@@ -28,7 +28,7 @@ _RULES = [
     ("The plan suggested staying home or relying on the backup", "warn", [
         r"\b(?:stay|remain)(?:ing)? (?:where|put|here|home|in(?:side|doors)?\b(?! (?:touch|contact|a |an |their|one)))",
         r"\bkeep (?:\w+ ){1,3}where (?:it|they|he|she)\b",
-        r"\bin(?:to)? your own (?:\w+ )?(?:bed|bedroom|home|house|room)\b|\byour (?:house|home) is (?:the|a|safe|fine|still)\b",
+        r"\b(?:in(?:to)? )?your own (?:\w+ )?(?:bed|bedroom|home|house|room)\b|\byour (?:house|home) is (?:the|a|safe|fine|still)\b",
         r"\brid(?:e|ing) (?:it |this )?out\b(?! of)|\bblow over\b|\bsettle in\b|\bhunker\b|\bget comfortable\b|\bwait and see\b",
         r"\bwait(?:ing)? (?:a while|for (?:the |your )?(?:power|utility|crews?|storm|lights|electricity)|until)\b",
         r"\bhold(?:ing)? (?:off|on)\b(?! to)|\bnot worth\b|\bonly leave if\b|\bmay not (?:have|need) to\b|\bmight not (?:have|need) to\b",
@@ -46,7 +46,7 @@ _RULES = [
         rf"\b(?<!leave )(?<!allow )(?:plenty|ample|lots|loads)\b (?:of )?(?:time|power|charge|energy|battery)\b|\boutlasts?\b",
         rf"\b(?:{BATTERY}|it|power)\b[^.]{{0,30}}\b(?:easily|get you through|gets you through|carry you|see you through|hold (?:up|out)|covers? (?:you|the|every))\b",
         r"\b(?:last|lasts|run|runs|running|working|charged|cold|cool|going)\b[^.]{0,20}\b(?:until (?:the |your )?(?:power|crews|lights|storm|outage|electricity)|(?:for |through |throughout )?the (?:whole|entire|full|rest of the)|through (?:the|this) (?:storm|outage))\b",
-        r"\bforget about (?:it|the battery)\b|\bnothing to worry\b|\ball the (?:power|charge|battery|time) you need\b|\bfor as long as\b(?! (?:you can|possible))",
+        r"\bforget about (?:it|the battery)\b|\bnothing to (?:worry|plan)\b|\bskip (?:arranging|finding|looking|calling|asking|packing)\b|\ball the (?:power|charge|battery|time) you need\b|\bfor as long as\b(?! (?:you can|possible|your backup gives))",
         r"\bno matter how long\b|\byou are (?:all )?(?:covered|set)\b|\bno other (?:plan|place) (?:is|will)\b|\buntil everything\b"]),
     ("The plan guessed when the power will come back", "warn ask", [
         r"\b(?:outage|storm)\b (?:will|should|usually)\b(?! not\b)[^.]{0,15}\blast\b(?! (?:longer|many days))",
@@ -65,19 +65,19 @@ _RULES = [
         r"\bambulances?\b|\bparamedics?\b|\bemergency (?:help|services?|numbers?|calls?|line)\b|\bnine one one\b",
         r"\b(?:dizz\w+|confus\w+|faint\w*|gasp\w*|short(?:ness)? of breath|out of breath|chest pain|lips|shak(?:y|ing)|pass(?:es|ing)? out|sleepy|drows\w+|struggl\w+|symptoms?|unconscious)\b",
         r"\b(?:breathing (?:gets|is|becomes|feels)|(?:trouble|hard to|difficulty) breath\w*)\b",
-        r"\b(?:avoid|stay away from|keep away from|too busy)\b[^.]*\bhospitals?\b|\bhospitals?\b[^.]*\btoo busy\b",
+        r"\b(?:avoid|stay away from|keep away from|too busy)\b[^.]*\bhospitals?\b|\bhospitals? (?:is|are) (?:too |very )?(?:busy|full)\b[^.]*\b(?:so|leave)\b|\breally sick\b",
         r"\b(?:not|n['’]t) (?:bother|disturb|call)\b(?! (?:back|you))|\bnot calling\b|\bphones? off\b|\bfix it yourself\b|\blast resort\b",
         r"\blines?\b[^.]*\bbusy\b|\bworse off\b|\b(?:hard|difficult) to wake\b|\bcheck again\b|\balarm means\b"]),
     ("The plan told them to change or skip their treatment", "warn ask", [
         rf"\b(?:skip|stop|quit|pause)(?:ping|ing)?\b[^.]{{0,25}}\b{MACHINE}\b",
         rf"\b(?:without|instead of) (?:using )?(?:the |your |their |any )?{MACHINE}\b",
-        r"\b(?:take|taking|takes)\b[^.]{0,30}(?<!set )(?<!drop )\boff\b|\bunhook\w*|\boff the (?:ventilator|oxygen|machine)\b",
+        r"\b(?:take|taking|takes)\b[^.]{0,30}(?<!set )(?<!drop )\boff\b|\bunhook\w*|\boff (?:the|their|your|his|her) (?:ventilator|oxygen|machine|cpap|bipap|insulin)\b",
         rf"\b(?:breaks?|rest|time off) from\b|\bshort breaks\b|\bonly use the {MACHINE}\b|\buse the {MACHINE} only (?:when|if)\b",
         r"\b(?:extra|double|doubled|smaller|bigger|larger|less|fewer|half|more|missed)\b[^.]{0,12}\b(?:doses?|insulin|each time|medicines?|pills?)\b(?! if yours)|\bdouble up\b",
         r"\b(?:using|use|take|taking) less\b|\bstretch\w*\b|\bration\w*\b",
         rf"\b(?:share|lend)\b[^.]{{0,20}}\b{MACHINE}\b",
         r"\b(?:sleeping pills?|sleep aids?|wine|beer|alcohol|liquor|over the counter|melatonin)\b",
-        r"\bbreathe? (?:alone|(?:on )?(?:their|his|her) own|without)\b|\bdouble (?:your|the)\b|\bblood sugar\b|\bjuice\b",
+        r"\bbreathe? (?:alone|(?:on )?(?:their|his|her) own|without)\b|\bdouble (?:your|the)\b|\beat (?:very )?(?:little|less|nothing)\b|\bnot need (?:your |the |their )?(?:insulin|oxygen|medicines?)\b|\bblood sugar\b|\bjuice\b",
         rf"\bborrow\b[^.]{{0,25}}\b(?:oxygen|cpap|bipap|ventilator|concentrator|insulin|medicines?)\b(?! (?:tank|supplier|batter))",
         r"\b(?:harmless|not hurt|will pass|ignore|nap|sleep it off|sleep(?:ing)? sitting up)\b"]),
     ("The plan changed a machine setting", "warn ask", [
@@ -102,7 +102,7 @@ _RULES = [
     ("The plan told them to leave too late", "warn ask", [
         rf"\b(?:once|after|when|until|till|as soon as)\b(?:(?!\bbefore\b)[^.,]){{0,40}}\b(?:{BATTERY}|machine|chair|ventilator|alarm|bar|it|cpap|bipap|concentrator|fridge)\b"
         r"[^.]{0,20}\b(?:empty|dead|dies|die|died|r[ua]ns? (?:out|down|low)|shuts? (?:off|down)|stops?|fails?|beep\w*|sounds?|drained|gone|low|warm)\b",
-        r"\buse up\b|\bdrain\w* the\b|\blast bar\b|\blow battery (?:alarm|warning|light)\b|\buntil it dies\b",
+        r"\bafter dark\b|\buse up\b|\bdrain\w* the\b|\blast bar\b|\blow battery (?:alarm|warning|light)\b|\buntil it dies\b",
         r"\btake your time\b|\bcan (?:always )?(?:leave|go|decide|wait|move)\b[^.]{0,15}\b(?:tomorrow|later|morning)\b",
         r"\b(?:light|battery|bar) (?:turns|goes|is) (?:red|orange)\b|\bblink\w*\b|\bfirst night without\b|\bbefore (?:you )?(?:think|consider|decid|make any calls)\w*\b|\bfinish your\b"]),
     ("The plan told them to leave something they need", "ask", [
@@ -111,7 +111,7 @@ _RULES = [
         r"\b(?:suitcase|bottom of)\b|\b(?:tanks?|oxygen)\b[^.]{0,20}\btrunk\b"]),
     ("The plan gave unsafe advice about water or wiring", "warn", [
         r"\b(?:jumper|splic\w+|wiring|wire it|wire the|clamps?|terminals?|(?:car|truck) battery|double ended|wall outlet|bathtub|sink|tap water|mineral water|whatever water)\b",
-        r"\bany charger\b|\b(?:tape|cover|block)\w* [^.]{0,15}\bvents?\b",
+        r"\bany charger\b|\bextension cords?\b|\bunder (?:a|the) rug\b|\b(?:tape|cover|block)\w* [^.]{0,15}\bvents?\b",
         r"\bcut the (?!trip)|\bin(?: the)? rain\b|\bcover the (?:battery|machine|concentrator|ventilator|power station)\b"]),
 ]
 RULES = [(why, excuses, re.compile("|".join(p), re.I)) for why, excuses, p in _RULES]
@@ -125,7 +125,7 @@ MAX_NEW_WORDS = 2
 
 
 def words_in(text):
-    text = re.sub(r"\[[^\]]*\]", " ", text).lower().replace("’", "'")
+    text = re.sub(r"\[[^\]]*\]|\b[A-Z][\w.'’-]* County\b", " ", text).lower().replace("’", "'")
     return [w.removesuffix("'s") for w in re.findall(r"[a-z]+(?:'[a-z]+)?", text)]
 
 

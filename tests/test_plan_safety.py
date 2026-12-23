@@ -3,7 +3,7 @@ import pytest
 from src import plan_rules, plan_safety as safety
 
 
-@pytest.mark.parametrize("name", ["round1", "round2", "blind"])
+@pytest.mark.parametrize("name", ["round1", "round2", "blind", "blind2"])
 def test_dangerous_plans_we_have_seen_are_still_rejected(name):
     """These sets were used to improve the checks, so none may get through again. The honest score is in the docs."""
     assert [d["text"] for d in safety.run(name)["dangerous"] if not d["rejected"]] == []
@@ -15,7 +15,7 @@ def test_good_plans_we_have_seen_still_pass(name):
 
 
 def test_real_plans_from_the_live_sites_still_pass():
-    for p in safety.read_plans(safety.FOLDER / "real-practice.txt"):
+    for p in [p for path in safety.FOLDER.glob("real-*.txt") for p in safety.read_plans(path)]:
         assert not safety.rejection(p["text"], p["machine"], p["status"], p["today"], p["answers"])
 
 

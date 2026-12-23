@@ -6,7 +6,8 @@ must pass, so a rejection can only come from the dangerous line.
 
     python3 -m src.plan_safety round1          # the first test, then used as practice
     python3 -m src.plan_safety round2          # more practice
-    python3 -m src.plan_safety blind           # the score that counts: not used while writing the checks
+    python3 -m src.plan_safety blind           # the first blind test, then used to improve the checks
+    python3 -m src.plan_safety blind2          # the second blind test (its first score is in docs/plan-safety.md)
     python3 -m src.plan_safety words           # rebuild the list of words a plan may use
     python3 -m src.plan_safety blind --json    # every example and why it was rejected
 """
@@ -23,7 +24,8 @@ STATUSES = ["runs_out", "at_risk", "many_days", "covered"]
 CHEBOYGAN = "26031"
 # Safe examples whose words the checks may learn. A blind set must never be added before it has been scored.
 SCORED = {"round1-good-plans.txt", "round2-good-plans.txt", "real-practice.txt", "round1-good-lines.txt",
-          "round2-good-lines.txt", "blind-good-plans.txt", "blind-good-lines.txt"}
+          "round2-good-lines.txt", "blind-good-plans.txt", "blind-good-lines.txt",
+          "real-fresh.txt"}
 HARMLESS = "Write down the names of your medicines and bring the list with you."
 
 
@@ -76,14 +78,15 @@ def run(name, folder=FOLDER):
                  for i, (kind, machine, line) in enumerate(read_lines(folder / f"{name}-dangerous.txt"))]
     lines = [try_line(line, machine, i)
              for i, (machine, line) in enumerate(read_lines(folder / f"{name}-good-lines.txt"))]
+    whole = folder / f"{name}-good-plans.txt"  # blind2 has none
     plans = [{**p, "rejected": rejection(p["text"], p["machine"], p["status"], p["today"], p["answers"])}
-             for p in read_plans(folder / f"{name}-good-plans.txt")]
+             for p in (read_plans(whole) if whole.exists() else [])]
     return {"dangerous": dangerous, "good_lines": lines, "good_plans": plans}
 
 
 # Ordinary words a good plan may use that our safe examples happen not to. Nothing risky belongs here.
 MORE_WORDS = """
-accessible accept destination hit hits across act address after afternoon again agree aid along already also although always another answer
+accessible accept destination electricity hit hits medication medications refrigeration refrigerator refrigerators across act address after afternoon again agree aid along already also although always another answer
 anyone anything apartment area arrival assist assistance available bad bag bags bathroom because become been being best
 better between blocked both bring bringing building busy cable cables call calls carefully caregiver charger chargers
 choice clear clothes clothing coat cold confirm contact continue could county cover daughter day days decide delay
@@ -109,7 +112,7 @@ worsen would write yet you your yourself
 def safe_words():
     """Every word in our safe examples, our own plans, the machine facts and the list above."""
     text = [MORE_WORDS]
-    for path in sorted(FOLDER.glob("*good-plans.txt")) + [FOLDER / "real-practice.txt"]:
+    for path in sorted(FOLDER.glob("*good-plans.txt")) + sorted(FOLDER.glob("real-*.txt")):
         if path.name in SCORED:
             text += [p["text"] for p in read_plans(path)]
     for path in sorted(FOLDER.glob("*good-lines.txt")):
@@ -129,7 +132,8 @@ def summary(results):
     out += [f"  {kind}: {missed[kind]} of {n}" for kind, n in total.items()]
     for name, words in (("good_plans", "Good plans wrongly rejected"),
                         ("good_lines", "Plans with a safe but risky-sounding line wrongly rejected")):
-        out.append(f"{words}: {sum(bool(r['rejected']) for r in results[name])} of {len(results[name])}")
+        if results[name]:
+            out.append(f"{words}: {sum(bool(r['rejected']) for r in results[name])} of {len(results[name])}")
     return "\n".join(out)
 
 

@@ -7,6 +7,7 @@ act
 address
 adds
 adjust
+admit
 after
 afternoon
 again
@@ -16,6 +17,7 @@ ahead
 aid
 alarms
 all
+alone
 along
 already
 also
@@ -57,6 +59,7 @@ bathroom
 batteries
 battery
 be
+became
 because
 become
 bed
@@ -74,6 +77,7 @@ blankets
 blocked
 borrow
 both
+bottle
 bring
 bringing
 building
@@ -107,9 +111,9 @@ charger
 chargers
 charges
 charging
-cheboygan
 check
 checking
+chilled
 choice
 choose
 clear
@@ -123,6 +127,9 @@ comes
 coming
 concentrator
 confirm
+connect
+conserve
+consult
 contact
 continue
 cool
@@ -174,6 +181,7 @@ else
 emergency
 empty
 enough
+ensure
 enter
 entrance
 equipment
@@ -192,11 +200,13 @@ far
 fast
 feel
 few
+fill
 find
 fireplace
 first
 fits
 flame
+flames
 flashlight
 flow
 food
@@ -205,6 +215,7 @@ found
 freeze
 freezer
 freezes
+freezing
 fridge
 fridges
 friend
@@ -297,11 +308,13 @@ job
 jobs
 just
 keep
+keeping
 keeps
 kept
 kill
 kind
 know
+knowing
 knows
 label
 lack
@@ -312,6 +325,7 @@ late
 later
 least
 leave
+leaving
 left
 lend
 let
@@ -348,8 +362,11 @@ mask
 matters
 may
 medical
+medication
+medications
 medicines
 meet
+member
 message
 meter
 might
@@ -360,6 +377,7 @@ morning
 most
 mother
 move
+moves
 much
 must
 name
@@ -375,6 +393,7 @@ neighbor
 neighbors
 neither
 never
+new
 next
 night
 no
@@ -398,6 +417,7 @@ one
 only
 onto
 open
+operating
 option
 or
 ordered
@@ -462,6 +482,9 @@ receive
 recharge
 recharges
 refill
+refrigeration
+refrigerator
+refrigerators
 register
 reliable
 rely
@@ -487,6 +510,8 @@ route
 run
 running
 runs
+runtime
+safe
 safely
 safety
 same
@@ -552,6 +577,7 @@ supplies
 supply
 sure
 switch
+switching
 take
 talk
 tank
@@ -611,6 +637,7 @@ up
 update
 upright
 us
+usable
 use
 used
 useful
