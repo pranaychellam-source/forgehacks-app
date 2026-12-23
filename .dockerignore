@@ -1,0 +1,8 @@
+.env
+.git
+.venv
+node_modules
+data/cache
+data/raw
+data/processed
+**/__pycache__
