@@ -86,8 +86,9 @@ could not tell which would wait days and which would wait weeks.
   long the outage may last. Only batteries that fit the machine are offered.
 - **If the power went out now.** An estimate for any of Michigan's 83 counties, from today's weather forecast.
 - **March 2025 replay.** What we would have said as the ice storm hit, next to what really happened.
-- **A plan in plain words.** Four to six steps written by AI and checked by our code, always ending with a
-  fixed line about calling 911.
+- **A plan made for one family.** Steps written by AI for that machine, battery and county, and for what the
+  family tells us: whether they have a ride, whether the person is alone, and whether they have a spare oxygen
+  tank. It names the nearest hospitals, says when to leave, and always ends with a fixed line about calling 911.
 - **Keep the plan.** Copy it, print it, or send it to someone from a phone, before the phones go down.
 - **Storm map.** Our warnings, the real outage lengths, and how many people in each county rely on powered
   equipment.
@@ -108,7 +109,7 @@ flowchart LR
     G --> I[Gemini writes a plan<br/>words only]
     I --> J{Safety check<br/>in our code}
     J -- passes --> K[Plan + 911 line]
-    J -- fails 3 times --> L[Our ready-made plan<br/>+ 911 line]
+    J -- fails 3 times --> L[Our own plan<br/>+ 911 line]
 ```
 
 | Step | What happens | File |
@@ -120,6 +121,7 @@ flowchart LR
 | 5. Battery hours | Battery size × 85% ÷ the highest power draw we have for the machine. | `src/runway.py` |
 | 6. Compare | Picks the warning. A high number over 24 hours always means "could last many days". | `src/runway_screen.py` |
 | 7. Write the plan | Builds the prompt, then checks what the AI wrote. | `src/plan.py` |
+| 8. Add the real facts | Puts hospital names, phone numbers and battery hours where the AI left markers. | `src/places.py` |
 
 **What happens when you ask about today:**
 
@@ -136,7 +138,8 @@ sequenceDiagram
     S->>Y: Hours and warning
     S->>G: The situation in words, with no numbers
     G->>S: A plan
-    S->>S: Reject numbers and "stay home" advice
+    S->>S: Reject numbers, invented places and "stay home" advice
+    S->>S: Swap markers for real hospitals and hours
     S->>Y: Plan and the fixed 911 line
 ```
 
@@ -174,9 +177,17 @@ Design rule: **the language model writes only words. Every number comes from dat
 | --- | --- | --- |
 | **Job** | Estimate how long the outage may last | Turn the result into clear steps |
 | **Type** | Gradient-boosted decision trees that we trained | A large language model |
-| **What it sees** | County, date and time, weather, and the county's usual outage length | The kind of machine and battery, the county, whether the backup will last, and today's weather in words |
+| **What it sees** | County, date and time, weather, and the county's usual outage length | The kind of machine and battery, facts about that machine, the county, whether the backup will last, the family's answers, and today's weather in words |
 | **What it never sees** | How many customers end up without power, because nobody knows that at the start | Any number |
-| **How we check it** | Tested on 8,307 outages it had never seen | Any digit, "stay home" advice or "you are safe" wording rejects the whole plan |
+| **How we check it** | Tested on 8,307 outages it had never seen | Digits, "stay home" advice, "you are safe" wording, a place it named itself, or skipping a required fact rejects the whole plan |
+
+**How the plan gets real places without the AI making them up.** Gemini writes a marker, such as `[HOSPITAL]` or
+`[LEAVE_TIME]`, wherever a real fact belongs. Our code swaps in the fact: the nearest hospitals from
+`data/hospitals.csv`, the 211 helpline, the battery hours, and a time to leave. The time to leave is our own
+rule: by the time half the backup is used, or for a CPAP, before the first night the battery can't cover
+(we assume 8 hours of sleep). A plan that leaves out the hospital, the helpline, the battery hours or the time
+to leave is rejected as too general, and so is one that ignores the family having no ride, being alone, or their answer
+about a spare tank.
 
 **The outage model in more detail** (`src/model.py`): three gradient-boosted tree models (scikit-learn
 `HistGradientBoostingRegressor`, quantile loss at the 10th, 50th and 90th percentiles, on log hours), trained
@@ -187,7 +198,7 @@ or 24 hours. `src/export_model.py` writes the trained trees to `data/live_model.
 only plain Python.
 
 If Gemini is busy or its plan is rejected, the server tries twice more with a faster Gemini model. After that,
-the page shows a ready-made plan stored in our code. The same happens after 12 plans per visitor in 10
+the page shows a plan from our own code, built from the same facts for that machine and county. The same happens after 12 plans per visitor in 10
 minutes, or 60 for everyone, which protects our free quota.
 
 ## Results
@@ -234,9 +245,12 @@ it is hardly better than the county's usual length. Every table is in [docs/resu
   one on a low setting can last much longer. We assume 85% of a battery's energy reaches the machine, and some
   power figures are our own estimates, marked in `data/devices.csv`. Old or cold batteries last less.
 - **Patient counts cover Medicare only**, so the real number of people on powered equipment is higher.
-- **Some parts are fixed on purpose.** The warnings, the 911 line and the ready-made plans are words we wrote.
+- **Some parts are fixed on purpose.** The warnings, the 911 line and our own plans are words we wrote.
   The March 2025 replay and the patient counts are saved files, not live data.
-- **The AI plan is general advice, not medical advice.** Our word checks catch numbers and "stay home"
+- **We don't know which places are open or have power.** The plan always says to call first. Hospitals are
+  picked by straight-line distance from the middle of where people live in the county, in Michigan only, so a
+  closer one may exist, especially near a state line.
+- **The AI plan is not medical advice.** Our word checks catch numbers and "stay home"
   wording, but cannot judge every sentence.
 
 More detail is in [docs/results.md](docs/results.md) and [docs/data-notes.md](docs/data-notes.md).
@@ -263,14 +277,14 @@ cp .env.example .env      # then paste your free Gemini key from https://aistudi
 npm start                 # open http://localhost:3000
 ```
 
-There is nothing to install for the website. Without a key everything still works, but the plan is our
-ready-made one.
+There is nothing to install for the website. Without a key everything still works, but the plan is the
+one our own code writes.
 
 **Settings** (in `.env`, all optional):
 
 | Name | What it does | If you leave it empty |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Lets Gemini write the plan | Our ready-made plan is shown |
+| `GEMINI_API_KEY` | Lets Gemini write the plan | Our own plan is shown |
 | `GEMINI_MODEL` | Gemini model for the first try | `gemini-flash-latest` |
 | `GEMINI_FALLBACK_MODEL` | Faster model for the second and third tries | `gemini-flash-lite-latest` |
 | `PYTHON` | Python program the server runs | The one in `.venv`, or `python3` |
@@ -297,6 +311,10 @@ To rebuild the outage and weather tables from the raw files, see
 | EAGLE-I, Oak Ridge National Laboratory (US Department of Energy) | Customers without power in each county every 15 minutes, 2014 to 2025 |
 | [Open-Meteo](https://open-meteo.com/) | Past weather for training, and today's forecast |
 | US Census Bureau | County outlines (via us-atlas) and where people live in each county |
+| [Michigan College of Emergency Physicians](https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf) | Michigan hospitals with emergency rooms, 2026 list |
+| [Medicare hospital list](https://data.cms.gov/provider-data/dataset/xubh-q36u) and hospitals' own websites | Hospital phone numbers |
+| [Michigan 211](https://mi211.org/about-2-1-1/disasters) | The helpline that knows which shelters and warming centers are open |
+| [American Lung Association](https://www.lung.org/blog/power-outage-preparation), [familydoctor.org](https://familydoctor.org/how-to-survive-an-extended-power-outage-with-home-medical-equipment), [FDA](https://www.fda.gov/drugs/emergency-preparedness-drugs/information-regarding-insulin-storage-and-switching-between-products-emergency) | Advice for each kind of machine |
 | [HHS emPOWER](https://empowerprogram.hhs.gov/empower-rest.html) | People on Medicare who use electricity-dependent equipment, by county |
 | Manufacturers and reviewers, linked in [`data/devices.csv`](data/devices.csv) | Power draw of 8 machines and size of 6 batteries. Home dialysis is left out because we found no published power draw. |
 
@@ -326,7 +344,7 @@ belong to their sources and keep their own terms.
 ```
 forgehacks-app/
 ├── server.js               Web server: pages, battery check, live estimate, AI plan
-├── plan-writer.js          Tries the AI up to 3 times, then uses our ready-made plan
+├── plan-writer.js          Tries the AI up to 3 times, then uses our own plan
 ├── plan-limit.js           Limits how many AI plans one visitor can ask for
 ├── requirements.txt        Python packages for the data and model
 ├── .env.example            Settings you can change, with no real key in it
@@ -358,7 +376,8 @@ forgehacks-app/
 │   ├── empower.py          Downloads the patient counts
 │   ├── runway.py           Battery arithmetic
 │   ├── runway_screen.py    Battery matching and the fixed warnings
-│   └── plan.py             AI prompt, safety check and our ready-made plans
+│   ├── places.py           Nearest hospitals and the 211 helpline for each county
+│   └── plan.py             AI prompt, safety check and our own plans
 │
 ├── data/
 │   ├── devices.csv         Machines and batteries, with sources

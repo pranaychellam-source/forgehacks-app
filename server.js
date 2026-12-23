@@ -131,7 +131,8 @@ async function handle(req, res) {
     return send(res, 400, { error: out.error, no_forecast: out.no_forecast });
   }
 
-  // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks them.
+  // The AI plan: Python builds the prompt (no numbers in it), Gemini writes words, Python checks
+  // them and puts the real hospital, helpline and battery hours where Gemini left markers.
   // Up to 3 tries, then the plan we wrote ourselves, so a family always gets a plan. Someone who asks
   // too often goes straight to ours. On Render the visitor's address is first in x-forwarded-for.
   if (req.method === "POST" && req.url === "/api/plan") {
@@ -140,11 +141,12 @@ async function handle(req, res) {
     const p = await runway("prompt", raw, "src.plan");
     if (p.error) return send(res, 400, p);
     const who = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
-    return send(res, 200, await writePlan(p, {
+    const plan = await writePlan(p, {
       models: mayUseAI(who) ? [MODEL, FALLBACK_MODEL, FALLBACK_MODEL] : [],
       ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
-      check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out }), "src.plan"),
-    }));
+      check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out, facts: p.facts, answers: p.answers }), "src.plan"),
+    });
+    return send(res, 200, { ...plan, places: p.places });
   }
 
   if (req.url.startsWith("/api/")) return send(res, 404, { error: "Not found" });
