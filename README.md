@@ -7,7 +7,7 @@ ventilators. It estimates how long a major storm outage may last in a Michigan c
 with how long their machine can run on a backup battery, and gives them a plan while their phones still
 work. It also shows where the most people who rely on powered equipment live.
 
-**Live site:** https://forgehacks-app.onrender.com (free hosting, so the first visit can take about a minute to wake up)
+**Live site:** https://forgehacks-app.onrender.com
 
 Built for **ForgeHacks, December 2026**, AI for Social Good track.
 
