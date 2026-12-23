@@ -26,6 +26,7 @@ Built for **ForgeHacks, December 2026**, AI for Social Good track.
 
 ## Contents
 
+- [Why we built this](#why-we-built-this)
 - [The problem](#the-problem)
 - [The storm, replayed](#the-storm-replayed)
 - [Features](#features)
@@ -41,7 +42,15 @@ Built for **ForgeHacks, December 2026**, AI for Social Good track.
 
 ---
 
-<!-- Add "Why we built this" here in your own words: one moment when the power went out, and who you thought of. Judges remember stories. -->
+## Why we built this
+
+About a year ago, the power went out at home for one of us for a couple of days, and it felt like ages. Their
+grandma, who lives about an hour away, depended on a machine that needs power.
+They overheard their parents saying on the phone that the machine's battery had to be replaced, or
+bad things would happen. It was really scary.
+
+Lifeline Hours is for families in that spot. It tries to answer two questions early: how long could the power
+be out, and will the battery last that long?
 
 ## The problem
 
