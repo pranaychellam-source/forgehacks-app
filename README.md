@@ -264,13 +264,15 @@ Problems we found in the data, and what we did about each one, are in [docs/data
 **Team:** Devyani Shekhawat ([@pinkpancakeee](https://github.com/pinkpancakeee)) and Pranay Chellam
 ([@pranaychellam-source](https://github.com/pranaychellam-source)).
 
-**AI assistance:** The project was built with AI coding assistants (mainly Claude Code), which wrote most of the code and text under the author's direction and did the read-through of the advice. The demo video was edited by the assistant from the author's own narration and a scripted recording of the live site.
+**AI assistance:** we are beginners and did not write the code by hand. Claude Code, Anthropic's AI coding assistant,
+wrote the code, the tests, the web pages and most of this README. We chose the problem, decided what the app should and
+should not say, ran the data downloads, and tested the site. Many commits made with it are marked `Co-Authored-By: Claude`.
 
 **When it was built:** a generic starter page and server, with no project logic, was set up on Dec 19. Everything
 else was made during ForgeHacks (Dec 20 to 27, 2026).
 
 **Design:** the home page's scrolling story was inspired by a free MotionSites design. The artwork, words and code were made
-for this project. The font is Archivo, under the SIL Open Font License (`public/fonts/OFL.txt`).
+for this project. The section links at the top were inspired by Prakira, a past ForgeHacks project. The font is Archivo, under the SIL Open Font License (`public/fonts/OFL.txt`).
 
 ## Repository map
 
