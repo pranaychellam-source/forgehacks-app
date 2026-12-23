@@ -289,8 +289,12 @@ def facts_for(r, fips):
 # Small words the AI puts before a marker that the fact already has: "leave by [within 1 hour ...]".
 EXTRA_WORDS = [
     (re.compile(r"\b(?:(?:by|within|before|in|at|no later than|about|around) )+\[LEAVE_TIME\]", re.I), "[LEAVE_TIME]"),
-    (re.compile(r"\b(?:(?:about|around|roughly|approximately|only about) )+\[BATTERY_TIME\]", re.I), "[BATTERY_TIME]"),
+    # "more than" and "at least" would promise hours the battery may not have.
+    (re.compile(r"\b(?:(?:about|around|roughly|approximately|only about|more than|at least|over|up to) )+\[BATTERY_TIME\]",
+                re.I), "[BATTERY_TIME]"),
     (re.compile(r"\bthe \[(HOSPITAL|BACKUP_HOSPITAL|HELPLINE)\]", re.I), r"[\1]"),
+    # "call [HOSPITAL] at [HOSPITAL]": the first one already gives the name, town and phone number.
+    (re.compile(r"\[(HOSPITAL|BACKUP_HOSPITAL|HELPLINE)\](?:,? (?:at|in|on) \[\1\])+"), r"[\1]"),
 ]
 
 

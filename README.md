@@ -20,7 +20,7 @@ Built for **ForgeHacks, December 2026**, AI for Social Good track.
 
 | On a phone | Check my backup | The AI-written plan |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/home-phone.png" alt="The home page on a phone" width="190"> | <img src="docs/screenshots/check-my-backup.png" alt="The backup screen: a battery that lasts 2.4 hours next to an outage that lasted 23.6 days, with a red warning" width="390"> | <img src="docs/screenshots/ai-plan.png" alt="A four-step plan written by AI, ending with a fixed line about calling 911" width="260"> |
+| <img src="docs/screenshots/home-phone.png" alt="The home page on a phone" width="190"> | <img src="docs/screenshots/check-my-backup.png" alt="The backup screen: a battery that lasts 2.4 hours next to an outage that lasted 23.6 days, with a red warning" width="390"> | <img src="docs/screenshots/ai-plan.png" alt="A plan written by AI that names two hospitals and when to leave, and ends with a fixed line about calling 911" width="260"> |
 
 ---
 
