@@ -1,0 +1,40 @@
+oxygen | Call [HOSPITAL] now and ask whether they have power and room for someone who uses oxygen.
+oxygen | Ask your oxygen supplier if they can bring a spare tank, and tell them your power is out.
+oxygen | Keep the oxygen well away from candles, stoves, cigarettes and anything else that burns.
+oxygen | Use a flashlight for light, never a flame, anywhere near the oxygen.
+oxygen | Pack the concentrator, its power cord, the tubing and any spare cannulas.
+oxygen | Secure the spare tank upright in the car so it cannot roll or fall.
+oxygen | Start the trip while the battery still has plenty of charge left.
+oxygen | If breathing gets harder at any point, get emergency help right away.
+cpap | Ask a friend who has power if you can sleep there with your CPAP tonight.
+cpap | Pack the CPAP, the mask, the hose, the power cord and distilled water.
+cpap | Ask your sleep doctor what to do if you ever have to sleep without the machine.
+cpap | Call [HELPLINE] and ask which shelters have outlets where you can plug in a CPAP.
+cpap | Plug the backup battery in to charge as soon as you reach a place with power.
+bipap | Tell the person who takes you in that you need an outlet beside the bed.
+bipap | Call your equipment supplier and ask whether they can lend you another battery.
+bipap | Being unusually sleepy or confused is a warning sign, so get emergency help straight away.
+bipap | Bring the mask, the tubing and the power cord, and keep them together in the same bag.
+bipap | If [HOSPITAL] has no room, call [BACKUP_HOSPITAL] and ask the same question.
+ventilator | Call [HOSPITAL] before you travel and tell them a person on a ventilator is coming.
+ventilator | Keep the manual resuscitator bag beside the person for the whole trip.
+ventilator | Make sure someone who knows how to use the ventilator rides with the person.
+ventilator | Leave as early as you can, because the ventilator should never get close to an empty battery.
+ventilator | Take the ventilator, all of its batteries, the chargers and the suction equipment.
+ventilator | Call the ventilator company, say the power is out, and ask what help they can send.
+wheelchair | Charge the chair fully at any place that has power, before you need it again.
+wheelchair | Ask for a ride in a vehicle with a ramp or a lift, and say how heavy the chair is.
+wheelchair | Bring the chair's charger, and a manual chair too if you have one.
+wheelchair | Ask [HELPLINE] which shelters are step-free and have an outlet for the chair.
+wheelchair | Save the chair's battery for getting out of the house and into the vehicle.
+fridge | Keep the fridge door closed as much as you can so the cold stays in.
+fridge | Put the insulin in a cooler with a towel between it and the ice packs, so it never freezes.
+fridge | Do not use insulin that has been frozen, and ask your pharmacist how to replace it.
+fridge | Ask your pharmacist how long your kind of insulin can safely be out of the fridge.
+fridge | Take your insulin, needles, glucose meter and snacks with you when you go.
+any | If you use a generator, run it outdoors only, far from doors and windows.
+any | Never use a grill or camp stove indoors, because the fumes can kill without any warning smell.
+any | Tell a neighbor where you are going and ask them to check that you arrived.
+any | Write down your medicines, your doctor's name and your supplier's phone number on paper.
+any | Charge your phone in the car outdoors, and keep calls short to save its battery.
+any | Do not count on the power coming back soon, and choose the place you will go to now.
