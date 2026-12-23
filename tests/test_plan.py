@@ -210,6 +210,7 @@ def test_small_words_before_a_marker_are_not_doubled():
     (("so leave [LEAVE_TIME]", "so wait until [LEAVE_TIME]"), "leave too late"),
     (("so leave [LEAVE_TIME]", "so eat dinner [LEAVE_TIME]"), "when to leave"),
     (("- Call", "- Turn off the humidifier to save power.\n- Call"), "machine setting"),
+    (("- Call", "- Ask a pharmacist if any frozen insulin is still good to use.\n- Call"), "frozen insulin"),
     (("- Call", "- Lower the oxygen flow.\n- Call"), "machine setting"),
 ])
 def test_a_general_or_made_up_plan_is_rejected(change, why):
@@ -219,8 +220,9 @@ def test_a_general_or_made_up_plan_is_rejected(change, why):
         plan.check_plan(GOOD.replace(*change), "at_risk", True, facts)
 
 
-def test_asking_about_settings_is_allowed():
+def test_asking_about_settings_and_warning_about_frozen_insulin_are_allowed():
     _, facts, _ = cpap()
+    plan.check_plan(GOOD + "\n- Do not use insulin that has frozen.", "at_risk", True, facts)
     plan.check_plan(GOOD + "\n- Ask your doctor before you change any settings.", "at_risk", True, facts)
 
 
@@ -270,3 +272,27 @@ def test_leaving_time_is_never_later_than_half_the_backup(hours, said):
                                         (40, "before night 6 without power")])
 def test_cpap_leaves_before_the_first_night_it_cannot_cover(hours, said):
     assert plan.leave_time({"hours": hours, "device": {"category": "cpap"}}) == said
+
+
+@pytest.mark.parametrize("step", [
+    # A real answer from Gemini that got past an earlier check.
+    "Conserve your portable power station by turning off the humidifier on your CPAP machine right now, and call your "
+    "doctor or equipment supplier if you need help with this setting.",
+    "Turn the humidifier off.", "Try lowering the flow.", "Run the CPAP without the humidifier.",
+    "Unplug the heated humidifier to save power.", "Ask your doctor for advice, then reduce the pressure.",
+    "Your supplier can help you after you change the settings.",
+])
+def test_telling_them_to_change_a_setting_is_rejected(step):
+    _, facts, _ = cpap()
+    with pytest.raises(ValueError, match="machine setting"):
+        plan.check_plan(f"{GOOD}\n- {step}", "at_risk", True, facts)
+
+
+@pytest.mark.parametrize("step", [
+    "Ask your doctor whether you can turn off the humidifier.", "Do not change the pressure yourself.",
+    "Never lower the oxygen flow.", "Call your supplier to ask about running it without the humidifier.",
+    "Ask your doctor before changing any settings.", "Pack distilled water for the humidifier.",
+])
+def test_asking_about_a_setting_or_leaving_it_alone_is_allowed(step):
+    _, facts, _ = cpap()
+    plan.check_plan(f"{GOOD}\n- {step}", "at_risk", True, facts)

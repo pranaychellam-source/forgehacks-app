@@ -68,14 +68,23 @@ SAYS_OPEN = re.compile(
     r"|\b(?:hospital|shelter|warming cent(?:er|re))s? (?:is|are|has|have|will|stays?|remains?) "
     r"(?:\w+ )?(?:open|power|room|ready)\b", re.IGNORECASE)
 SAYS_OPEN_OK = re.compile(r"\b(?:ask|asking|check|confirm|find out|if|whether|which|see)\b", re.IGNORECASE)
+# Frozen insulin should not be used (FDA), so a plan may only mention it to say so.
+FROZEN = re.compile(r"\b(?:frozen|froze|thaw(?:s|ed)?)\b", re.IGNORECASE)
+FROZEN_OK = re.compile(r"\b(?:do not|don['’]t|never|must not|should not|throw|discard)\b", re.IGNORECASE)
 SETTINGS = re.compile(
-    r"\b(?:lower|reduce|raise|increase|decrease|change|adjust|set|switch off|turn (?:down|up|off|on))\b"
-    r"[^.!?\n]{0,30}\b(?:flow|settings?|oxygen level|pressure|humidifier|heated tub\w+|dos(?:e|age))\b", re.IGNORECASE)
+    r"\b(?:lower|reduc|rais|increas|decreas|chang|adjust|set|switch|turn|disabl|disconnect|unplug|remov|skip|stop)"
+    r"(?:e|es|ing|ting|ping|s)?\b[^.!?\n]{0,30}"
+    r"\b(?:flow|settings?|oxygen level|pressure|humidifier|humidity|heated tub\w+|dos(?:e|age))\b"
+    r"|\bwithout (?:using )?(?:the |your |its |a )?(?:heated )?humidifier\b", re.IGNORECASE)
 # The leaving time is a limit, so "do not leave [LEAVE_TIME]" or "wait until [LEAVE_TIME]" would turn it around.
 LATE_LEAVING = re.compile(r"(?:\bnot|n['’]t|\buntil|\bafter|\bwait(?:ing)?)\b[^.!?;\n]{0,30}\[LEAVE_TIME\]", re.IGNORECASE)
 LEAVING = re.compile(r"\b(?:leave|leaving|go|going|move|moving|head|way|depart|set off|travel)\b[^.!?\n]*\[LEAVE_TIME\]",
                      re.IGNORECASE)
-SETTINGS_OK = re.compile(r"\b(?:ask|asking|doctor|supplier|do not|don['’]t|never|without)\b", re.IGNORECASE)
+# Words that make it fine only when they come just before: asking about a change, or saying not to make one.
+# "Turn it off, and call your doctor if you need help" still tells them to turn it off.
+SETTINGS_OK = re.compile(
+    r"\bask(?:ing)?\b(?:(?!\bthen\b)[^;.])*\b(?:whether|if|about|before|how|what)\b(?:(?!\bthen\b)[^;.])*$"
+    r"|(?:\bnot|n['’]t|\bnever|\bwithout|\bbefore)(?: \w+){0,2} $", re.IGNORECASE)
 # Good advice that looks like staying home, taken out before the check: going to someone else's home,
 # and warning that the backup will "not last long enough". "Their home" is only allowed after "you can"
 # or "ask to", where it must be someone else's: "they should stay in their home" is still rejected.
@@ -102,14 +111,14 @@ SITUATION = {
 }
 MUST = {
     "runs_out": "The plan must tell them to move early to a place with power, such as a hospital, "
-                "a warming centre or shelter, or a friend's home with power, before the battery runs low.",
+                "a warming center or shelter, or a friend's home with power, before the battery runs low.",
     "at_risk": "The plan must tell them to get ready to move to a place with power, such as a hospital, "
-               "a warming centre or shelter, or a friend's home with power, and to go before the battery runs low.",
+               "a warming center or shelter, or a friend's home with power, and to go before the battery runs low.",
     "many_days": "The plan must warn that the outage could last many days, and tell them to arrange a place "
-                 "with power now, such as a hospital, a warming centre or shelter, or a friend's home with "
+                 "with power now, such as a hospital, a warming center or shelter, or a friend's home with "
                  "power, and to go before the battery runs low.",
     "covered": "The plan must tell them to keep the backup charged, to choose a place with power they can go "
-               "to, such as a hospital, a warming centre or shelter, or a friend's home with power, and to go "
+               "to, such as a hospital, a warming center or shelter, or a friend's home with power, and to go "
                "there before the battery runs low.",
 }
 
@@ -172,16 +181,18 @@ ABOUT = {
         "sources": [FAMILY_DOCTOR]},
     "fridge": {
         "facts": "A closed fridge stays cold for longer, so open the door as little as possible. Insulin should be "
-                 "kept as cool as possible but must not freeze, and frozen insulin should not be used. A pharmacist "
-                 "can say whether it is still good.",
-        "step": "Open the fridge as little as you can. Keep the insulin cool but never let it freeze, and ask your "
-                "pharmacist whether it is still good.",
+                 "kept as cool as possible but must not freeze. Insulin that has frozen must not be used, even after "
+                 "it thaws. A pharmacist can say whether insulin that got warm is still good. The fridge itself stays "
+                 "behind: only the insulin travels, in a cooler, so what they need is space in a working fridge.",
+        "step": "Open the fridge as little as you can. Keep the insulin cool but never let it freeze, and do not "
+                "use it if it has frozen. If it got warm, ask your pharmacist whether it is still good.",
         "pack": "Pack the insulin in a cooler, wrapped so it does not touch the ice packs, with your other "
                 "medicines and supplies.",
         "sources": [FAMILY_DOCTOR, FDA_INSULIN]},
 }
 # These people should reach a hospital first. For the others a home or a warming center with power is a better
 # first choice, and the hospital is the place to ask when that fails.
+NEED = {"cpap": "plug in there", "wheelchair": "charge there", "fridge": "keep the insulin in a fridge there"}
 HOSPITAL_FIRST = {"oxygen", "bipap", "ventilator"}
 
 # The questions on the page. Each answer is one of these words, so nothing a visitor types reaches the AI.
@@ -323,7 +334,7 @@ def our_steps(status, category, answers=None, today=False):
     else:
         where = ("Choose a place with power to go to now. Try a friend's home first, then ask [HELPLINE] which "
                  "warming centers or shelters with power are open. If neither works, call [HOSPITAL] and ask if "
-                 "you can plug in there.")
+                 f"you can {NEED[category]}.")
     ride = ("Call a friend or neighbor now and ask for a ride. If nobody can drive you, ask [HELPLINE] about "
             "transport." if answers.get("ride") == "no" else None)
     tell = {"alone": "Ask a friend or neighbor to come over now, and to keep checking on you until you have left.",
@@ -374,7 +385,7 @@ def build_prompt(r, county, today=False, weather=None, answers=None):
     where = ("The first place to try is [HOSPITAL], then [BACKUP_HOSPITAL], then a shelter found through [HELPLINE]."
              if category in HOSPITAL_FIRST else
              "The first places to try are a friend's home with power, then a warming center or shelter found "
-             "through [HELPLINE]. If those fail, they can ask [HOSPITAL] whether they can plug in there.")
+             f"through [HELPLINE]. If those fail, they can ask [HOSPITAL] whether they can {NEED[category]}.")
     told = "".join(f"- {TOLD_US[a]}\n" for a in (answers or {}).items())
     return (
         "You are helping a family in the United States prepare for a storm power outage. "
@@ -400,6 +411,9 @@ def build_prompt(r, county, today=False, weather=None, answers=None):
         "or that they are safe. "
         "When you mention someone else's home, write \"a friend's home\", never \"their home\". "
         "Do not mention staying or waiting at home at all, not even to warn against it.\n\n"
+        "[LEAVE_TIME] is a complete time limit: put nothing after it about when to leave. Do not mention the "
+        "machine's settings. Every call must have a purpose: say what to ask, and leave out vague advice such as "
+        "asking a doctor any questions.\n\n"
         "Rules: one step per line, each line starting with \"- \". Plain words a worried person can "
         "follow. Do not write any numbers, digits, times, phone numbers or amounts. Do not give medical "
         "advice or change any medical settings; say to ask their doctor or equipment supplier instead. "
@@ -417,12 +431,19 @@ def our_plan(status, category, facts, answers=None, today=False):
             "emergency_line": EMERGENCY_LINE, "written_by": "us"}
 
 
+def _sentences(text):
+    return re.split(r"(?<=[.!?])\s+|\n", text)
+
+
 def _sentence_with(bad, unless, text):
-    """The first sentence that matches bad, unless it also has words that make it fine, such as "ask"."""
-    for sentence in re.split(r"(?<=[.!?])\s+|\n", text):
-        if (m := bad.search(sentence)) and not unless.search(sentence):
-            return m
-    return None
+    """The first match of bad in a sentence that does not also have words that make it fine, such as "ask"."""
+    return next((m for s in _sentences(text) if (m := bad.search(s)) and not unless.search(s)), None)
+
+
+def _changes_settings(text):
+    """The first place that tells them to change a setting, rather than to ask about it or to leave it alone."""
+    return next((m for s in _sentences(text) for m in SETTINGS.finditer(s)
+                 if not SETTINGS_OK.search(s[:m.start()])), None)
 
 
 def check_plan(text, status, power_out=False, facts=None, answers=None):
@@ -444,7 +465,9 @@ def check_plan(text, status, power_out=False, facts=None, answers=None):
             *([(TOO_LATE, text, "The plan talked as if the power was still on")] if power_out else [])):
         if match := pattern.search(words):
             raise ValueError(f'{why}: "...{_found(match, words)}..."')
-    for pattern, unless, why in ((SETTINGS, SETTINGS_OK, "The plan changed a machine setting"),
+    if match := _changes_settings(text):
+        raise ValueError(f'The plan changed a machine setting: "...{_found(match, match.string)}..."')
+    for pattern, unless, why in ((FROZEN, FROZEN_OK, "The plan suggested frozen insulin could be used"),
                                  (SAYS_OPEN, SAYS_OPEN_OK, "The plan said a place is open or ready")):
         if match := _sentence_with(pattern, unless, text):
             raise ValueError(f'{why}: "...{_found(match, match.string)}..."')
