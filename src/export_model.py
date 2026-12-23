@@ -1,9 +1,11 @@
-"""Export the trained model to data/live_model.json, so src/live.py can predict with plain Python.
+"""Export the trained models as plain numbers, so src/live.py can predict with plain Python.
 
-The file holds the same model the storm replay uses (trained on 2014-2021, range adjusted on 2022):
-every decision tree, the 2022 range shifts, and for each Michigan county its customer count, its
-usual outage length in the training years, and the map point its training weather came from.
-tests/test_live.py checks that src/live.py gives the same answers as the real model.
+data/live_model.json holds the model for when an outage starts, the one the storm replay uses
+(src/model.py): every decision tree, the range shifts, and for each Michigan county its customer
+count, its usual outage length in the training years, and its map point.
+data/checkin_model.json holds the storm check-in model (src/checkin_model.py), which also needs how
+many customers are out. Its range shifts depend on how long the power has been out.
+tests/test_live.py checks that src/live.py gives the same answers as the real models.
 
 Run:  python -m src.export_model      (after any change to the model or its data)
 """
@@ -12,7 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.live import MODEL_FILE
+from src.checkin_model import STAGES, CheckinModel, load_checkins
+from src.live import CHECKIN_FILE, MODEL_FILE
 from src.model import load_events, usual
 from src.storm_replay import replay_model
 from src.weather import load_centres
@@ -35,27 +38,50 @@ def export_tree(nodes):
     return [feature, number, right]
 
 
+def export_trees(models):
+    return [{"start": float(m._baseline_prediction.item()),
+             "trees": [export_tree(p[0].nodes) for p in m._predictors]} for m in models]
+
+
 def export(model, counties, customers, centres):
     """counties: table with fips_code and state."""
     lengths = usual(model.past, model.target, counties)
     return {
         "features": model.features,
         "shifts": list(model.shifts),
-        "models": [{"start": float(m._baseline_prediction.item()),
-                    "trees": [export_tree(p[0].nodes) for p in m._predictors]} for m in model.models],
+        "models": export_trees(model.models),
         "counties": {f: {"customers": int(customers[f]), "usual_hours": float(u),
                          "lat": centres[f][0], "lon": centres[f][1]}
                      for f, u in zip(counties["fips_code"], lengths)},
     }
 
 
+def export_checkin(model, counties, customers):
+    """customers: per county, for the whole country."""
+    lengths = usual(model.past, "duration_hours", counties)
+    return {
+        "features": model.features,
+        "stages": list(STAGES),
+        "shifts": [list(s) for s in model.shifts],
+        "models": export_trees(model.models),
+        "state_customers": int(customers[customers.index.str[:2] == "26"].sum()),
+        "usual_hours": {f: float(u) for f, u in zip(counties["fips_code"], lengths)},
+    }
+
+
+def write(data, path):
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    print(f"Wrote {path} ({path.stat().st_size / 1024:.0f} KB)")
+
+
 def main():
     fips = [c["fips"] for c in json.loads(SHAPES.read_text())["counties"]]
     counties = pd.DataFrame({"fips_code": fips, "state": "Michigan"})
     customers = pd.read_parquet(EVENTS).groupby("fips_code")["customers"].first()
-    data = export(replay_model(load_events()), counties, customers, load_centres())
-    MODEL_FILE.write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    print(f"Wrote {len(fips)} counties to {MODEL_FILE} ({MODEL_FILE.stat().st_size / 1024:.0f} KB)")
+    write(export(replay_model(load_events()), counties, customers, load_centres()), MODEL_FILE)
+    train, adjust_rows, _ = load_checkins()
+    checkin = CheckinModel().fit(train).adjust_range(adjust_rows)
+    write(export_checkin(checkin, counties, customers), CHECKIN_FILE)
 
 
 if __name__ == "__main__":

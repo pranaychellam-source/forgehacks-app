@@ -6,10 +6,11 @@ run" in the [README](../README.md)).
 
 ## Build the outage events
 
-1. Download the EAGLE-I county outage files and put them in `data/raw/` (never committed):
-   `eaglei_outages.zip` (2014 to 2022), `eaglei_outages_2024.zip` and `eaglei_outages_2025.csv`.
-   There is no 2023 file.
-2. With the virtual environment active, run `python -m src.events` (takes about 3 minutes).
+1. Run `python -m src.download`. It gets the 12 yearly EAGLE-I files from
+   [figshare](https://doi.org/10.6084/m9.figshare.24237376) into `data/raw/` (about 12 GB, never committed)
+   and checks each one.
+2. Run `python -m src.events` (about 5 minutes, and 8 GB of memory). It also saves the readings to
+   `data/cache/readings.parquet` for the storm check-in (not committed).
 
 The two tables it writes are committed, so you only need the raw files to rebuild them.
 
@@ -33,13 +34,19 @@ lasted more than two weeks.
 
 ## Get the weather for each event
 
-Run `python -m src.weather`. For each major event it gets hourly weather from the Open-Meteo
-historical archive at the county's 2020 centre of population (Census file
-`CenPop2020_Mean_CO.txt`, downloaded automatically). It covers the 12 hours before and the 12
-hours after the event starts, since ice and wind often build up before lines fail. For each
-12 hours (columns ending `_before` and `_after`) it records minimum and mean temperature, total
-rain, total snowfall, highest wind gust, and an ice signal. The ice signal is the number of
-hours, and millimetres of rain, falling while the temperature is between -2 and 1 °C.
+Run `python -m src.weather_bulk`. It fetches the US part of ERA5, a record of past weather, from Open-Meteo's
+open data on AWS (about 10 minutes the first time, then it uses its cache in `data/cache/era5/`), and writes
+`data/processed/weather.parquet` for every major event in the lower 48 states and DC. It uses the grid point
+nearest the county's 2020 centre of population (Census file `CenPop2020_Mean_CO.txt`, downloaded automatically).
+It covers the 12 hours before and the 12 hours after the event starts, since ice and wind often build up before
+lines fail. For each 12 hours (columns ending `_before` and `_after`) it records minimum and mean temperature,
+total rain, total snowfall, highest wind gust, and an ice signal. The ice signal is the number of hours, and
+millimetres of rain, falling while the temperature is between -2 and 1 °C.
+
+## The older way to get weather (no longer used)
+
+`src/weather.py` asks Open-Meteo's archive one county at a time. It changes weather source in 2017, so its numbers
+should not be mixed with the ones above, and `python -m src.merge_weather` would overwrite them.
 
 - **States:** with no options it does Michigan, Ohio, Wisconsin, Indiana and Illinois. Pick
   states with `--states`, as postal codes or full names (`--states OH IN`), or use `--all` for
@@ -60,20 +67,24 @@ hours, and millimetres of rain, falling while the temperature is between -2 and 
   is fetched twice. `--budget 0` rebuilds your file from your cache without fetching. An event
   appears only once all the days it needs are fetched.
 
-## Train and test the model
+## Train and test the models
 
-Run `python -m src.model` (about 15 seconds). It learns a low, middle and high outage length from
-`major_events.parquet` and `weather.parquet` using 2014 to 2021, adjusts the range on 2022, tests on
-2024 and 2025, and prints every number in [results.md](results.md). It also predicts the
-hours left after 6, 12 and 24 hours without power. Both tables are committed, so you don't need
-the raw data. It does not change the website. `python -m src.model --tune` compares model
-settings using 2014 to 2021 only.
+- **When an outage starts:** `python -m src.model` (under a minute). It learns a low, middle and high outage length
+  from `major_events.parquet` and `weather.parquet` using 2014 to 2022 in five states, adjusts the range on 2023,
+  tests on 2024 and 2025, and prints its numbers in [results.md](results.md). Both tables are committed, so you
+  don't need the raw data.
+- **Once the power is out:** `python -m src.checkins` builds the check-in table in `data/cache/` (about a minute;
+  it needs the readings and the weather cache from the steps above). Then `python -m src.checkin_model` trains
+  and tests that model (about a minute) and prints the rest of results.md.
+
+Adding `--tune` to either model compares settings using 2014 to 2022 only. None of this changes the website.
 
 ## Export for the website
 
-- `python -m src.export_model` writes the trained model, and each county's customer count, usual outage
-  length and map point, to `data/live_model.json`. Run it again after any change to the model or its data.
-- `python -m src.storm_replay` writes the March 2025 replay to `public/data/county_predictions.json` (a few
+- `python -m src.export_model` writes the starting model, and each county's customer count, usual outage
+  length and map point, to `data/live_model.json`, and the check-in model to `data/checkin_model.json`. It needs the
+  check-in table. Run it again after any change to the models or their data.
+- After that, `python -m src.storm_replay` writes the March 2025 replay to `public/data/county_predictions.json` (a few
   seconds). It covers the 57 Michigan counties with a major outage starting March 28 to 31, 2025 (GMT),
   using each county's longest one. The other 26 are grey on the map.
 - `python -m src.county_predictions` replaces that file with **fake** numbers for testing. The map and the backup

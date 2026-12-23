@@ -4,3 +4,5 @@ numpy
 scikit-learn
 pytest
 certifi
+omfiles
+fsspec

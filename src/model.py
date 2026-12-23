@@ -1,8 +1,8 @@
 """Predict a low, middle and high outage length for each major outage event.
 
 Learns from data/processed/major_events.parquet joined to weather.parquet.
-  - trained on events starting in 2014-2021
-  - range adjusted on 2022, so that about 10% of outages fall under the low number and about
+  - trained on events starting in 2014-2022
+  - range adjusted on 2023, so that about 10% of outages fall under the low number and about
     10% over the high one (each side adjusted separately)
   - tested on 2024-2025, which nothing here is fitted to or chosen on
 
@@ -16,11 +16,11 @@ learn only from outages that got that far, and predict full duration minus the h
 There is no hours-left model for hours_to_90, because during an outage nobody knows the peak,
 so nobody knows whether 90% is back yet.
 
-Every result is compared with the county's usual outage length in 2014-2021, given the same 2022
+Every result is compared with the county's usual outage length in 2014-2022, given the same 2023
 range adjustment, and shown separately for events over 24 hours.
 
 Run:  python -m src.model           (train, test, print the tables used in docs/results.md)
-      python -m src.model --tune    (compare settings, using 2014-2021 only)
+      python -m src.model --tune    (compare settings, using 2014-2022 only)
 """
 
 import argparse
@@ -37,8 +37,9 @@ MAJOR = Path("data/processed/major_events.parquet")
 WEATHER = Path("data/processed/weather.parquet")
 KEY = ["fips_code", "start"]
 
-TRAIN_YEARS = range(2014, 2022)
-ADJUST_YEARS = [2022]
+STATES = ["Michigan", "Ohio", "Indiana", "Wisconsin", "Illinois"]
+TRAIN_YEARS = range(2014, 2023)
+ADJUST_YEARS = [2023]
 TEST_YEARS = [2024, 2025]
 
 LEVELS = (0.1, 0.5, 0.9)              # low, middle, high
@@ -64,8 +65,9 @@ NEVER_FEATURES = {"peak_customers_out", "end", "duration_hours", "hours_to_90", 
 # ---------- data ----------
 
 def load_events(major=MAJOR, weather=WEATHER):
-    """Major events that have weather, with the calendar columns the model uses."""
-    df = pd.read_parquet(major).merge(pd.read_parquet(weather), on=KEY, validate="1:1")
+    """The five states' major events, with weather and the calendar columns the model uses."""
+    df = pd.read_parquet(major)
+    df = df[df["state"].isin(STATES)].merge(pd.read_parquet(weather), on=KEY, validate="1:1")
     return add_calendar(df).sort_values(["start", "fips_code"]).reset_index(drop=True)
 
 
@@ -119,7 +121,7 @@ def side_shift(scores, miss=MISS_EACH_SIDE):
 
 
 def adjust(edges, shifts):
-    """Apply the 2022 shifts to (n, 3) low/middle/high in log hours; return ordered hours."""
+    """Apply the 2023 shifts to (n, 3) low/middle/high in log hours; return ordered hours."""
     edges = edges.copy()
     edges[:, 0] -= shifts[0]
     edges[:, 2] += shifts[1]
@@ -315,7 +317,7 @@ def main(argv=None):
                   f"(95% interval {low:.2f} to {high:.2f}), {group}")
         m = methods["model"]
         raw = adjust(m.edges(t), (0.0, 0.0))
-        print(f"2022 adjustment (log hours): low {-m.shifts[0]:+.3f}, high {m.shifts[1]:+.3f}; "
+        print(f"2023 adjustment (log hours): low {-m.shifts[0]:+.3f}, high {m.shifts[1]:+.3f}; "
               f"in range without it: {scores(t[target], raw)['in range']:.3f}")
         if name == "duration_hours":
             for method, p in preds.items():

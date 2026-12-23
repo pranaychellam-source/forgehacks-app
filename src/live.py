@@ -1,9 +1,14 @@
-"""If the power went out now: how long a major outage might last in one Michigan county.
+"""Live estimates for one Michigan county.
 
-This does not predict whether the power will go out. It gives the trained model today's weather and
-the current time, as if a major outage started this minute. Uses only the standard library, since
-the web server may not have pandas or scikit-learn: the model comes from data/live_model.json,
-written by src/export_model.py.
+If the power went out now: how long a major outage might last if one started this minute, from
+today's weather and the current time. It does not predict whether the power will go out.
+
+The power is out now (a storm check-in): how many more hours it might last, when the request also
+has "outage": how many hours the power has been out, and how many customers are out in the county
+and in Michigan. People read those off an outage map and type them in. Nothing is stored.
+
+Uses only the standard library, since the web server may not have pandas or scikit-learn: the models
+come from data/live_model.json and data/checkin_model.json, written by src/export_model.py.
 
 Weather: Open-Meteo's forecast API, hourly, in GMT, at the county point the model was trained on.
 The visitor's browser fetches it from the address forecast_url gives and sends it back, because
@@ -15,6 +20,8 @@ checks both against the originals.
 
     echo '{"fips": "26031"}' | python3 -m src.live url
     echo '{"fips": "26031", "forecast": {...}}' | python3 -m src.live estimate
+    echo '{"fips": "26031", "forecast": {...}, "outage": {"hours_so_far": 24, "county_out": 12206,
+           "state_out": 80000}}' | python3 -m src.live estimate
 """
 import json
 import math
@@ -26,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 MODEL_FILE = ROOT / "data" / "live_model.json"
+CHECKIN_FILE = ROOT / "data" / "checkin_model.json"
 API = "https://api.open-meteo.com/v1/forecast"
 # The names and units the model was trained on.
 UNITS = {"temperature_2m": "°C", "rain": "mm", "snowfall": "cm", "wind_gusts_10m": "km/h"}
@@ -35,6 +43,12 @@ LIMITS = {"temperature_2m": (-65, 60), "rain": (0, 310), "snowfall": (0, 40), "w
 MAX_DEGREES_AWAY = 0.25
 HOURS_EACH_SIDE = 12
 ICE_TEMP_LOW, ICE_TEMP_HIGH = -2.0, 1.0
+
+# The same rule as end_level in src/events.py: with fewer customers out, an outage counts as over.
+END_SHARE, END_MIN = 0.001, 25
+MAX_HOURS_SO_FAR = 60 * 24
+# Outage maps can show more customers out than our 2024 count (up to 1.2 times in the 2025 ice storm).
+MOST_OUT = 1.5
 
 # For describing today's weather to the AI in words. Our own cut-offs; the model does not use them.
 HOT_C, STRONG_GUST_KMH = 30, 60
@@ -46,6 +60,11 @@ class ForecastError(Exception):
 @lru_cache(maxsize=1)
 def load_model():
     return json.loads(MODEL_FILE.read_text())
+
+
+@lru_cache(maxsize=1)
+def load_checkin():
+    return json.loads(CHECKIN_FILE.read_text())
 
 
 def county(fips):
@@ -118,24 +137,62 @@ def tree_value(tree, x):
     return number[i]
 
 
-def predict_hours(features):
+def run_model(model, features, shifts):
     """[low, middle, high] hours: the same steps as RangeModel.predict in src/model.py."""
-    model = load_model()
     x = [float(features[name]) for name in model["features"]]
     low, middle, high = (m["start"] + sum(tree_value(t, x) for t in m["trees"]) for m in model["models"])
-    edges = sorted([low - model["shifts"][0], middle, high + model["shifts"][1]])
+    edges = sorted([low - shifts[0], middle, high + shifts[1]])
     return [max(0.0, math.expm1(e)) for e in edges]
 
 
-def estimate(fips, forecast, now=None):
-    """How long a major outage might last if one started now, with the forecast a browser just fetched."""
+def predict_hours(features):
+    model = load_model()
+    return run_model(model, features, model["shifts"])
+
+
+def predict_hours_left(features):
+    """The same steps as CheckinModel.predict in src/checkin_model.py."""
+    model = load_checkin()
+    stage = sum(features["hours_so_far"] >= s for s in model["stages"]) - 1
+    return run_model(model, features, model["shifts"][stage])
+
+
+def outage_features(fips, outage):
+    """The three numbers someone typed in, checked. Raises ValueError with words for the visitor."""
+    customers, everyone = county(fips)["customers"], load_checkin()["state_customers"]
+    def typed(name, low, high, why):
+        try:
+            return number_between(outage[name], low, high)
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(why) from None
+    hours = typed("hours_so_far", 0, MAX_HOURS_SO_FAR, "Hours without power must be a number from 0 to "
+                  f"{MAX_HOURS_SO_FAR:,}.")
+    here = typed("county_out", 0, MOST_OUT * customers, "Customers out in your county must be a number, "
+                 f"and the county has about {customers:,}.")
+    state = typed("state_out", here, everyone, "Customers out in Michigan must be a number at least as "
+                  "big as the number for your county.")
+    if here < max(END_SHARE * customers, END_MIN):
+        raise ValueError("So few customers are out in the county that we count its outage as over, so we "
+                         "have no estimate. If your power is still out, call your power company.")
+    return {"hours_so_far": hours, "out_now": here / customers, "state_out": state / everyone}
+
+
+def estimate(fips, forecast, now=None, outage=None):
+    """How long a major outage might last if one started now, with the forecast a browser just fetched.
+    With `outage`, how many more hours one that has already begun might last."""
     now = now or datetime.now(timezone.utc)
     place = county(fips)
+    typed = outage_features(fips, outage) if outage is not None else None
     weather = weather_features(fips, forecast, now)
     gmt = now.astimezone(timezone.utc)
-    low, middle, high = predict_hours({
-        **weather, "customers": place["customers"], "usual_hours": place["usual_hours"],
-        "state_code": int(fips[:2]), "month": gmt.month, "hour": gmt.hour, "weekday": gmt.weekday()})
+    known = {**weather, "customers": place["customers"], "month": gmt.month, "hour": gmt.hour,
+             "weekday": gmt.weekday()}
+    if typed is None:
+        low, middle, high = predict_hours({**known, "usual_hours": place["usual_hours"],
+                                           "state_code": int(fips[:2])})
+    else:
+        low, middle, high = predict_hours_left({**known, **typed, "lat": place["lat"], "lon": place["lon"],
+                                                "usual_hours": load_checkin()["usual_hours"][fips]})
     return {"fips": fips, "hours_low": round(low, 1), "hours_typical": round(middle, 1),
             "hours_high": round(high, 1), "fetched_at": gmt.isoformat(timespec="seconds")}
 
@@ -164,7 +221,7 @@ def main(argv):
         if argv[1:] == ["url"]:
             out = {"url": forecast_url(req["fips"])}
         elif argv[1:] == ["estimate"]:
-            out = estimate(req["fips"], req.get("forecast"))
+            out = estimate(req["fips"], req.get("forecast"), outage=req.get("outage"))
         else:
             raise ValueError("Use 'url' or 'estimate'")
     except ForecastError as e:

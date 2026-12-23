@@ -148,7 +148,7 @@
             <li><h2>57 counties lose power.</h2><p>Each had a major outage starting between March 28 and 31. Many in the south went dark a day or two after the ice, with none in their own weather data.</p></li>
             <li><h2>What we would have said.</h2><p>We gave our model the weather around each outage. It had never seen this storm. In 50 of the 57 counties it warned: this could last many days.</p></li>
             <li><h2 class="day"><span id="day">Day 0</span></h2><p><strong id="count">57 counties</strong> are still waiting for nearly every home to have power.</p><p class="small">Days since each county lost power. Many homes got it back sooner.</p></li>
-            <li><h2>The last lights come back.</h2><p>All 12 counties that were out for more than a week had got our warning. But it could not tell which would wait days and which would wait weeks.</p><p class="small">So we never tell a family their backup is enough.</p></li>
+            <li><h2>The last lights come back.</h2><p>All 12 counties that were out for more than a week had got our warning. One day in, knowing how many homes were out, our model gave those same 12 the longest waits. It still guessed days, not weeks.</p><p class="small">So we never tell a family their backup is enough.</p></li>
           </ol>
           <ul class="key" aria-label="Map colors"><li><i class="lit"></i>Power on</li><li><i class="out"></i>Out</li><li><i class="warned"></i>Out, and we warned</li></ul>
         </div>
@@ -164,7 +164,7 @@
     <section class="plain" id="how"><div class="wrap">
       <h2>Know before the phones go down.</h2>
       <ol class="how">
-        <li><h3>How long might it last?</h3><p>A model trained on 26,824 past outages in five Midwest states gives a low, middle and high number of hours for your county, from the weather and past outages there.</p></li>
+        <li><h3>How long might it last?</h3><p>A model trained on 31,378 past outages in five Midwest states gives a low, middle and high number of hours for your county, from the weather and past outages there. Once the power is out, a second model uses how many homes are out right now.</p></li>
         <li><h3>How long can you run?</h3><p>Pick your machine and your battery. We work out the hours from published power figures, and always use the highest draw we have.</p></li>
         <li><h3>What should you do?</h3><p>AI turns the result into a short plan in plain words. It never writes a number, and our code rejects any plan that tells you to stay home and wait.</p></li>
       </ol>
@@ -176,14 +176,15 @@
       <div class="two">
         <div><h3>What held up</h3>
         <ul>
-          <li><strong>It beats the simple guess.</strong> On average it missed by 8.3 hours. Guessing each county's usual outage length missed by 9.5.</li>
-          <li><strong>It flags most long outages.</strong> Its high number was over 24 hours for 82% of the outages that lasted that long.</li>
+          <li><strong>It beats the simple guess.</strong> On average it missed by 8.2 hours. Guessing each county's usual outage length missed by 9.5.</li>
+          <li><strong>It flags most long outages.</strong> Its high number was over 24 hours for 86% of the outages that lasted that long.</li>
+          <li><strong>It gets better once the power is out.</strong> Six hours in, knowing how many homes are out, it missed long outages by 29 hours on average. The county's usual length missed by 43.</li>
           <li><strong>It warned the worst-hit counties.</strong> In this storm, all 12 counties that were out for more than a week got the warning.</li>
         </ul></div>
         <div><h3>Where it gets things wrong</h3>
         <ul>
-          <li><strong>Long outages fool it.</strong> 58% of outages over 24 hours lasted longer than its high number. In this storm, that happened in 47 of 57 counties.</li>
-          <li><strong>It warns often.</strong> When its high number was over 24 hours, the outage really lasted that long 31% of the time.</li>
+          <li><strong>Long outages fool it.</strong> When an outage starts, 52% of those over 24 hours lasted longer than its high number. In this storm, that happened in 45 of 57 counties.</li>
+          <li><strong>It warns often.</strong> When its high number was over 24 hours, the outage really lasted that long 29% of the time.</li>
           <li><strong>It cannot say whether your power will go out.</strong> It only estimates how long a major outage might last.</li>
           <li><strong>Live forecasts are untested.</strong> We tested with weather records, not with forecasts.</li>
         </ul></div>
@@ -197,8 +198,8 @@
         <details><summary>If my backup looks long enough, can I stay home?</summary><p>Do not count on it. An outage can last much longer than our high number, so no result here means you are safe. Choose a place with power, and go before the battery runs low.</p></details>
         <details><summary>What does the AI do?</summary><p>Two things. A model we trained ourselves estimates how long the outage may last. Google Gemini writes the steps of your plan, in words only. We send it no numbers, and our code rejects any plan that contains one.</p></details>
         <details><summary>My machine is not in the list. What can I do?</summary><p>Look for its power draw in watts (W) on the label or in the manual, and for the battery's size in watt-hours (Wh). Multiply the battery size by 0.85, then divide by the watts. That is roughly how many hours it can run. Then ask your equipment supplier to check.</p></details>
-        <details><summary>Do you save what I enter?</summary><p>No. There are no accounts, and we do not store your choices. To write a plan, Google Gemini gets the kind of machine and battery, your county and, for today's estimate, the weather in words. For today's estimate your browser also asks Open-Meteo for the forecast, so Open-Meteo sees your network address and your county.</p></details>
-        <details><summary>Does it work outside Michigan?</summary><p>Not yet. The model learned from Michigan, Ohio, Indiana, Wisconsin and Illinois, but this site covers Michigan counties only.</p></details>
+        <details><summary>Do you save what I enter?</summary><p>No. There are no accounts, and we do not store your choices. To write a plan, Google Gemini gets the kind of machine and battery, your county and, for today's estimate, the weather in words. If you tell us about an outage happening now, our server uses your three numbers once and does not keep them. For today's estimate your browser also asks Open-Meteo for the forecast, so Open-Meteo sees your network address and your county.</p></details>
+        <details><summary>Does it work outside Michigan?</summary><p>Not yet. The model for when an outage starts learned from Michigan, Ohio, Indiana, Wisconsin and Illinois, and the one for an outage happening now from 48 states and Washington, DC. But this site covers Michigan counties only.</p></details>
         <details><summary>Is this an official warning?</summary><p>No, and it is not medical advice. Follow your power company, your county and your doctor first. In an emergency, call 911.</p></details>
       </div>
     </div></section>

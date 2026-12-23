@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json server.js plan-writer.js plan-limit.js ./
 COPY public ./public
 COPY src ./src
-COPY data/devices.csv data/live_model.json ./data/
+COPY data/devices.csv data/live_model.json data/checkin_model.json ./data/
 # Vercel sends visitors to port 80.
 ENV PORT=80
 CMD ["node", "server.js"]

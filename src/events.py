@@ -14,9 +14,10 @@ hours_to_90: hours from the start to the first reading after the peak with custo
 collection gaps; if 10% of the peak is below the end level, so that no such reading is kept,
 the event's end is used.
 
-An event is "censored" when it is still going where the data stops (the end of a yearly
-file), so its true end is unknown. It is "start_censored" when it starts in the first 2 hours
-of a file, so it may have begun earlier. Both are kept in events.parquet, flagged, and left
+An event is "censored" when it is still going where the data stops, so its true end is unknown.
+It is "start_censored" when it starts in the first 2 hours after a gap, so it may have begun
+earlier. The 2014 to 2021 files each miss their last day; from 2022 on, one file runs straight
+into the next, so New Year is not a gap there. Both are kept in events.parquet, flagged, and left
 out of major_events.parquet, the table the model trains on.
 
 Major events: not censored or start_censored, and peaked at 5% or more of the county's customers or at
@@ -25,7 +26,9 @@ Major events: not censored or start_censored, and peaked at 5% or more of the co
 Customer count per county: `total_customers` from the 2024 file, used for every year.
 
 Run:  python -m src.events
-Reads data/raw/, writes data/processed/events.parquet and data/processed/major_events.parquet.
+Reads data/raw/ (from python -m src.download), writes data/processed/events.parquet and
+data/processed/major_events.parquet, and keeps the readings at or above the end level in
+data/cache/readings.parquet (not committed) for src/checkins.py.
 """
 
 import sys
@@ -38,6 +41,7 @@ import pandas as pd
 RAW = Path("data/raw")
 OUT = Path("data/processed/events.parquet")
 OUT_MAJOR = Path("data/processed/major_events.parquet")
+OUT_READINGS = Path("data/cache/readings.parquet")
 
 START_SHARE = 0.01     # event starts above 1% of customers out
 END_SHARE = 0.001      # event ends once under the larger of 0.1% of customers ...
@@ -47,15 +51,25 @@ END_QUIET = pd.Timedelta(hours=2)   # ... for 2 hours
 MAJOR_SHARE = 0.05     # major: peak at or above 5% of customers ...
 MAJOR_MIN = 1000       # ... or at or above 1,000 customers out
 RESTORED_SHARE = 0.10  # hours_to_90: until customers out is at 10% of the peak or less
-EDGE = pd.Timedelta(hours=2)        # censoring window at the start and end of each file
+EDGE = pd.Timedelta(hours=2)        # censoring window at the start and end of each stretch of data
+STEP = pd.Timedelta(minutes=15)     # time between readings
 
 CHUNK_ROWS = 2_000_000
 COLUMNS = ["fips_code", "county", "state", "customers_out", "run_start_time"]
 
 
 def year_sources(raw=RAW):
-    """(year, opener) for each yearly file. 2014-2022 are inside one zip, 2024 is zipped,
-    2025 is a plain CSV."""
+    """(year, opener) for each yearly file. Uses eaglei_outages_<year>.csv, as src/download.py saves
+    them. For a year without one, it looks in the zips the data was first published in."""
+    plain = {y: raw / f"eaglei_outages_{y}.csv" for y in range(2014, 2026)}
+    sources = [(y, lambda p=p: open(p, "rb")) for y, p in plain.items() if p.exists()]
+    found = {y for y, _ in sources}
+    return sorted(sources + [z for z in zipped_sources(raw) if z[0] not in found],
+                  key=lambda x: x[0])
+
+
+def zipped_sources(raw):
+    """2014-2022 are inside one zip (its 2022 stops on November 12), and 2024 is zipped."""
     sources = []
     multi = raw / "eaglei_outages.zip"
     if multi.exists():
@@ -67,10 +81,18 @@ def year_sources(raw=RAW):
     z24 = raw / "eaglei_outages_2024.zip"
     if z24.exists():
         sources.append((2024, lambda: zipfile.ZipFile(z24).open("eaglei_outages_2024.csv")))
-    c25 = raw / "eaglei_outages_2025.csv"
-    if c25.exists():
-        sources.append((2025, lambda: open(c25, "rb")))
     return sources
+
+
+def gaps(spans):
+    """spans: (first, last) reading of each file, in order. Returns (starts, ends) of the unbroken
+    stretches of data, leaving out the joins where one file runs straight into the next."""
+    starts, ends = [spans[0][0]], []
+    for (_, last), (first, _) in zip(spans, spans[1:]):
+        if first - last > STEP:
+            ends.append(last)
+            starts.append(first)
+    return starts, [*ends, spans[-1][1]]
 
 
 def iter_year(opener, extra_cols=()):
@@ -189,7 +211,7 @@ def main():
     print(f"  {len(customers)} counties")
 
     kept = []
-    data_ends, data_starts = [], []
+    spans = []
     dropped_counties = set()
     for year, opener in year_sources():
         n_pos = n_kept = 0
@@ -208,8 +230,7 @@ def main():
             chunk["customers_out"] = chunk["customers_out"].astype("int64")
             n_kept += len(chunk)
             kept.append(chunk)
-        data_ends.append(last)
-        data_starts.append(first)
+        spans.append((first, last))
         print(f"  {year}: {n_pos:,} rows with customers out > 0, {n_kept:,} at or above "
               f"the end level; data {first} to {last}")
 
@@ -217,9 +238,13 @@ def main():
         print(f"  {len(dropped_counties)} county codes not in the 2024 file were skipped")
 
     # All years together, so an event running over New Year is not cut in two.
-    events = find_events(pd.concat(kept, ignore_index=True), customers, data_ends, data_starts)
+    readings = pd.concat(kept, ignore_index=True)
+    data_starts, data_ends = gaps(spans)
+    events = find_events(readings, customers, data_ends, data_starts)
     major = major_events(events)
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT_READINGS.parent.mkdir(parents=True, exist_ok=True)
+    readings[["fips_code", "run_start_time", "customers_out"]].to_parquet(OUT_READINGS, index=False)
     events.to_parquet(OUT, index=False)
     major.to_parquet(OUT_MAJOR, index=False)
     print(f"\nWrote {len(events):,} events to {OUT} ({events['censored'].sum():,} censored, "

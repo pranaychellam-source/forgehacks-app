@@ -1,405 +1,797 @@
 {
  "is_sample": false,
  "past_storm": "March 28 to 31, 2025",
- "note": "This replays outages that started March 28 to 31, 2025, during the northern Michigan ice storm. Most southern counties lost power a day or two later, with no ice in their weather data. The predictions are what our model would have said as each outage began; it never saw this storm while learning. In 47 of these 57 counties, the power was out longer than our high number. Do not use these hours to plan for today's weather.",
+ "note": "This replays outages that started March 28 to 31, 2025, during the northern Michigan ice storm. Most southern counties lost power a day or two later, with no ice in their weather data. The predictions are what our model would have said as each outage began; it never saw this storm while learning. In 45 of these 57 counties, the power was out longer than our high number. Do not use these hours to plan for today's weather.",
  "counties": [
   {
    "fips": "26001",
-   "hours_low": 2.0,
-   "hours_typical": 13.3,
-   "hours_high": 77.9,
-   "hours_actual": 485.75
+   "hours_low": 3.0,
+   "hours_typical": 36.3,
+   "hours_high": 111.9,
+   "hours_actual": 485.75,
+   "day_in": {
+    "hours_low": 44.0,
+    "hours_typical": 192.3,
+    "hours_high": 255.3,
+    "hours_actual": 461.75,
+    "county_out": 7595,
+    "state_out": 120698
+   }
   },
   {
    "fips": "26005",
-   "hours_low": 1.5,
-   "hours_typical": 6.5,
-   "hours_high": 40.7,
-   "hours_actual": 88.25
+   "hours_low": 1.7,
+   "hours_typical": 5.1,
+   "hours_high": 32.6,
+   "hours_actual": 88.25,
+   "day_in": {
+    "hours_low": 16.8,
+    "hours_typical": 42.2,
+    "hours_high": 82.8,
+    "hours_actual": 64.25,
+    "county_out": 4108,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26007",
-   "hours_low": 3.0,
-   "hours_typical": 22.3,
-   "hours_high": 85.5,
-   "hours_actual": 469.5
+   "hours_low": 3.1,
+   "hours_typical": 39.5,
+   "hours_high": 113.0,
+   "hours_actual": 469.5,
+   "day_in": {
+    "hours_low": 46.8,
+    "hours_typical": 127.5,
+    "hours_high": 136.6,
+    "hours_actual": 445.5,
+    "county_out": 3163,
+    "state_out": 120698
+   }
   },
   {
    "fips": "26009",
-   "hours_low": 1.6,
-   "hours_typical": 5.4,
-   "hours_high": 36.1,
-   "hours_actual": 408.0
+   "hours_low": 1.9,
+   "hours_typical": 10.9,
+   "hours_high": 41.9,
+   "hours_actual": 408.0,
+   "day_in": {
+    "hours_low": 38.7,
+    "hours_typical": 90.4,
+    "hours_high": 151.5,
+    "hours_actual": 384.0,
+    "county_out": 1423,
+    "state_out": 81234
+   }
   },
   {
    "fips": "26015",
-   "hours_low": 1.2,
-   "hours_typical": 6.5,
-   "hours_high": 39.4,
-   "hours_actual": 119.0
+   "hours_low": 2.2,
+   "hours_typical": 6.7,
+   "hours_high": 34.3,
+   "hours_actual": 119.0,
+   "day_in": {
+    "hours_low": 43.6,
+    "hours_typical": 71.6,
+    "hours_high": 113.3,
+    "hours_actual": 95.0,
+    "county_out": 6124,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26021",
-   "hours_low": 2.0,
-   "hours_typical": 8.8,
-   "hours_high": 44.1,
-   "hours_actual": 98.25
+   "hours_low": 1.6,
+   "hours_typical": 4.6,
+   "hours_high": 20.8,
+   "hours_actual": 98.25,
+   "day_in": {
+    "hours_low": 46.0,
+    "hours_typical": 71.8,
+    "hours_high": 114.8,
+    "hours_actual": 74.25,
+    "county_out": 5977,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26023",
-   "hours_low": 1.3,
-   "hours_typical": 6.2,
-   "hours_high": 41.5,
-   "hours_actual": 136.0
+   "hours_low": 1.6,
+   "hours_typical": 4.3,
+   "hours_high": 32.8,
+   "hours_actual": 136.0,
+   "day_in": {
+    "hours_low": 37.3,
+    "hours_typical": 61.5,
+    "hours_high": 99.6,
+    "hours_actual": 112.0,
+    "county_out": 3280,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26025",
    "hours_low": 1.7,
-   "hours_typical": 8.4,
-   "hours_high": 43.7,
-   "hours_actual": 137.75
+   "hours_typical": 4.9,
+   "hours_high": 35.1,
+   "hours_actual": 137.75,
+   "day_in": {
+    "hours_low": 47.9,
+    "hours_typical": 74.2,
+    "hours_high": 122.4,
+    "hours_actual": 113.75,
+    "county_out": 9378,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26027",
-   "hours_low": 1.1,
-   "hours_typical": 4.0,
-   "hours_high": 18.0,
-   "hours_actual": 119.25
+   "hours_low": 1.3,
+   "hours_typical": 4.6,
+   "hours_high": 20.7,
+   "hours_actual": 119.25,
+   "day_in": {
+    "hours_low": 35.6,
+    "hours_typical": 81.7,
+    "hours_high": 139.7,
+    "hours_actual": 95.25,
+    "county_out": 8624,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26029",
-   "hours_low": 1.6,
-   "hours_typical": 6.4,
-   "hours_high": 33.7,
-   "hours_actual": 452.25
+   "hours_low": 2.9,
+   "hours_typical": 28.5,
+   "hours_high": 89.9,
+   "hours_actual": 452.25,
+   "day_in": {
+    "hours_low": 69.9,
+    "hours_typical": 219.8,
+    "hours_high": 246.5,
+    "hours_actual": 428.25,
+    "county_out": 8918,
+    "state_out": 81234
+   }
   },
   {
    "fips": "26031",
-   "hours_low": 3.1,
-   "hours_typical": 15.3,
-   "hours_high": 90.5,
-   "hours_actual": 565.75
+   "hours_low": 2.7,
+   "hours_typical": 42.4,
+   "hours_high": 116.5,
+   "hours_actual": 565.75,
+   "day_in": {
+    "hours_low": 65.0,
+    "hours_typical": 142.6,
+    "hours_high": 215.5,
+    "hours_actual": 541.75,
+    "county_out": 12204,
+    "state_out": 91182
+   }
   },
   {
    "fips": "26033",
-   "hours_low": 2.1,
-   "hours_typical": 17.5,
-   "hours_high": 92.8,
-   "hours_actual": 103.75
+   "hours_low": 1.4,
+   "hours_typical": 15.4,
+   "hours_high": 45.9,
+   "hours_actual": 103.75,
+   "day_in": {
+    "hours_low": 17.2,
+    "hours_typical": 30.2,
+    "hours_high": 78.2,
+    "hours_actual": 79.75,
+    "county_out": 813,
+    "state_out": 233136
+   }
   },
   {
    "fips": "26037",
-   "hours_low": 1.0,
-   "hours_typical": 5.3,
-   "hours_high": 24.8,
-   "hours_actual": 82.25
+   "hours_low": 1.6,
+   "hours_typical": 5.7,
+   "hours_high": 41.4,
+   "hours_actual": 82.25,
+   "day_in": {
+    "hours_low": 11.6,
+    "hours_typical": 31.3,
+    "hours_high": 66.6,
+    "hours_actual": 58.25,
+    "county_out": 1056,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26039",
-   "hours_low": 1.4,
-   "hours_typical": 11.6,
-   "hours_high": 64.9,
-   "hours_actual": 413.0
+   "hours_low": 3.9,
+   "hours_typical": 32.5,
+   "hours_high": 112.6,
+   "hours_actual": 413.0,
+   "day_in": {
+    "hours_low": 56.4,
+    "hours_typical": 140.1,
+    "hours_high": 245.5,
+    "hours_actual": 389.0,
+    "county_out": 9865,
+    "state_out": 113722
+   }
   },
   {
    "fips": "26043",
-   "hours_low": 1.4,
-   "hours_typical": 12.1,
-   "hours_high": 72.4,
-   "hours_actual": 58.5
+   "hours_low": 1.8,
+   "hours_typical": 32.7,
+   "hours_high": 100.6,
+   "hours_actual": 58.5,
+   "day_in": {
+    "hours_low": 59.6,
+    "hours_typical": 67.4,
+    "hours_high": 184.5,
+    "hours_actual": 34.5,
+    "county_out": 2979,
+    "state_out": 327766
+   }
   },
   {
    "fips": "26045",
-   "hours_low": 1.8,
-   "hours_typical": 9.1,
-   "hours_high": 51.7,
-   "hours_actual": 98.75
+   "hours_low": 1.6,
+   "hours_typical": 5.7,
+   "hours_high": 47.6,
+   "hours_actual": 98.75,
+   "day_in": {
+    "hours_low": 22.8,
+    "hours_typical": 48.1,
+    "hours_high": 94.1,
+    "hours_actual": 74.75,
+    "county_out": 3448,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26047",
-   "hours_low": 4.1,
-   "hours_typical": 19.6,
-   "hours_high": 83.9,
-   "hours_actual": 445.75
+   "hours_low": 3.1,
+   "hours_typical": 28.9,
+   "hours_high": 108.7,
+   "hours_actual": 445.75,
+   "day_in": {
+    "hours_low": 69.9,
+    "hours_typical": 127.8,
+    "hours_high": 203.0,
+    "hours_actual": 421.75,
+    "county_out": 13745,
+    "state_out": 102880
+   }
   },
   {
    "fips": "26049",
    "hours_low": 1.4,
-   "hours_typical": 6.4,
-   "hours_high": 38.8,
-   "hours_actual": 118.25
+   "hours_typical": 5.1,
+   "hours_high": 32.3,
+   "hours_actual": 118.25,
+   "day_in": {
+    "hours_low": 31.8,
+    "hours_typical": 62.0,
+    "hours_high": 121.9,
+    "hours_actual": 94.25,
+    "county_out": 14566,
+    "state_out": 249184
+   }
   },
   {
    "fips": "26053",
-   "hours_low": 1.8,
-   "hours_typical": 15.4,
-   "hours_high": 63.0,
+   "hours_low": 5.7,
+   "hours_typical": 23.6,
+   "hours_high": 98.7,
    "hours_actual": 2.5
   },
   {
    "fips": "26059",
-   "hours_low": 2.0,
-   "hours_typical": 10.4,
-   "hours_high": 46.0,
-   "hours_actual": 120.25
+   "hours_low": 1.7,
+   "hours_typical": 5.6,
+   "hours_high": 33.9,
+   "hours_actual": 120.25,
+   "day_in": {
+    "hours_low": 15.3,
+    "hours_typical": 36.7,
+    "hours_high": 79.1,
+    "hours_actual": 96.25,
+    "county_out": 960,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26065",
-   "hours_low": 1.5,
-   "hours_typical": 8.3,
-   "hours_high": 34.5,
-   "hours_actual": 111.75
+   "hours_low": 1.0,
+   "hours_typical": 3.6,
+   "hours_high": 29.8,
+   "hours_actual": 111.75,
+   "day_in": {
+    "hours_low": 18.1,
+    "hours_typical": 52.3,
+    "hours_high": 92.4,
+    "hours_actual": 87.75,
+    "county_out": 5672,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26067",
-   "hours_low": 1.8,
-   "hours_typical": 7.9,
-   "hours_high": 40.6,
-   "hours_actual": 72.25
+   "hours_low": 1.7,
+   "hours_typical": 6.1,
+   "hours_high": 39.5,
+   "hours_actual": 72.25,
+   "day_in": {
+    "hours_low": 24.2,
+    "hours_typical": 49.4,
+    "hours_high": 85.7,
+    "hours_actual": 48.25,
+    "county_out": 2560,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26069",
-   "hours_low": 1.2,
-   "hours_typical": 8.8,
-   "hours_high": 44.0,
-   "hours_actual": 53.25
+   "hours_low": 1.3,
+   "hours_typical": 13.8,
+   "hours_high": 56.2,
+   "hours_actual": 53.25,
+   "day_in": {
+    "hours_low": 28.1,
+    "hours_typical": 46.2,
+    "hours_high": 122.2,
+    "hours_actual": 29.25,
+    "county_out": 1342,
+    "state_out": 360532
+   }
   },
   {
    "fips": "26071",
-   "hours_low": 0.7,
-   "hours_typical": 3.9,
-   "hours_high": 14.8,
+   "hours_low": 2.2,
+   "hours_typical": 12.0,
+   "hours_high": 40.1,
    "hours_actual": 19.75
   },
   {
    "fips": "26075",
-   "hours_low": 1.0,
-   "hours_typical": 4.5,
-   "hours_high": 29.3,
-   "hours_actual": 125.0
+   "hours_low": 1.3,
+   "hours_typical": 5.2,
+   "hours_high": 30.1,
+   "hours_actual": 125.0,
+   "day_in": {
+    "hours_low": 26.6,
+    "hours_typical": 57.3,
+    "hours_high": 109.1,
+    "hours_actual": 101.0,
+    "county_out": 5535,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26077",
-   "hours_low": 1.0,
-   "hours_typical": 4.5,
-   "hours_high": 25.4,
-   "hours_actual": 116.25
+   "hours_low": 1.3,
+   "hours_typical": 4.4,
+   "hours_high": 32.1,
+   "hours_actual": 116.25,
+   "day_in": {
+    "hours_low": 19.5,
+    "hours_typical": 50.1,
+    "hours_high": 88.4,
+    "hours_actual": 92.25,
+    "county_out": 6771,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26079",
-   "hours_low": 2.9,
-   "hours_typical": 18.9,
-   "hours_high": 85.5,
-   "hours_actual": 82.5
+   "hours_low": 2.0,
+   "hours_typical": 32.5,
+   "hours_high": 99.9,
+   "hours_actual": 82.5,
+   "day_in": {
+    "hours_low": 32.8,
+    "hours_typical": 45.7,
+    "hours_high": 115.3,
+    "hours_actual": 58.5,
+    "county_out": 1362,
+    "state_out": 356499
+   }
   },
   {
    "fips": "26081",
-   "hours_low": 1.2,
-   "hours_typical": 5.7,
-   "hours_high": 29.8,
-   "hours_actual": 78.25
+   "hours_low": 1.9,
+   "hours_typical": 4.9,
+   "hours_high": 25.0,
+   "hours_actual": 78.25,
+   "day_in": {
+    "hours_low": 20.9,
+    "hours_typical": 41.6,
+    "hours_high": 72.6,
+    "hours_actual": 54.25,
+    "county_out": 11605,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26087",
-   "hours_low": 1.0,
-   "hours_typical": 6.0,
-   "hours_high": 27.1,
-   "hours_actual": 44.5
+   "hours_low": 1.2,
+   "hours_typical": 4.6,
+   "hours_high": 27.7,
+   "hours_actual": 44.5,
+   "day_in": {
+    "hours_low": 12.0,
+    "hours_typical": 29.1,
+    "hours_high": 64.2,
+    "hours_actual": 20.5,
+    "county_out": 529,
+    "state_out": 240523
+   }
   },
   {
    "fips": "26089",
-   "hours_low": 1.5,
-   "hours_typical": 6.1,
-   "hours_high": 27.0,
+   "hours_low": 1.9,
+   "hours_typical": 6.5,
+   "hours_high": 41.0,
    "hours_actual": 13.25
   },
   {
    "fips": "26091",
-   "hours_low": 1.2,
-   "hours_typical": 6.8,
-   "hours_high": 46.6,
-   "hours_actual": 55.25
+   "hours_low": 1.5,
+   "hours_typical": 5.5,
+   "hours_high": 34.7,
+   "hours_actual": 55.25,
+   "day_in": {
+    "hours_low": 11.7,
+    "hours_typical": 32.4,
+    "hours_high": 68.8,
+    "hours_actual": 31.25,
+    "county_out": 1123,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26093",
-   "hours_low": 1.1,
-   "hours_typical": 5.1,
-   "hours_high": 33.1,
-   "hours_actual": 97.75
+   "hours_low": 1.5,
+   "hours_typical": 5.5,
+   "hours_high": 27.4,
+   "hours_actual": 97.75,
+   "day_in": {
+    "hours_low": 19.8,
+    "hours_typical": 51.6,
+    "hours_high": 104.3,
+    "hours_actual": 73.75,
+    "county_out": 3983,
+    "state_out": 249184
+   }
   },
   {
    "fips": "26095",
-   "hours_low": 2.0,
-   "hours_typical": 30.1,
-   "hours_high": 76.9,
+   "hours_low": 2.3,
+   "hours_typical": 30.5,
+   "hours_high": 82.0,
    "hours_actual": 7.0
   },
   {
    "fips": "26097",
-   "hours_low": 1.8,
-   "hours_typical": 10.8,
-   "hours_high": 47.9,
-   "hours_actual": 830.0
+   "hours_low": 1.6,
+   "hours_typical": 13.5,
+   "hours_high": 44.4,
+   "hours_actual": 830.0,
+   "day_in": {
+    "hours_low": 89.9,
+    "hours_typical": 140.5,
+    "hours_high": 390.8,
+    "hours_actual": 806.0,
+    "county_out": 5000,
+    "state_out": 360532
+   }
   },
   {
    "fips": "26103",
-   "hours_low": 1.7,
-   "hours_typical": 6.8,
-   "hours_high": 30.5,
+   "hours_low": 3.6,
+   "hours_typical": 13.1,
+   "hours_high": 52.1,
    "hours_actual": 5.0
   },
   {
    "fips": "26109",
-   "hours_low": 1.4,
-   "hours_typical": 6.2,
-   "hours_high": 28.1,
-   "hours_actual": 91.0
+   "hours_low": 1.2,
+   "hours_typical": 14.3,
+   "hours_high": 42.1,
+   "hours_actual": 91.0,
+   "day_in": {
+    "hours_low": 64.0,
+    "hours_typical": 89.3,
+    "hours_high": 153.5,
+    "hours_actual": 67.0,
+    "county_out": 3416,
+    "state_out": 272566
+   }
   },
   {
    "fips": "26113",
-   "hours_low": 0.9,
-   "hours_typical": 4.7,
-   "hours_high": 23.9,
+   "hours_low": 1.3,
+   "hours_typical": 5.0,
+   "hours_high": 23.3,
    "hours_actual": 3.75
   },
   {
    "fips": "26117",
-   "hours_low": 1.2,
-   "hours_typical": 5.5,
-   "hours_high": 28.0,
-   "hours_actual": 33.75
+   "hours_low": 1.9,
+   "hours_typical": 6.7,
+   "hours_high": 33.2,
+   "hours_actual": 33.75,
+   "day_in": {
+    "hours_low": 13.9,
+    "hours_typical": 34.2,
+    "hours_high": 76.0,
+    "hours_actual": 9.75,
+    "county_out": 1384,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26119",
-   "hours_low": 1.6,
-   "hours_typical": 15.7,
-   "hours_high": 79.6,
-   "hours_actual": 512.0
+   "hours_low": 2.5,
+   "hours_typical": 25.2,
+   "hours_high": 96.9,
+   "hours_actual": 512.0,
+   "day_in": {
+    "hours_low": 49.4,
+    "hours_typical": 153.9,
+    "hours_high": 343.4,
+    "hours_actual": 488.0,
+    "county_out": 9029,
+    "state_out": 113722
+   }
   },
   {
    "fips": "26121",
-   "hours_low": 0.7,
-   "hours_typical": 3.3,
-   "hours_high": 20.7,
-   "hours_actual": 27.75
+   "hours_low": 0.8,
+   "hours_typical": 3.8,
+   "hours_high": 17.6,
+   "hours_actual": 27.75,
+   "day_in": {
+    "hours_low": 2.9,
+    "hours_typical": 11.8,
+    "hours_high": 44.0,
+    "hours_actual": 3.75,
+    "county_out": 552,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26123",
    "hours_low": 1.6,
-   "hours_typical": 5.6,
-   "hours_high": 29.2,
-   "hours_actual": 33.5
+   "hours_typical": 5.4,
+   "hours_high": 26.9,
+   "hours_actual": 33.5,
+   "day_in": {
+    "hours_low": 14.8,
+    "hours_typical": 40.0,
+    "hours_high": 83.6,
+    "hours_actual": 9.5,
+    "county_out": 1946,
+    "state_out": 256982
+   }
   },
   {
    "fips": "26125",
-   "hours_low": 1.6,
-   "hours_typical": 7.0,
-   "hours_high": 35.8,
-   "hours_actual": 24.25
+   "hours_low": 2.0,
+   "hours_typical": 7.9,
+   "hours_high": 35.9,
+   "hours_actual": 24.25,
+   "day_in": {
+    "hours_low": 1.9,
+    "hours_typical": 8.4,
+    "hours_high": 32.0,
+    "hours_actual": 0.25,
+    "county_out": 799,
+    "state_out": 240523
+   }
   },
   {
    "fips": "26129",
-   "hours_low": 1.3,
-   "hours_typical": 9.4,
-   "hours_high": 70.7,
-   "hours_actual": 130.25
+   "hours_low": 1.2,
+   "hours_typical": 15.8,
+   "hours_high": 84.4,
+   "hours_actual": 130.25,
+   "day_in": {
+    "hours_low": 20.1,
+    "hours_typical": 47.6,
+    "hours_high": 79.6,
+    "hours_actual": 106.25,
+    "county_out": 1492,
+    "state_out": 129059
+   }
   },
   {
    "fips": "26135",
-   "hours_low": 1.8,
-   "hours_typical": 11.9,
-   "hours_high": 71.9,
-   "hours_actual": 507.25
+   "hours_low": 3.0,
+   "hours_typical": 16.6,
+   "hours_high": 84.9,
+   "hours_actual": 507.25,
+   "day_in": {
+    "hours_low": 36.1,
+    "hours_typical": 122.9,
+    "hours_high": 305.5,
+    "hours_actual": 483.25,
+    "county_out": 8227,
+    "state_out": 113997
+   }
   },
   {
    "fips": "26137",
-   "hours_low": 2.6,
-   "hours_typical": 19.5,
-   "hours_high": 84.4,
-   "hours_actual": 447.75
+   "hours_low": 2.8,
+   "hours_typical": 38.8,
+   "hours_high": 114.1,
+   "hours_actual": 447.75,
+   "day_in": {
+    "hours_low": 58.8,
+    "hours_typical": 138.4,
+    "hours_high": 247.3,
+    "hours_actual": 423.75,
+    "county_out": 17084,
+    "state_out": 110010
+   }
   },
   {
    "fips": "26139",
-   "hours_low": 0.8,
-   "hours_typical": 4.4,
-   "hours_high": 23.2,
-   "hours_actual": 41.25
+   "hours_low": 1.1,
+   "hours_typical": 4.8,
+   "hours_high": 23.9,
+   "hours_actual": 41.25,
+   "day_in": {
+    "hours_low": 8.3,
+    "hours_typical": 25.6,
+    "hours_high": 56.6,
+    "hours_actual": 17.25,
+    "county_out": 1802,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26141",
-   "hours_low": 2.7,
-   "hours_typical": 23.0,
-   "hours_high": 89.2,
-   "hours_actual": 513.25
+   "hours_low": 2.9,
+   "hours_typical": 50.6,
+   "hours_high": 115.9,
+   "hours_actual": 513.25,
+   "day_in": {
+    "hours_low": 72.6,
+    "hours_typical": 272.2,
+    "hours_high": 331.3,
+    "hours_actual": 489.25,
+    "county_out": 7969,
+    "state_out": 106898
+   }
   },
   {
    "fips": "26143",
-   "hours_low": 1.1,
-   "hours_typical": 6.7,
-   "hours_high": 29.1,
-   "hours_actual": 112.5
+   "hours_low": 1.2,
+   "hours_typical": 6.6,
+   "hours_high": 31.1,
+   "hours_actual": 112.5,
+   "day_in": {
+    "hours_low": 17.2,
+    "hours_typical": 35.9,
+    "hours_high": 91.7,
+    "hours_actual": 88.5,
+    "county_out": 777,
+    "state_out": 334206
+   }
   },
   {
    "fips": "26145",
    "hours_low": 1.0,
-   "hours_typical": 4.2,
-   "hours_high": 22.8,
-   "hours_actual": 119.75
+   "hours_typical": 4.5,
+   "hours_high": 23.3,
+   "hours_actual": 119.75,
+   "day_in": {
+    "hours_low": 8.1,
+    "hours_typical": 28.1,
+    "hours_high": 62.7,
+    "hours_actual": 95.75,
+    "county_out": 1285,
+    "state_out": 249184
+   }
   },
   {
    "fips": "26147",
    "hours_low": 0.5,
-   "hours_typical": 2.9,
-   "hours_high": 12.9,
+   "hours_typical": 3.0,
+   "hours_high": 12.2,
    "hours_actual": 16.25
   },
   {
    "fips": "26149",
-   "hours_low": 1.5,
-   "hours_typical": 5.9,
-   "hours_high": 36.0,
-   "hours_actual": 142.75
+   "hours_low": 2.0,
+   "hours_typical": 6.2,
+   "hours_high": 37.6,
+   "hours_actual": 142.75,
+   "day_in": {
+    "hours_low": 44.9,
+    "hours_typical": 74.7,
+    "hours_high": 116.4,
+    "hours_actual": 118.75,
+    "county_out": 5248,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26153",
-   "hours_low": 1.7,
-   "hours_typical": 15.5,
-   "hours_high": 74.9,
-   "hours_actual": 32.5
+   "hours_low": 2.0,
+   "hours_typical": 29.1,
+   "hours_high": 84.8,
+   "hours_actual": 32.5,
+   "day_in": {
+    "hours_low": 6.1,
+    "hours_typical": 20.2,
+    "hours_high": 75.5,
+    "hours_actual": 8.5,
+    "county_out": 367,
+    "state_out": 308653
+   }
   },
   {
    "fips": "26155",
-   "hours_low": 1.5,
-   "hours_typical": 5.9,
-   "hours_high": 32.5,
-   "hours_actual": 129.25
+   "hours_low": 1.6,
+   "hours_typical": 5.5,
+   "hours_high": 29.0,
+   "hours_actual": 129.25,
+   "day_in": {
+    "hours_low": 58.6,
+    "hours_typical": 86.8,
+    "hours_high": 142.1,
+    "hours_actual": 105.25,
+    "county_out": 9342,
+    "state_out": 249184
+   }
   },
   {
    "fips": "26157",
-   "hours_low": 0.8,
-   "hours_typical": 4.9,
-   "hours_high": 25.4,
-   "hours_actual": 44.0
+   "hours_low": 1.2,
+   "hours_typical": 5.1,
+   "hours_high": 26.5,
+   "hours_actual": 44.0,
+   "day_in": {
+    "hours_low": 6.3,
+    "hours_typical": 21.6,
+    "hours_high": 54.1,
+    "hours_actual": 20.0,
+    "county_out": 416,
+    "state_out": 240523
+   }
   },
   {
    "fips": "26159",
-   "hours_low": 1.5,
-   "hours_typical": 7.4,
-   "hours_high": 42.7,
-   "hours_actual": 97.5
+   "hours_low": 1.8,
+   "hours_typical": 5.1,
+   "hours_high": 31.8,
+   "hours_actual": 97.5,
+   "day_in": {
+    "hours_low": 46.1,
+    "hours_typical": 70.1,
+    "hours_high": 111.7,
+    "hours_actual": 73.5,
+    "county_out": 4918,
+    "state_out": 267068
+   }
   },
   {
    "fips": "26161",
-   "hours_low": 1.1,
-   "hours_typical": 5.1,
-   "hours_high": 32.4,
-   "hours_actual": 57.75
+   "hours_low": 1.7,
+   "hours_typical": 6.3,
+   "hours_high": 34.8,
+   "hours_actual": 57.75,
+   "day_in": {
+    "hours_low": 5.0,
+    "hours_typical": 16.6,
+    "hours_high": 55.5,
+    "hours_actual": 33.75,
+    "county_out": 1089,
+    "state_out": 249184
+   }
   },
   {
    "fips": "26163",
-   "hours_low": 1.4,
-   "hours_typical": 6.5,
-   "hours_high": 35.4,
+   "hours_low": 2.0,
+   "hours_typical": 6.6,
+   "hours_high": 30.4,
    "hours_actual": 22.75
   }
  ]

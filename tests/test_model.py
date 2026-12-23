@@ -25,8 +25,8 @@ def fake_events(n=600, seed=0):
 def test_split_keeps_years_apart():
     df = pd.DataFrame({"year": [2014, 2021, 2022, 2023, 2024, 2025]})
     train, adjust, test = m.split(df)
-    assert list(train["year"]) == [2014, 2021]
-    assert list(adjust["year"]) == [2022]
+    assert list(train["year"]) == [2014, 2021, 2022]
+    assert list(adjust["year"]) == [2023]
     assert list(test["year"]) == [2024, 2025]
 
 
@@ -118,7 +118,8 @@ def test_long_warning():
 
 def test_real_data_joins_and_ice_storm_is_only_in_the_test_years():
     df = m.load_events()
-    assert len(df) == len(pd.read_parquet(m.WEATHER))
+    major = pd.read_parquet(m.MAJOR)
+    assert len(df) == major["state"].isin(m.STATES).sum()
     train, adjust, test = m.split(df)
     storm = m.ice_storm(test)
     assert sorted(storm["county"]) == sorted(m.ICE_STORM)

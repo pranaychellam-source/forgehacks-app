@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, fetchedText, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "../public/map-logic.js";
+import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, dayInText, fetchedText, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "../public/map-logic.js";
 
 test("each boundary falls in the longer band", () => {
   const cases = [[0, 0], [23.9, 0], [24, 1], [72, 2], [167.9, 2], [168, 3], [335.9, 3], [336, 4], [830, 4]];
@@ -83,4 +83,9 @@ test("a county without a prediction stays on the map", () => {
 test("hours read naturally", () => {
   assert.equal(hoursText(1), "1 hour");
   assert.equal(hoursText(2.44), "2.4 hours");
+});
+
+test("one day in: the range, what really happened, and days when it is long", () => {
+  assert.equal(dayInText({ hours_low: 65, hours_typical: 142.6, hours_high: 215.5, hours_actual: 541.75, county_out: 12204, state_out: 91182 }),
+    "One day in, with 12,204 customers out in the county, our model would have said 65 to 215.5 hours (9 days) more. It was really 541.8 hours (22.6 days) more.");
 });

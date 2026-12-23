@@ -65,6 +65,10 @@ export function actualText(hours) {
   return hoursText(hours) + (hours >= 48 ? ` (${hoursText(hours / 24).replace(/ hours?$/, "")} days)` : "");
 }
 
+// What a storm check-in would have said a day into the past storm, next to what happened.
+export const dayInText = (d) => `One day in, with ${d.county_out.toLocaleString("en-US")} customers out in the county, our model would have ` +
+  `said ${hoursText(d.hours_low).replace(/ hours?$/, "")} to ${actualText(d.hours_high)} more. It was really ${actualText(d.hours_actual)} more.`;
+
 export function hoursText(hours) {
   const n = Math.round(hours * 10) / 10;
   return `${n.toLocaleString("en-US")} ${n === 1 ? "hour" : "hours"}`;
