@@ -45,7 +45,16 @@ STAY_HOME = re.compile(
     r"|\bhunker(ing)? down\b|\bsit(ting)? tight\b",
     re.IGNORECASE,
 )
-# Good advice that looks like the above, taken out before the check: going to someone else's home,
+# When the power is already out, a step to take "before the storm hits" is too late to follow.
+TOO_LATE = re.compile(
+    r"\b(before|until|ahead of|when|if)\b (the |this |an? |any |your |you )?"
+    r"((ice |winter |next )?(storm|weather|outage|power outage) (even |actually |first )?"
+    r"(hits?|arrives?|comes?|starts?|begins?|strikes?|reaches)\b"
+    r"|(power|electricity|lights) (goes|go|fails?|cuts?|is lost|shuts?)\b"
+    r"|los(e|es|ing) (your )?(power|electricity)\b)",
+    re.IGNORECASE,
+)
+# Good advice that looks like staying home, taken out before the check: going to someone else's home,
 # and warning that the backup will "not last long enough". "Their home" is only allowed after "you can"
 # or "ask to", where it must be someone else's: "they should stay in their home" is still rejected.
 ALLOWED = re.compile(
@@ -125,7 +134,9 @@ def today_words(fips, forecast):
 def build_prompt(r, county, today=False, weather=None):
     """The words we send to Gemini for one runway result. Contains no numbers on purpose.
     today: the family is planning for an outage that has not happened, with this weather."""
-    now = ""
+    now = ("The storm has already hit and the power in their home is already out. Every step must be something "
+           "they can do now, during the outage. Do not write about getting ready before the storm or before "
+           "the power goes out.\n\n")
     if today:
         now = ("This is a plan for today, in case a major power outage starts now. The power may still be on, "
                "and nobody knows whether it will go out, so do not say that it is out or that an outage is "
@@ -159,8 +170,9 @@ def our_plan(status):
     return {"steps": OUR_PLAN[status], "emergency_line": EMERGENCY_LINE, "written_by": "us"}
 
 
-def check_plan(text, status):
-    """The plan's steps if the text is safe to show, else a ValueError saying why not."""
+def check_plan(text, status, power_out=False):
+    """The plan's steps if the text is safe to show, else a ValueError saying why not.
+    power_out: the plan is for an outage that has already begun."""
     if status not in STATUS_TEXT:
         raise ValueError("Unknown status")
     if not isinstance(text, str) or not text.strip():
@@ -170,7 +182,8 @@ def check_plan(text, status):
     for pattern, words, why in (
             (DIGIT, text, "The plan contained numbers"),
             (ALL_CLEAR, text, "The plan said they are safe"),
-            (STAY_HOME, ALLOWED.sub("", text), "The plan suggested staying home or relying on the backup")):
+            (STAY_HOME, ALLOWED.sub("", text), "The plan suggested staying home or relying on the backup"),
+            *([(TOO_LATE, text, "The plan talked as if the power was still on")] if power_out else [])):
         if match := pattern.search(words):
             raise ValueError(f'{why}: "...{_found(match, words)}..."')
     steps = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in text.splitlines()]
@@ -185,10 +198,10 @@ def main(argv):
             r = result(req["device_id"], req["battery_id"], req["outage_low"], req["outage_high"])
             name, today = county_name(req["fips"]), req.get("live") is True
             words = today_words(req["fips"], req.get("forecast")) if today else None
-            out = {"prompt": build_prompt(r, name, today, words), "status": r["status"],
+            out = {"prompt": build_prompt(r, name, today, words), "status": r["status"], "power_out": not today,
                    "fallback": our_plan(r["status"])}
         elif argv[1:] == ["check"]:
-            out = check_plan(req["text"], req["status"])
+            out = check_plan(req["text"], req["status"], req.get("power_out") is True)
         else:
             raise ValueError("Use 'prompt' or 'check'")
     except KeyError as e:

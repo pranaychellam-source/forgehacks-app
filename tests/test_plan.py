@@ -118,3 +118,40 @@ def test_plan_retries():
     r = subprocess.run(["node", "--test", "tests/plan-writer.test.mjs"], cwd=plan.SHAPES.parents[2],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("text", [
+    "- Reach out to a friend's home with power to arrange a place to stay before the storm hits.",
+    "- Arrive at your safe destination well before the storm hits and your power fails.",
+    "- Charge your phone before the power goes out.",
+    "- Pack a bag before you lose power.",
+])
+def test_plan_for_an_outage_that_has_begun_cannot_say_before_the_storm(text):
+    with pytest.raises(ValueError, match="as if the power was still on"):
+        plan.check_plan(text, "runs_out", power_out=True)
+    plan.check_plan(text, "runs_out")  # fine when planning for today, with the power still on
+
+
+def test_moving_before_the_battery_runs_low_is_fine_during_an_outage():
+    plan.check_plan("- Go to a shelter with power before your battery runs low.\n- Leave before the roads get worse.\n"
+                    "- Ask your supplier what to do if the machine loses power.", "runs_out", power_out=True)
+
+
+@pytest.mark.parametrize("status", plan.OUR_PLAN)
+def test_our_own_plan_also_fits_an_outage_that_has_begun(status):
+    plan.check_plan("\n".join(f"- {s}" for s in plan.OUR_PLAN[status]), status, power_out=True)
+
+
+def test_prompt_says_whether_the_power_is_out():
+    r = result("home_o2_everflo", "jackery_explorer_1000", 3, 90)
+    assert "power in their home is already out" in plan.build_prompt(r, "Cheboygan")
+    assert "already out" not in plan.build_prompt(r, "Cheboygan", today=True)
+
+
+@pytest.mark.parametrize("live", [False, True])
+def test_prompt_command_tells_the_server_whether_the_power_is_out(live, monkeypatch, capsys):
+    req = {"device_id": "home_o2_everflo", "battery_id": "jackery_explorer_1000", "outage_low": 3, "outage_high": 90,
+           "fips": "26031", "live": live}
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(req)))
+    assert plan.main(["plan", "prompt"]) == 0
+    assert json.loads(capsys.readouterr().out)["power_out"] is not live
