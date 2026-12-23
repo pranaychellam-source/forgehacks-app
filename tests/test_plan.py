@@ -199,6 +199,24 @@ def test_small_words_before_a_marker_are_not_doubled():
         "You have about 11.6 hours (1 night of sleep). Leave before your second night without power."]
 
 
+@pytest.mark.parametrize("extra", ["more than", "at least", "over", "more than about"])
+def test_the_battery_is_never_said_to_last_longer_than_our_number(extra):
+    _, facts, _ = cpap()
+    assert plan.fill([f"It runs for {extra} [BATTERY_TIME]."], facts) == ["It runs for about 11.6 hours (1 night of sleep)."]
+
+
+@pytest.mark.parametrize("said", ["Call [HOSPITAL] at [HOSPITAL] now.", "Call [HOSPITAL] in [HOSPITAL] at [HOSPITAL] now."])
+def test_a_place_is_not_named_twice_in_a_row(said):
+    _, facts, _ = cpap()
+    assert plan.fill([said], facts) == plan.fill(["Call [HOSPITAL] now."], facts)
+
+
+def test_two_different_hospitals_in_a_row_are_both_kept():
+    _, facts, _ = cpap()
+    step = plan.fill(["Call [HOSPITAL], then [BACKUP_HOSPITAL]."], facts)[0]
+    assert all(h["name"] in step for h in places.hospitals_for("26031"))
+
+
 @pytest.mark.parametrize("change,why", [
     (("[HOSPITAL]", "a hospital"), "too general.*HOSPITAL"),
     (("[HELPLINE]", "someone"), "too general.*HELPLINE"),
