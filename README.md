@@ -273,8 +273,8 @@ More detail is in [docs/results.md](docs/results.md) and [docs/data-notes.md](do
 There are no accounts, passwords or database: visitors' choices are not stored. The Gemini key
 lives only in `.env` (never committed) and in the host's settings, and is used only by the server.
 `server.js` serves only files inside `public/`, refuses calls to the API from other websites,
-limits each visitor to 60 API calls a minute (and 12 AI plans in 10 minutes), runs at most 6
-Python helpers at once, sends security headers with a Content-Security-Policy that allows only
+limits each visitor to 60 API calls a minute (and 12 AI plans in 10 minutes), keeps one
+Python program open and lets visitors wait in line for it (at most 200), sends security headers with a Content-Security-Policy that allows only
 each page's own script, and answers a broken request with an error instead of crashing. Pages
 write text with `textContent`, never as HTML. `tests/server-security.test.mjs` attacks a running
 server to check all of this.
@@ -311,10 +311,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 pytest                      # data, model, safety and page tests
 node --test tests/*.mjs     # web page tests
-python -m src.model         # trains and tests the model, about 15 seconds
+python -m src.model         # trains and tests the model for when an outage starts, about 15 seconds
+python -m src.checkin_model # trains and tests the storm check-in, about a minute
 ```
 
-To rebuild the outage and weather tables from the raw files, see
+Both print the numbers in [docs/results.md](docs/results.md), from tables that are in this repo. To rebuild those tables
+from the raw files, see
 [docs/data-pipeline.md](docs/data-pipeline.md).
 
 ## Data sources
@@ -359,6 +361,7 @@ forgehacks-app/
 ├── server.js               Web server: pages, battery check, live estimate, AI plan
 ├── plan-writer.js          Tries the AI up to 3 times, then uses our own plan
 ├── plan-limit.js           Limits how many AI plans one visitor can ask for
+├── python-helper.js        Keeps Python open for the server, and visitors in line
 ├── requirements.txt        Python packages for the data and model
 ├── .env.example            Settings you can change, with no real key in it
 ├── LICENSE                 MIT License
@@ -386,6 +389,7 @@ forgehacks-app/
 │   ├── checkins.py         Works out what was known at each moment of an outage
 │   ├── checkin_model.py    Trains and tests the storm check-in
 │   ├── export_model.py     Saves the models so the web server can use it
+│   ├── helper.py           Answers the web server's questions, one at a time
 │   ├── live.py             Checks today's forecast and predicts
 │   ├── storm_replay.py     Predictions for the March 2025 storm
 │   ├── county_predictions.py  Writes the predictions file the pages read
@@ -400,7 +404,7 @@ forgehacks-app/
 │   ├── devices.csv         Machines and batteries, with sources
 │   ├── live_model.json     The trained model for when an outage starts
 │   ├── checkin_model.json  The trained storm check-in
-│   └── processed/          Outage and weather tables
+│   └── processed/          Outage, weather and storm check-in tables
 │
 ├── docs/
 │   ├── results.md          Full test results, good and bad

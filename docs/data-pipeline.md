@@ -12,7 +12,7 @@ run" in the [README](../README.md)).
 2. Run `python -m src.events` (about 5 minutes, and 8 GB of memory). It also saves the readings to
    `data/cache/readings.parquet` for the storm check-in (not committed).
 
-The two tables it writes are committed, so you only need the raw files to rebuild them.
+The two tables below are committed, so you only need the raw files to rebuild them.
 
 - `data/processed/events.parquet`: one row per outage event with county, state, start, end,
   duration in hours, `hours_to_90`, peak customers out, the county's customer count, and
@@ -73,9 +73,9 @@ should not be mixed with the ones above, and `python -m src.merge_weather` would
   from `major_events.parquet` and `weather.parquet` using 2014 to 2022 in five states, adjusts the range on 2023,
   tests on 2024 and 2025, and prints its numbers in [results.md](results.md). Both tables are committed, so you
   don't need the raw data.
-- **Once the power is out:** `python -m src.checkins` builds the check-in table in `data/cache/` (about a minute;
-  it needs the readings and the weather cache from the steps above). Then `python -m src.checkin_model` trains
-  and tests that model (about a minute) and prints the rest of results.md.
+- **Once the power is out:** `python -m src.checkin_model` trains and tests that model (about a minute) and prints the
+  rest of results.md. Its table, `data/processed/checkins.parquet`, is committed too. Only to rebuild that table, run
+  `python -m src.checkins` first (about a minute; it needs the readings and the weather cache from the steps above).
 
 Adding `--tune` to either model compares settings using 2014 to 2022 only. None of this changes the website.
 

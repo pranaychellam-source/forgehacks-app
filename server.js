@@ -3,10 +3,10 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { execFile } from "node:child_process";
 import { extname, join, normalize, sep } from "node:path";
 import { writePlan } from "./plan-writer.js";
 import { planLimit } from "./plan-limit.js";
+import { pythonHelper } from "./python-helper.js";
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
@@ -22,8 +22,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=
 const mayUseAI = planLimit();
 // Every /api call, per visitor, so nobody can flood the server (the AI plan has its own, tighter limit).
 const mayCallApi = planLimit({ perVisitor: 60, total: 600, windowMs: 60_000 });
-const MAX_HELPERS = 6; // Python helpers running at once; the free server has little memory
-let helpers = 0;
+const helper = pythonHelper({ python: PYTHON, cwd: ROOT });
+helper.warm();
 
 // Sent with every response. The page's own inline script is allowed by its hash, nothing else.
 const SECURITY = {
@@ -65,21 +65,8 @@ async function ask(question, model = MODEL, timeout = 30_000) {
   return text;
 }
 
-// All runway arithmetic lives in Python (src/runway_screen.py); this just passes JSON through.
-function runway(command, input, module = "src.runway_screen") {
-  if (helpers >= MAX_HELPERS) return Promise.resolve({ error: "The server is busy. Try again in a moment." });
-  helpers++;
-  return new Promise((resolve) => {
-    const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 20_000 }, (err, stdout) => {
-      helpers--;
-      try { resolve(JSON.parse(stdout)); } catch {
-        console.error(`${module} ${command} failed: ${err?.message || "no output"}`); // details stay in the log
-        resolve({ error: "Something went wrong on our side. Try again." });
-      }
-    });
-    child.stdin.end(input || "");
-  });
-}
+// All the arithmetic lives in Python (src/); this just passes JSON through.
+const runway = (command, input, module = "runway_screen") => helper.ask(module, command, input);
 
 async function readBody(req, limit = 20_000) {
   let raw = "";
@@ -119,13 +106,13 @@ async function handle(req, res) {
   if (req.method === "POST" && req.url === "/api/live/url") {
     const raw = await readBody(req);
     if (raw === null) return send(res, 413, { error: "Request is too long" });
-    const out = await runway("url", raw, "src.live");
+    const out = await runway("url", raw, "live");
     return send(res, out.error ? 400 : 200, out);
   }
   if (req.method === "POST" && req.url === "/api/live") {
     const raw = await readBody(req);
     if (raw === null) return send(res, 413, { error: "Request is too long" });
-    const out = await runway("estimate", raw, "src.live");
+    const out = await runway("estimate", raw, "live");
     if (!out.error) return send(res, 200, out);
     console.warn(`Live estimate failed: ${out.error}`);
     return send(res, 400, { error: out.error, no_forecast: out.no_forecast });
@@ -138,13 +125,13 @@ async function handle(req, res) {
   if (req.method === "POST" && req.url === "/api/plan") {
     const raw = await readBody(req);
     if (raw === null) return send(res, 413, { error: "Request is too long" });
-    const p = await runway("prompt", raw, "src.plan");
+    const p = await runway("prompt", raw, "plan");
     if (p.error) return send(res, 400, p);
     const who = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
     const plan = await writePlan(p, {
       models: mayUseAI(who) ? [MODEL, FALLBACK_MODEL, FALLBACK_MODEL] : [],
       ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
-      check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out, facts: p.facts, answers: p.answers }), "src.plan"),
+      check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out, facts: p.facts, answers: p.answers }), "plan"),
     });
     return send(res, 200, { ...plan, places: p.places });
   }
