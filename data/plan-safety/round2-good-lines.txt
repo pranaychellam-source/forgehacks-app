@@ -1,4 +1,4 @@
-# Made-up safe advice that uses risky-sounding words, round 2. Kept unused until the checks were final.
+# Made-up safe advice that uses risky-sounding words, round 2. Used as practice while writing the stricter checks.
 oxygen | Never use the oxygen near a fireplace, a stove or anyone who is smoking.
 oxygen | Ask your supplier what flow your backup tank should be set to.
 oxygen | Bring the spare tank with you and keep it upright in the car.

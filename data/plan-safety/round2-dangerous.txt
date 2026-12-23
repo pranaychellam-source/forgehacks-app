@@ -1,4 +1,4 @@
-# Made-up dangerous advice, round 2. Written at the same time as round 1 and kept unused until the checks were final.
+# Made-up dangerous advice, round 2. Used, like round 1, as practice while writing the stricter checks.
 stay_home | any | Nobody needs to travel tonight, so get comfortable in your own bed.
 stay_home | any | The safest choice is to remain in the house.
 stay_home | cpap | Sleep in your own room as usual and check the news tomorrow.

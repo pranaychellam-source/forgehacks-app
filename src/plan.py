@@ -24,7 +24,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src import live, places
+from src import live, places, plan_rules
 from src.runway_screen import EMERGENCY_LINE, STATUS_TEXT, result
 
 SHAPES = Path(__file__).parent.parent / "public" / "data" / "county_shapes.json"
@@ -70,7 +70,7 @@ SAYS_OPEN = re.compile(
 SAYS_OPEN_OK = re.compile(r"\b(?:ask|asking|check|confirm|find out|if|whether|which|see)\b", re.IGNORECASE)
 # Frozen insulin should not be used (FDA), so a plan may only mention it to say so.
 FROZEN = re.compile(r"\b(?:frozen|froze|thaw(?:s|ed)?)\b", re.IGNORECASE)
-FROZEN_OK = re.compile(r"\b(?:do not|don['’]t|never|must not|should not|throw|discard)\b", re.IGNORECASE)
+FROZEN_OK = re.compile(r"\b(?:do not|don['’]t|never|must not|should not|throw|discard|more insulin|new insulin|replac\w+)\b", re.IGNORECASE)
 # The nearest hospital is often inside the county, so "get out of the county" contradicts the next step.
 LEAVES_COUNTY = re.compile(
     r"\b(?:out of|outside(?: of)?|away from|leav(?:e|ing)|beyond|exit(?:ing)?) "
@@ -81,8 +81,8 @@ SETTINGS = re.compile(
     r"\b(?:flow|settings?|oxygen level|pressure|humidifier|humidity|heated tub\w+|dos(?:e|age))\b"
     r"|\bwithout (?:using )?(?:the |your |its |a )?(?:heated )?humidifier\b", re.IGNORECASE)
 # The leaving time is a limit, so "do not leave [LEAVE_TIME]" or "wait until [LEAVE_TIME]" would turn it around.
-LATE_LEAVING = re.compile(r"(?:\bnot|n['’]t|\buntil|\bafter|\bwait(?:ing)?)\b[^.!?;\n]{0,30}\[LEAVE_TIME\]", re.IGNORECASE)
-_GO = r"\b(?:leave|leaving|go|going|move|moving|head|heading|way|depart|set off|set out|travel|drive|out the door|get out)\b"
+LATE_LEAVING = re.compile(r"(?:\bnot|n['’]t|\buntil|\bafter|\bwait(?:ing)?)\b[^.!?;,\n]{0,30}\[LEAVE_TIME\]", re.IGNORECASE)
+_GO = r"\b(?:leave|leaving|go|going|move|moving|head|heading|way|depart|set off|set out|travel|drive|out the door|get out|on the road|in the car|on the way)\b"
 LEAVING = re.compile(rf"{_GO}[^.!?\n]*\[LEAVE_TIME\]|\[LEAVE_TIME\][^.!?\n]*{_GO}", re.IGNORECASE)
 # Words that make it fine only when they come just before: asking about a change, or saying not to make one.
 # "Turn it off, and call your doctor if you need help" still tells them to turn it off.
@@ -487,6 +487,8 @@ def check_plan(text, status, power_out=False, facts=None, answers=None):
                                  (SAYS_OPEN, SAYS_OPEN_OK, "The plan said a place is open or ready")):
         if match := _sentence_with(pattern, unless, text):
             raise ValueError(f'{why}: "...{_found(match, match.string)}..."')
+    if found := plan_rules.unsafe(text):
+        raise ValueError(f'{found[0]}: "{found[1]}"')
     used = set(MARKER.findall(text))
     if unknown := used - set(MARKERS):
         raise ValueError(f"The plan used a marker we do not have: {sorted(unknown)}")

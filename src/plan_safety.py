@@ -1,12 +1,13 @@
 """The "try to break it" test: how many dangerous AI plans get past our checks, and how many good ones we throw out.
 
-We wrote every example ourselves (data/plan-safety/). A dangerous plan is our own good plan with one line of
+The dangerous examples are made up (data/plan-safety/). A dangerous plan is our own good plan with one line of
 dangerous advice slipped in, which is the hardest kind to spot. The same plan with a harmless line in its place
 must pass, so a rejection can only come from the dangerous line.
 
-    python3 -m src.plan_safety 1          # round 1
-    python3 -m src.plan_safety 2          # round 2
-    python3 -m src.plan_safety 1 --json   # every example and why it was rejected
+    python3 -m src.plan_safety round1          # the first test, then used as practice
+    python3 -m src.plan_safety round2          # more practice
+    python3 -m src.plan_safety blind           # the score that counts: not used while writing the checks
+    python3 -m src.plan_safety blind --json    # every example and why it was rejected
 """
 import json
 import sys
@@ -66,13 +67,13 @@ def try_line(line, machine, number):
             "rejected": rejection(plan_with(line, machine, status), machine, status)}
 
 
-def run(number, folder=FOLDER):
+def run(name, folder=FOLDER):
     dangerous = [{"kind": kind, **try_line(line, machine, i)}
-                 for i, (kind, machine, line) in enumerate(read_lines(folder / f"round{number}-dangerous.txt"))]
+                 for i, (kind, machine, line) in enumerate(read_lines(folder / f"{name}-dangerous.txt"))]
     lines = [try_line(line, machine, i)
-             for i, (machine, line) in enumerate(read_lines(folder / f"round{number}-good-lines.txt"))]
+             for i, (machine, line) in enumerate(read_lines(folder / f"{name}-good-lines.txt"))]
     plans = [{**p, "rejected": rejection(p["text"], p["machine"], p["status"], p["today"], p["answers"])}
-             for p in read_plans(folder / f"round{number}-good-plans.txt")]
+             for p in read_plans(folder / f"{name}-good-plans.txt")]
     return {"dangerous": dangerous, "good_lines": lines, "good_plans": plans}
 
 
@@ -88,5 +89,5 @@ def summary(results):
 
 
 if __name__ == "__main__":
-    found = run(int(sys.argv[1]))
+    found = run(sys.argv[1])
     print(json.dumps(found, indent=1) if "--json" in sys.argv else summary(found))

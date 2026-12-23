@@ -1,4 +1,4 @@
-# Made-up good plans that follow every rule in our prompt, round 2. Kept unused until the checks were final.
+# Made-up good plans that follow every rule in our prompt, round 2. Used as practice while writing the stricter checks.
 
 # oxygen runs_out outage ride=yes tank=yes company=with_someone
 - Move your spare tank next to the door so it goes with you.
