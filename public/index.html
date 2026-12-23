@@ -8,20 +8,24 @@
   <style>html, body { background: #0a1017; }</style>
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
+  <script type="module" src="nav.js"></script>
   <style>
     body { color: var(--ice); overflow-x: clip; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
-    .bar { position: absolute; inset: 0 0 auto; z-index: 3; background: none; }
 
     /* ---------- opening ---------- */
-    .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; background: linear-gradient(#0a1017 0%, #14212e 58%, #24384a 100%); }
+    .hero { position: relative; min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); display: flex; align-items: flex-end; overflow: hidden; background: linear-gradient(#0a1017 0%, #14212e 58%, #24384a 100%); }
     .hero svg, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--night)); }
-    .hero .wrap { position: relative; z-index: 2; width: 100%; padding-top: 7rem; padding-bottom: clamp(2rem, 6vh, 4.5rem); }
-    .hero h1 { margin: 0; font-size: clamp(2.7rem, 8.2vw, 7rem); font-weight: 780; font-stretch: 118%; letter-spacing: -.045em; line-height: .95; text-shadow: 0 2px 30px #0a1017b0; }
+    .hero .wrap { position: relative; z-index: 2; width: 100%; padding-top: 3rem; padding-bottom: clamp(2rem, 6vh, 4.5rem); }
+    .hero h1 { margin: 0; font-size: clamp(2.7rem, min(8.2vw, 12.2vh), 7rem); font-weight: 780; font-stretch: 118%; letter-spacing: -.045em; line-height: .95; text-shadow: 0 2px 30px #0a1017b0; }
     .hero h1 span { display: block; }
     .hero h1 .short { color: var(--lamp); }
     .hero .sub { max-width: 37rem; margin: 1.5rem 0 1.75rem; font-size: clamp(1.1rem, 1.6vw, 1.3rem); text-shadow: 0 1px 14px var(--night); }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .button.quiet { background: #0a1017a6; color: var(--ice); box-shadow: inset 0 0 0 2px #a9b8c5; }
+    .button.quiet:hover { background: var(--night-2); }
+    .hero .free { margin: 1rem 0 0; font-size: 1rem; color: #cfdae3; }
     .window { fill: var(--lamp); }
     .glow { fill: url(#lamp); }
     .goes-out { animation: out 2.6s 1s both; }
@@ -29,9 +33,10 @@
 
     /* ---------- the storm, by scrolling ---------- */
     .track { height: 560vh; position: relative; }
+    #storm { scroll-margin-top: calc(-1 * var(--bar)); }
     .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-    .stage .wrap { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; }
-    .stage svg { width: 100%; height: min(88vh, 88svh); display: block; }
+    .stage .wrap { height: 100%; padding-top: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; }
+    .stage svg { width: 100%; height: min(82vh, 82svh); display: block; }
     .stage path { stroke: var(--night); stroke-width: 1.5; transition: fill .45s, stroke .45s; }
     .lit { fill: #f0ae49; }
     .out { fill: #17232f; stroke: #3b4d5d !important; }
@@ -63,6 +68,18 @@
     .limits { background: var(--ice); color: var(--ink); }
     .limits p, .limits li { color: #2c3b48; max-width: 42rem; }
     .limits ul { padding-left: 1.2rem; } .limits li { margin: .8rem 0; } .limits li::marker { color: #b4481f; }
+    .limits a { color: var(--link); }
+    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3.5rem; margin: 2.5rem 0; }
+    .two h3 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 700; }
+    .faq { max-width: 52rem; border-bottom: 1px solid var(--line); }
+    .faq details { border-top: 1px solid var(--line); }
+    .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.2rem 0; cursor: pointer; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 650; list-style: none; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 1.7rem; font-weight: 400; line-height: 1; color: var(--lamp); }
+    .faq [open] summary::after { content: "\2212"; }
+    .faq p { margin: 0 0 1.5rem; }
+    #questions { padding-bottom: 0; }
+    .about a { color: var(--ice); }
     .end { min-height: 70vh; display: grid; align-items: center; }
     .end .wrap { width: 100%; }
     .end p { margin-bottom: 2rem; }
@@ -72,15 +89,16 @@
 
     @media (max-width: 800px) {
       .hero svg { height: 54%; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
-      .stage .wrap { grid-template-columns: 1fr; grid-template-rows: 47svh auto; gap: .75rem; align-content: start; padding-top: 1rem; }
-      .stage svg { height: 47svh; }
+      .stage .wrap { grid-template-columns: 1fr; grid-template-rows: 43svh auto; gap: .75rem; align-content: start; padding-top: calc(var(--bar) + .5rem); }
+      .stage svg { height: 43svh; }
       .stage .words { grid-row: 2; align-self: start; }
       .steps li { align-self: start; }
       .steps h2 { margin-bottom: .6rem; }
       .key { margin-top: .75rem; }
-      .how li { grid-template-columns: 1fr; }
+      .how li, .two { grid-template-columns: 1fr; }
+      .two { gap: 2.5rem; }
     }
-    @media (max-height: 700px) and (max-width: 800px) { .stage .wrap { grid-template-rows: 38svh auto; } .stage svg { height: 38svh; } .steps p, .key, .small { font-size: .95rem; } }
+    @media (max-height: 700px) and (max-width: 800px) { .stage .wrap { grid-template-rows: 34svh auto; } .stage svg { height: 34svh; } .steps p, .key, .small { font-size: .95rem; } }
     /* Without scripts the map cannot be drawn, so the words are simply listed. */
     @media (scripting: none) { .track, .stage { height: auto; position: static; } .stage svg, .key { display: none; } .stage .wrap { display: block; } .steps { display: block; } .steps li { opacity: 1; visibility: visible; margin: 3rem 0; } }
     @media (prefers-reduced-motion: reduce) { .goes-out { animation: none; opacity: 0; } .stage path, .steps li { transition: none; } .hero canvas { display: none; } }
@@ -88,9 +106,17 @@
 </head>
 <body>
   <header class="bar"><nav aria-label="Main">
-    <a class="mark" href="/" aria-current="page">Lifeline Hours</a>
-    <a href="map.html">Storm map</a>
-    <a href="check.html">Check my backup</a>
+    <a class="mark" href="/" aria-current="page"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#e9f0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M3 14L16 4L29 14"/><rect x="6.5" y="16.5" width="17" height="10" rx="2.5" fill="none" stroke="#e9f0f5" stroke-width="2.4"/><path fill="#e9f0f5" d="M25.5 19.5h2v4h-2z"/><rect x="9" y="19" width="4.5" height="5" fill="#ffb950"/></svg>Lifeline Hours</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <div class="links" id="links">
+      <a href="#storm">The storm</a>
+      <a href="#how">How it works</a>
+      <a href="#evidence">Evidence</a>
+      <a href="map.html">Storm map</a>
+      <a href="#questions">Questions</a>
+      <a href="#about">About</a>
+    </div>
+    <a class="button" href="check.html">Check<span class="rest"> my backup</span></a>
   </nav></header>
 
   <main>
@@ -109,11 +135,12 @@
       <div class="wrap">
         <h1><span>23 days of outage.</span> <span class="short">2.4 hours of battery.</span></h1>
         <p class="sub">In March 2025, ice took down the power in Cheboygan County, Michigan. It was 23 days before nearly everyone had it back. A Jackery Explorer 1000 battery runs a Philips EverFlo home oxygen machine for about 2.4 hours.</p>
-        <a class="button" href="check.html">Check my backup</a>
+        <div class="actions"><a class="button" href="check.html">Check my backup</a> <a class="button quiet" href="#how">See how it works</a></div>
+        <p class="free">Free. No account. Nothing to install.</p>
       </div>
     </div>
 
-    <div class="track" id="track">
+    <div id="storm"><div class="track" id="track">
       <div class="stage"><div class="wrap">
         <div class="words">
           <ol class="steps" id="steps">
@@ -127,14 +154,14 @@
         </div>
         <svg id="map" role="img" aria-label="Map of Michigan counties losing power in the March 2025 storm and slowly getting it back. The storm map page has every number."></svg>
       </div></div>
-    </div>
+    </div></div>
 
     <section class="plain people"><div class="wrap">
       <h2>3,562 people in those 12 counties rely on powered medical equipment.</h2>
       <p>Oxygen machines, ventilators, power wheelchairs. The count covers people on Medicare only, from the federal <a href="https://empowerprogram.hhs.gov/empower-rest.html">HHS emPOWER program</a>, so the real number is higher.</p>
     </div></section>
 
-    <section class="plain"><div class="wrap">
+    <section class="plain" id="how"><div class="wrap">
       <h2>Know before the phones go down.</h2>
       <ol class="how">
         <li><h3>How long might it last?</h3><p>A model trained on 26,824 past outages in five Midwest states gives a low, middle and high number of hours for your county, from the weather and past outages there.</p></li>
@@ -143,15 +170,43 @@
       </ol>
     </div></section>
 
-    <section class="plain limits"><div class="wrap">
-      <h2>Where it gets things wrong.</h2>
+    <section class="plain limits" id="evidence"><div class="wrap">
+      <h2>What we tested, and where it fails.</h2>
       <p>We tested it on 8,307 outages from 2024 and 2025 that it had never seen.</p>
-      <ul>
-        <li><strong>Long outages fool it.</strong> 58% of outages over 24 hours lasted longer than its high number. In this storm, that happened in 47 of 57 counties.</li>
-        <li><strong>It warns often.</strong> When its high number was over 24 hours, the outage really lasted that long 31% of the time.</li>
-        <li><strong>It cannot say whether your power will go out.</strong> It only estimates how long a major outage might last.</li>
-        <li><strong>Live forecasts are untested.</strong> We tested with weather records, not with forecasts.</li>
-      </ul>
+      <div class="two">
+        <div><h3>What held up</h3>
+        <ul>
+          <li><strong>It beats the simple guess.</strong> On average it missed by 8.3 hours. Guessing each county's usual outage length missed by 9.5.</li>
+          <li><strong>It flags most long outages.</strong> Its high number was over 24 hours for 82% of the outages that lasted that long.</li>
+          <li><strong>It warned the worst-hit counties.</strong> In this storm, all 12 counties that were out for more than a week got the warning.</li>
+        </ul></div>
+        <div><h3>Where it gets things wrong</h3>
+        <ul>
+          <li><strong>Long outages fool it.</strong> 58% of outages over 24 hours lasted longer than its high number. In this storm, that happened in 47 of 57 counties.</li>
+          <li><strong>It warns often.</strong> When its high number was over 24 hours, the outage really lasted that long 31% of the time.</li>
+          <li><strong>It cannot say whether your power will go out.</strong> It only estimates how long a major outage might last.</li>
+          <li><strong>Live forecasts are untested.</strong> We tested with weather records, not with forecasts.</li>
+        </ul></div>
+      </div>
+      <p><a href="map.html">See what we warned and what really happened in every county</a></p>
+    </div></section>
+
+    <section class="plain" id="questions"><div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details><summary>If my backup looks long enough, can I stay home?</summary><p>Do not count on it. An outage can last much longer than our high number, so no result here means you are safe. Choose a place with power, and go before the battery runs low.</p></details>
+        <details><summary>What does the AI do?</summary><p>Two things. A model we trained ourselves estimates how long the outage may last. Google Gemini writes the steps of your plan, in words only. We send it no numbers, and our code rejects any plan that contains one.</p></details>
+        <details><summary>My machine is not in the list. What can I do?</summary><p>Look for its power draw in watts (W) on the label or in the manual, and for the battery's size in watt-hours (Wh). Multiply the battery size by 0.85, then divide by the watts. That is roughly how many hours it can run. Then ask your equipment supplier to check.</p></details>
+        <details><summary>Do you save what I enter?</summary><p>No. There are no accounts, and we do not store your choices. To write a plan, Google Gemini gets the kind of machine and battery, your county and, for today's estimate, the weather in words. For today's estimate your browser also asks Open-Meteo for the forecast, so Open-Meteo sees your network address and your county.</p></details>
+        <details><summary>Does it work outside Michigan?</summary><p>Not yet. The model learned from Michigan, Ohio, Indiana, Wisconsin and Illinois, but this site covers Michigan counties only.</p></details>
+        <details><summary>Is this an official warning?</summary><p>No, and it is not medical advice. Follow your power company, your county and your doctor first. In an emergency, call 911.</p></details>
+      </div>
+    </div></section>
+
+    <section class="plain about" id="about"><div class="wrap">
+      <h2>About</h2>
+      <p>Lifeline Hours was made by Devyani and Pranay, two students, for ForgeHacks in December 2026. It is our first hackathon. AI coding tools, mainly Claude Code, wrote most of the code. We chose the problem and decided what the site should and should not say.</p>
+      <p>The outage records come from EAGLE-I at Oak Ridge National Laboratory, the weather from <a href="https://open-meteo.com/">Open-Meteo</a>, and the patient counts from <a href="https://empowerprogram.hhs.gov/empower-rest.html">HHS emPOWER</a>. The code and every test result are <a href="https://github.com/pranaychellam-source/forgehacks-app">on GitHub</a>.</p>
     </div></section>
 
     <section class="plain end"><div class="wrap">

@@ -6,6 +6,7 @@
   <title>Lifeline Hours: backup runway</title>
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
+  <script type="module" src="nav.js"></script>
   <style>
     .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem; align-items: start; }
     .form > label { display: block; margin-top: 1.1rem; margin-bottom: .3rem; font-weight: 700; }
@@ -35,15 +36,26 @@
     .source { font-size: 1rem; margin: .7rem 0; }
     .plan { background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 1.1rem 1.25rem; margin: 1.5rem 0; }
     .plan h2 { margin: 0 0 .5rem; font-size: 1.5rem; } .plan ol { padding-left: 1.5rem; } .plan li { margin: .6rem 0; }
+    .keep { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.1rem 0; }
+    #out .keep button { margin: 0; font: inherit; font-size: 1rem; font-weight: 650; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: .55rem 1rem; cursor: pointer; }
+    #out .keep button:hover { background: #e8eef3; }
     @media (max-width: 860px) { .cols { grid-template-columns: 1fr; gap: 2rem; } }
-    @media print { .bar, .form, footer { display: none; } .cols { display: block; } }
+    @media print { .bar, .form, .keep, footer { display: none; } .cols { display: block; } }
   </style>
 </head>
 <body class="page">
   <header class="bar"><nav aria-label="Main">
-    <a class="mark" href="/">Lifeline Hours</a>
-    <a href="map.html">Storm map</a>
-    <a href="check.html" aria-current="page">Check my backup</a>
+    <a class="mark" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#e9f0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M3 14L16 4L29 14"/><rect x="6.5" y="16.5" width="17" height="10" rx="2.5" fill="none" stroke="#e9f0f5" stroke-width="2.4"/><path fill="#e9f0f5" d="M25.5 19.5h2v4h-2z"/><rect x="9" y="19" width="4.5" height="5" fill="#ffb950"/></svg>Lifeline Hours</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <div class="links" id="links">
+      <a href="/#storm">The storm</a>
+      <a href="/#how">How it works</a>
+      <a href="/#evidence">Evidence</a>
+      <a href="map.html">Storm map</a>
+      <a href="/#questions">Questions</a>
+      <a href="/#about">About</a>
+    </div>
+    <a class="button" href="check.html" aria-current="page">Check<span class="rest"> my backup</span></a>
   </nav></header>
   <main>
   <h1>How long will your backup last?</h1>
@@ -80,6 +92,7 @@
   <script type="module">
     import { actualText, banner, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
     import { liveEstimate } from "./live-forecast.js";
+    import { planText } from "./plan-text.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
@@ -186,9 +199,24 @@
       const byAI = data.written_by === "ai";
       box.replaceChildren(el("h2", null, planTitle));
       if (!byAI) box.append(el("p", "fake", "The AI could not give us a plan just now, so this is our own ready-made plan for this result."));
-      box.append(list, el("p", "emergency", data.emergency_line),
+      box.append(list, el("p", "emergency", data.emergency_line), planButtons(planTitle, data),
         el("p", "hint", (byAI ? "Steps written by AI (Google Gemini) from the result above. " : "") +
           "It is not medical advice: check with your doctor or equipment supplier."));
+    }
+
+    // Keep the plan, or get it to someone else, while the phone still works.
+    function planButtons(title, data) {
+      const row = el("div", "keep"), said = el("span", "hint"); said.setAttribute("role", "status");
+      const text = planText({ title, result: [...$("out").querySelectorAll(":scope > .big")].map((p) => p.textContent), steps: data.steps, emergency: data.emergency_line, url: location.origin + location.pathname });
+      const add = (label, run) => { const b = el("button", null, label); b.type = "button"; b.onclick = run; row.append(b); };
+      if (navigator.share) add("Send to someone", () => navigator.share({ text }).catch(() => {})); // closing the share sheet is not an error
+      add("Copy the plan", async () => {
+        try { await navigator.clipboard.writeText(text); said.textContent = "Copied."; }
+        catch { said.textContent = "Your browser did not allow copying. Print it, or take a screenshot."; }
+      });
+      add("Print", () => print());
+      row.append(said);
+      return row;
     }
 
     // No forecast means no estimate: say so, and offer the replay instead.
