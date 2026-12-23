@@ -30,6 +30,16 @@ test("a rejected plan and a busy AI are both retried, and each reason is logged"
   assert.match(logs[1], /try 2 of 3 .*no answer: 503 overloaded/);
 });
 
+test("the next try is told why the last answer was rejected", async () => {
+  const prompts = [];
+  await writePlan({ prompt: "p", status: "covered", fallback }, {
+    models: ["main", "lite"], pause: 0, log: () => {}, ask: async (p) => { prompts.push(p); return "x"; },
+    check: async () => ({ error: "The plan contained numbers" }),
+  });
+  assert.equal(prompts[0], "p");
+  assert.match(prompts[1], /^p\n\n.*rejected.*The plan contained numbers/);
+});
+
 test("after three failures we show our own plan, never the rejected one", async () => {
   for (const answers of [["bad", "bad", "bad"], [busy, busy, busy], [busy, "bad", busy]]) {
     const { out, asked } = await run(...answers, "good");
