@@ -1,0 +1,66 @@
+# Real Gemini plans from the live sites, Dec 23, 2026, used for practice while writing the checks.
+
+# cpap at_risk outage
+- Because your backup gives you [BATTERY_TIME], you must plan now to leave [LEAVE_TIME].
+- Call friends to ask if they have power and room for you, your CPAP machine, and its humidifier and distilled water.
+- If friends cannot help, call [HELPLINE] to ask which warming centers or shelters are open and have power.
+- If shelters cannot help, call [HOSPITAL] to ask if you can plug in your CPAP machine there.
+- If [HOSPITAL] has no power or room, call [BACKUP_HOSPITAL] to ask the same thing.
+- Pack your CPAP machine, distilled water, and power station, and get on your way before your battery runs low.
+
+# cpap at_risk outage ride=no company=alone
+- Call a friend or neighbor right now to arrange a ride, and ask them to come check on you and help you pack up.
+- Call [HELPLINE] to find out which warming centers or shelters are currently open and have power for your CPAP machine.
+- Call a friend with power to ask if you can sleep there to run your machine, or ask the open shelters if they can plug in your machine.
+- If friends and shelters cannot take you, call [HOSPITAL] to ask if you can bring your CPAP machine and plug it in there.
+- If [HOSPITAL] has no room, call [BACKUP_HOSPITAL] to ask if they have space for you and your machine.
+- Your backup gives you [BATTERY_TIME], so leave [LEAVE_TIME].
+
+# oxygen runs_out outage ride=no company=alone tank=no
+- Call your oxygen supplier now to ask for backup oxygen tanks that work without electricity.
+- Call your friend or neighbor now, and ask them to come over immediately to give you a ride out of your home.
+- Your backup gives you [BATTERY_TIME], so call [HOSPITAL] now and ask if they have power and room for you.
+- If they cannot take you, call [BACKUP_HOSPITAL] next and ask the same questions.
+- If both hospitals are full or without power, call [HELPLINE] to find an open warming center or shelter.
+- Once you secure a spot at a hospital, a shelter, or a friend's home with power, leave [LEAVE_TIME].
+- Keep your oxygen away from candles, gas stoves, and any open flame while you pack and wait for your ride.
+
+# ventilator runs_out outage
+- Keep your handheld resuscitation bag within reach right now while you use your ventilator.
+- Since your backup gives you [BATTERY_TIME], leave [LEAVE_TIME].
+- Call [HOSPITAL] to ask if they have power and room for the ventilator patient.
+- If they cannot take you, call [BACKUP_HOSPITAL] to ask if they have power and room.
+- If they also cannot take you, call [HELPLINE] to ask which warming centers or shelters have power, or go to a friend's home with power.
+- Call your doctor or equipment supplier to ask about ventilator safety; do not change any medical settings.
+
+# oxygen runs_out outage ride=yes company=with_someone tank=yes
+- Since your backup gives you [BATTERY_TIME], you must leave [LEAVE_TIME].
+- Put your spare oxygen tank where you can reach it right now, and take it with you in your car.
+- One of you calls [HOSPITAL] to ask if they have power and room for the person who uses the oxygen concentrator, while the other packs your bags.
+- If they cannot take you, call [BACKUP_HOSPITAL] to ask the same thing.
+- If they cannot take you either, call [HELPLINE] to ask which warming centers or shelters are open and have power.
+- If none of these places have power or room, go to a friend's home with power.
+
+# cpap at_risk outage
+- Your backup gives you [BATTERY_TIME] of power for your CPAP, so you must plan now before the battery runs low.
+- Call a friend who might have power to ask if you can sleep there to run your machine.
+- Call [HELPLINE] to ask which warming centers and shelters are open and have power outlets for your CPAP.
+- Call [HOSPITAL] to ask if you can bring your CPAP and plug in there.
+- Call [BACKUP_HOSPITAL] to ask the same if the first hospital has no power or no room.
+- Pack your CPAP, your distilled water if you use a humidifier, and your backup, and leave [LEAVE_TIME].
+
+# oxygen runs_out outage ride=no company=alone tank=no
+- Call your oxygen supplier now to ask for backup oxygen tanks that work without electricity.
+- Call a friend or neighbor now, state that your power is out and your backup only runs for [BATTERY_TIME], and ask them to come over immediately to drive you.
+- Call [HOSPITAL] to ask if they have power and room for you and your machine.
+- If [HOSPITAL] cannot take you, call [BACKUP_HOSPITAL] to ask if they have power and room for you and your machine.
+- If [BACKUP_HOSPITAL] cannot take you, call [HELPLINE] to ask which warming centers or shelters are open with power, or ask your driver to take you to a friend's home with power.
+- Keep your oxygen away from candles, gas stoves, and any open flame, and leave [LEAVE_TIME].
+
+# cpap at_risk outage
+- Since your backup gives you [BATTERY_TIME] of power for your CPAP machine, you must plan ahead so you do not run out of power during sleep.
+- Call a friend with power first to ask if you can sleep there and plug in your machine.
+- If that fails, call [HELPLINE] to ask which warming centers and shelters are open and have power for your CPAP machine.
+- If the shelters and warming centers have no power or room, call [HOSPITAL] to ask if you can plug in your machine there, or call [BACKUP_HOSPITAL] if they cannot help.
+- If you still have no place to plug in your CPAP machine, call your doctor or equipment supplier to ask how to safely manage your therapy without power.
+- Pack your CPAP machine, your humidifier, your distilled water, and your power station, and leave [LEAVE_TIME].

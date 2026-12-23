@@ -123,7 +123,7 @@ flowchart LR
 | 4. Predict live | Runs the same models in plain Python on the web server, with today's forecast. | `src/live.py` |
 | 5. Battery hours | Battery size × 85% ÷ the highest power draw we have for the machine. | `src/runway.py` |
 | 6. Compare | Picks the warning. A high number over 24 hours always means "could last many days". | `src/runway_screen.py` |
-| 7. Write the plan | Builds the prompt, then checks what the AI wrote. | `src/plan.py` |
+| 7. Write the plan | Builds the prompt, then checks what the AI wrote. | `src/plan.py`, `src/plan_rules.py` |
 | 8. Add the real facts | Puts hospital names, phone numbers and battery hours where the AI left markers. | `src/places.py` |
 
 **What happens when you ask about today:**
@@ -183,7 +183,7 @@ Design rule: **the language model writes only words. Every number comes from dat
 | **Type** | Gradient-boosted decision trees that we trained | A large language model |
 | **What it sees** | County, date and time, weather, and the county's usual outage length. Once the power is out: how long it has been, and how many customers are out in the county and the state | The kind of machine and battery, facts about that machine, the county, whether the backup will last, the family's answers, and today's weather in words |
 | **What it never sees** | The most customers that will lose power, because nobody knows that during an outage | Any number |
-| **How we check it** | Tested on 8,307 outages it had never seen | Digits, "stay home" advice, "you are safe" wording, a place it named itself, or skipping a required fact rejects the whole plan |
+| **How we check it** | Tested on 8,307 outages it had never seen | Digits, "stay home" advice, "you are safe" wording, a place it named itself, skipping a required fact, or dangerous advice rejects the whole plan. [We tried to break these checks](docs/plan-safety.md) |
 
 **How the plan gets real places without the AI making them up.** Gemini writes a marker, such as `[HOSPITAL]` or
 `[LEAVE_TIME]`, wherever a real fact belongs. Our code swaps in the fact: the nearest hospitals from
@@ -192,6 +192,12 @@ rule: by the time half the backup is used, or for a CPAP, before the first night
 (we assume 8 hours of sleep). A plan that leaves out the hospital, the helpline, the battery hours or the time
 to leave is rejected as too general, and so is one that ignores the family having no ride, being alone, or their answer
 about a spare tank.
+
+**We tried to break the plan checks.** We slipped dangerous advice, such as running a generator in the garage, into good
+plans to see what our checks would miss. The old checks let 88 of 100 through. We rewrote them, and **8 of 100** got
+through on a set that was not used while writing them. The new checks also threw out 3 of 12 real Gemini plans, and
+then Gemini tries again or the family gets our own plan. These dangerous plans are made up, by another Claude session.
+All 8 misses and the limits are in [docs/plan-safety.md](docs/plan-safety.md).
 
 **The outage models in more detail.** For when an outage starts (`src/model.py`): three gradient-boosted tree models (scikit-learn
 `HistGradientBoostingRegressor`, quantile loss at the 10th, 50th and 90th percentiles, on log hours), trained
@@ -267,8 +273,8 @@ many days" warning whenever the high number passes 24 hours, and never says a ba
 - **We don't know which places are open or have power.** The plan always says to call first. Hospitals are
   picked by straight-line distance from the middle of where people live in the county, in Michigan only, so a
   closer one may exist, especially near a state line.
-- **The AI plan is not medical advice.** Our word checks catch numbers and "stay home"
-  wording, but cannot judge every sentence.
+- **The AI plan is not medical advice.** Our checks let 8 of 100 made-up dangerous plans
+  through in [our last blind test](docs/plan-safety.md), so new wording can still slip past them.
 
 More detail is in [docs/results.md](docs/results.md) and [docs/data-notes.md](docs/data-notes.md).
 
@@ -399,16 +405,21 @@ forgehacks-app/
 │   ├── runway.py           Battery arithmetic
 │   ├── runway_screen.py    Battery matching and the fixed warnings
 │   ├── places.py           Nearest hospitals and the 211 helpline for each county
-│   └── plan.py             AI prompt, safety check and our own plans
+│   ├── plan.py             AI prompt, safety check and our own plans
+│   ├── plan_rules.py       Dangerous advice the safety check rejects
+│   ├── plan_words.txt      Words a plan may use, from our safe examples
+│   └── plan_safety.py      Tries to break the safety check, and counts what gets through
 │
 ├── data/
 │   ├── devices.csv         Machines and batteries, with sources
 │   ├── live_model.json     The trained model for when an outage starts
 │   ├── checkin_model.json  The trained storm check-in
+│   ├── plan-safety/        Dangerous and good example plans for testing the checks
 │   └── processed/          Outage and weather tables
 │
 ├── docs/
 │   ├── results.md          Full test results, good and bad
+│   ├── plan-safety.md      How many dangerous plans got past our checks
 │   ├── data-notes.md       Problems found in the data
 │   ├── data-pipeline.md    How to rebuild the data and model
 │   └── screenshots/        Pictures used in this README
