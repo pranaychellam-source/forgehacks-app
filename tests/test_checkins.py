@@ -99,3 +99,26 @@ def test_years_do_not_overlap():
 def test_total_over_counts_the_hours_so_far():
     rows = pd.DataFrame({"hours_so_far": [0, 12]})
     assert list(m.total_over(rows, np.array([[0, 1, 13], [0, 1, 13]]))) == [False, True]
+
+
+def test_the_saved_table_is_smaller_but_nothing_is_lost():
+    events = pd.concat([outage(30.25), outage(5.0, "2025-03-28 01:05", "26137")], ignore_index=True)
+    events["county"] = ["Cheboygan", "Otsego"]
+    d = c.add_clock(c.moments(events))
+    d["out_now"] = np.arange(1, len(d) + 1) / d["customers"]
+    d["state_out"] = 0.1 / 3
+    d = d.sort_values(c.ORDER).reset_index(drop=True)
+    small = c.pack(d)
+    assert not {"hours_left", "duration_hours", "out_now"} & set(small.columns)
+    back = c.unpack(small, events)
+    pd.testing.assert_frame_equal(back[d.columns], d, check_exact=True)
+    with pytest.raises(ValueError, match="do not match"):
+        c.unpack(small, events[:1])
+
+
+def test_the_committed_table_has_every_storm_check_in():
+    d = c.load()
+    assert len(d) == 1_175_283
+    day_in = d[(d["fips_code"] == "26031") & (d["hours_so_far"] == 24) & (d["start"].dt.date.astype(str) == "2025-03-29")]
+    row = day_in.sort_values("duration_hours").iloc[-1]
+    assert (round(row["out_now"] * row["customers"]), row["hours_left"]) == (12204, 541.75)

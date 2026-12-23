@@ -12,7 +12,7 @@ Run:  python -m src.storm_replay     (after src.export_model)
 """
 import pandas as pd
 
-from src.checkins import OUT as CHECKINS
+from src.checkins import load as load_checkins
 from src.county_predictions import OUT, write_predictions
 from src.live import load_checkin, predict_hours_left
 from src.model import RangeModel, load_events, split
@@ -65,7 +65,7 @@ def add_day_in(rows, outages, checkins):
 def main():
     events = load_events()
     outages = storm_outages(events)
-    rows = add_day_in(replay_rows(outages, replay_model(events)), outages, pd.read_parquet(CHECKINS))
+    rows = add_day_in(replay_rows(outages, replay_model(events)), outages, load_checkins())
     over = sum(r["hours_actual"] > r["hours_high"] for r in rows)
     write_predictions(rows, is_sample=False, note=NOTE.format(over=over, n=len(rows)),
                       past_storm=PAST_STORM)

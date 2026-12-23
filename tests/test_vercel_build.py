@@ -1,6 +1,7 @@
 """The Vercel site only gets the files its Dockerfile copies, so check that nothing it needs is left out."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -38,3 +39,18 @@ def test_both_models_load_with_only_the_files_vercel_gets(tmp_path):
     code = "from src import live; print(len(live.MODEL_FILE.read_text()) > 0, len(live.CHECKIN_FILE.read_text()) > 0)"
     done = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True)
     assert done.stdout.split() == ["True", "True"], done.stderr
+
+
+def test_every_file_the_server_imports_is_copied(tmp_path):
+    copy_like_vercel(tmp_path)
+    wanted = re.findall(r'from "\./([\w-]+\.js)"', (ROOT / "server.js").read_text())
+    assert "python-helper.js" in wanted
+    assert [f for f in wanted if not (tmp_path / f).exists()] == []
+
+
+def test_the_python_helper_runs_with_only_the_files_vercel_gets(tmp_path):
+    copy_like_vercel(tmp_path)
+    ask = json.dumps({"module": "live", "command": "url", "input": '{"fips": "26031"}'})
+    done = subprocess.run([sys.executable, "-m", "src.helper"], cwd=tmp_path, input=ask + "\n",
+                          capture_output=True, text=True)
+    assert json.loads(done.stdout)["url"], done.stderr

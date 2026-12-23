@@ -25,7 +25,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import roc_auc_score
 
-from src.checkins import OUT as CHECKINS
+from src.checkins import load
 from src.model import (AFTER, BEFORE, LEVELS, LONG_HOURS, STATES, UsualLength, adjust, ice_storm,
                        improvement, scores, shifts_from, usual, usual_for_training)
 
@@ -91,8 +91,8 @@ class CheckinModel:
         return out
 
 
-def load_checkins(path=CHECKINS):
-    d = pd.read_parquet(path)
+def load_checkins():
+    d = load()
     home = d["state"].isin(STATES)
     return (d[d["year"].isin(list(TRAIN_YEARS))].reset_index(drop=True),
             d[home & d["year"].isin(ADJUST_YEARS)].reset_index(drop=True),

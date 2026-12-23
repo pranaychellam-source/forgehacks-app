@@ -12,7 +12,8 @@ A family can read both customer counts off their power company's outage map or p
 Peak customers out is not used: someone who looks once does not know it.
 
 Run:  python -m src.checkins     (after src.events and src.weather_bulk)
-Writes data/cache/checkins.parquet. It is too big to commit; rebuilding it takes about a minute.
+Writes data/processed/checkins.parquet (about a minute). It is committed, so anyone can rerun the model
+without the raw files. To keep it small, it leaves out what load() can work out or look up again.
 """
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ from src.events import load_customers
 
 MAJOR = Path("data/processed/major_events.parquet")
 READINGS = Path("data/cache/readings.parquet")
-OUT = Path("data/cache/checkins.parquet")
+OUT = Path("data/processed/checkins.parquet")
 HOURS_SO_FAR = (0, 1, 2, 3, 6, 9, 12, 18, 24, 36, 48, 72, 120, 168, 240, 336)
 FRESH = pd.Timedelta(minutes=15)
 
@@ -76,6 +77,39 @@ def add_clock(d):
                     year=d["start"].dt.year)
 
 
+ORDER = ["start", "fips_code", "hours_so_far"]
+FROM_EVENTS = ["county", "state", "duration_hours", "customers"]
+
+
+def add_times(d):
+    d["now"] = d["start"] + pd.to_timedelta(d["hours_so_far"], unit="h")
+    d["hours_left"] = d["duration_hours"] - d["hours_so_far"]
+    return add_clock(d)
+
+
+def pack(d):
+    """The table as saved: nothing that unpack can put back, and customers out as a whole number."""
+    n = (d["out_now"] * d["customers"]).round().astype("int32")
+    d = d.assign(customers_out=n, hours_so_far=d["hours_so_far"].astype("int16"))
+    return d.drop(columns=["out_now", "now", "hours_left", "month", "hour", "weekday", "year",
+                           *FROM_EVENTS]).sort_values(["fips_code", "start", "hours_so_far"])
+
+
+def unpack(d, events):
+    """Exactly the table pack was given, in the same order (the model's training depends on it)."""
+    d = d.merge(events[["fips_code", "start", *FROM_EVENTS]], on=["fips_code", "start"], how="left",
+                validate="m:1")
+    if d["duration_hours"].isna().any():
+        raise ValueError("checkins.parquet and major_events.parquet do not match: run src.checkins again")
+    d["hours_so_far"] = d["hours_so_far"].astype("int64")
+    d["out_now"] = d.pop("customers_out") / d["customers"]
+    return add_times(d).sort_values(ORDER).reset_index(drop=True)
+
+
+def load(path=OUT, events=MAJOR):
+    return unpack(pd.read_parquet(path), pd.read_parquet(events))
+
+
 def main():
     from src.weather_bulk import grid_points, weather_at
     points = grid_points()
@@ -87,9 +121,9 @@ def main():
     d = add_state_out(d, state_totals(readings, load_customers()))
     del readings
     d = add_clock(d.merge(points[["fips_code", "lat", "lon"]], on="fips_code"))
-    d = d.sort_values(["start", "fips_code", "hours_so_far"]).reset_index(drop=True)
+    d = d.sort_values(ORDER).reset_index(drop=True)
     d = pd.concat([d, weather_at(d["fips_code"], d["now"], points)], axis=1)
-    d.to_parquet(OUT, index=False)
+    pack(d).to_parquet(OUT, index=False, compression="zstd", compression_level=19)
     print(f"Wrote {len(d):,} check-ins from {len(events):,} outages to {OUT}")
     print(d.groupby("hours_so_far").size().to_string())
     return 0
