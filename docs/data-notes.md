@@ -1,7 +1,7 @@
 # Data notes: problems we found and what we did
 
 A running log of problems in the outage data and how we handled each one. Add a row every time
-you find something. This feeds the README's "Limits" section and the Devpost "Challenges" section.
+you find something. This feeds the README's "Known limitations" section and the Devpost "Challenges" section.
 
 Source: EAGLE-I county outage data (Oak Ridge National Laboratory), one reading per county every
 15 minutes. Numbers below are from `data/processed/events.parquet` (659,465 events) and

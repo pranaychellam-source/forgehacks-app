@@ -31,13 +31,15 @@ Built for **ForgeHacks, December 2026**, AI for Social Good track.
 - [The storm, replayed](#the-storm-replayed)
 - [Features](#features)
 - [How it works](#how-it-works)
+- [Built with](#built-with)
 - [How AI is used](#how-ai-is-used)
 - [Results](#results)
-- [Limits](#limits)
+- [Known limitations](#known-limitations)
 - [Security](#security)
 - [Set up and run](#set-up-and-run)
 - [Data sources](#data-sources)
-- [Credits and honest AI use](#credits-and-honest-ai-use)
+- [Credits and disclosures](#credits-and-disclosures)
+- [License](#license)
 - [Repository map](#repository-map)
 
 ---
@@ -141,8 +143,28 @@ sequenceDiagram
 If the forecast can't be fetched or looks wrong, the page says so and offers the replay. It never shows old or
 made-up numbers. Open-Meteo sees the visitor's network address and county, and the page says that too.
 
-**Built with:** Node.js with no packages (web server), plain HTML, CSS and JavaScript (pages), Python with
-pandas and scikit-learn (data and model), Google Gemini (plan wording), and Vercel and Render (hosting).
+## Built with
+
+We did not write any of these. The website itself uses no packages: the server is plain Node.js and Python,
+and the pages are plain HTML, CSS and JavaScript.
+
+| Python library | What we use it for |
+| --- | --- |
+| `pandas` | Outage and weather tables |
+| `numpy` | Number work in the model |
+| `pyarrow` | Reading and writing the `.parquet` data files |
+| `scikit-learn` | Training the outage model |
+| `certifi` | Secure downloads of the weather data |
+| `pytest` | Running the tests |
+
+| Outside service | What we use it for |
+| --- | --- |
+| Google Gemini (`generativelanguage.googleapis.com`) | Writing the plan's words |
+| Open-Meteo (`api.open-meteo.com`, `archive-api.open-meteo.com`) | Today's forecast and past weather |
+| Vercel and Render | Hosting the website |
+
+The county outlines come from us-atlas (ISC license) and the font is Archivo. See [Data sources](#data-sources)
+for the data.
 
 ## How AI is used
 
@@ -193,7 +215,7 @@ more than a week, so it has very little to learn that from. That is why the app 
 high number passes 24 hours, and never says a backup is enough. After 12 or 24 hours without power,
 it is hardly better than the county's usual length. Every table is in [docs/results.md](docs/results.md).
 
-## Limits
+## Known limitations
 
 - **The high number is not a safe upper limit.** 58% of test outages over 24 hours lasted longer than it.
   In the March 2025 ice storm that happened in 47 of 57 counties. So the app never says a backup is
@@ -212,6 +234,8 @@ it is hardly better than the county's usual length. Every table is in [docs/resu
   one on a low setting can last much longer. We assume 85% of a battery's energy reaches the machine, and some
   power figures are our own estimates, marked in `data/devices.csv`. Old or cold batteries last less.
 - **Patient counts cover Medicare only**, so the real number of people on powered equipment is higher.
+- **Some parts are fixed on purpose.** The warnings, the 911 line and the ready-made plans are words we wrote.
+  The March 2025 replay and the patient counts are saved files, not live data.
 - **The AI plan is general advice, not medical advice.** Our word checks catch numbers and "stay home"
   wording, but cannot judge every sentence.
 
@@ -242,6 +266,16 @@ npm start                 # open http://localhost:3000
 There is nothing to install for the website. Without a key everything still works, but the plan is our
 ready-made one.
 
+**Settings** (in `.env`, all optional):
+
+| Name | What it does | If you leave it empty |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Lets Gemini write the plan | Our ready-made plan is shown |
+| `GEMINI_MODEL` | Gemini model for the first try | `gemini-flash-latest` |
+| `GEMINI_FALLBACK_MODEL` | Faster model for the second and third tries | `gemini-flash-lite-latest` |
+| `PYTHON` | Python program the server runs | The one in `.venv`, or `python3` |
+| `PORT` | Port the website runs on | `3000` |
+
 **Run the tests and the model:**
 
 ```bash
@@ -268,18 +302,24 @@ To rebuild the outage and weather tables from the raw files, see
 
 Problems we found in the data, and what we did about each one, are in [docs/data-notes.md](docs/data-notes.md).
 
-## Credits and honest AI use
+## Credits and disclosures
 
 **Team:** Devyani Shekhawat ([@pinkpancakeee](https://github.com/pinkpancakeee)) and Pranay Chellam
 ([@pranaychellam-source](https://github.com/pranaychellam-source)).
 
-**AI assistance:** we are beginners. Claude Code, Anthropic's AI coding assistant, wrote the code, the tests, the web pages, and most of this README. We chose the problem, decided what the app should and should not say, ran the data downloads, and tested the site.
+**AI tools used:** we are beginners. Claude Code, Anthropic's AI coding assistant, wrote the code, the tests, the web pages, and most of this README. We chose the problem, decided what the app should and should not say, ran the data downloads, and tested the site.
+The finished app also uses Google Gemini to word the plan (see [How AI is used](#how-ai-is-used)).
 
-**When it was built:** a generic starter page and server, with no project logic, was set up on Dec 19. Everything
+**Built during a Devpost hackathon:** a generic starter page and server, with no project logic, was set up on Dec 19. Everything
 else was made during ForgeHacks (Dec 20 to 27, 2026).
 
 **Design:** the home page's scrolling story was inspired by a free MotionSites design. The artwork, words and code were made
 for this project. The font is Archivo, under the SIL Open Font License (`public/fonts/OFL.txt`).
+
+## License
+
+Our code is open source under the [MIT License](LICENSE). The data, the county outlines and the Archivo font
+belong to their sources and keep their own terms.
 
 ## Repository map
 
@@ -289,6 +329,8 @@ forgehacks-app/
 ├── plan-writer.js          Tries the AI up to 3 times, then uses our ready-made plan
 ├── plan-limit.js           Limits how many AI plans one visitor can ask for
 ├── requirements.txt        Python packages for the data and model
+├── .env.example            Settings you can change, with no real key in it
+├── LICENSE                 MIT License
 │
 ├── public/                 The website
 │   ├── index.html          Home page: the storm story
