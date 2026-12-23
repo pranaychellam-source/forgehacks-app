@@ -143,7 +143,7 @@ async function handle(req, res) {
     return send(res, 200, await writePlan(p, {
       models: mayUseAI(who) ? [MODEL, FALLBACK_MODEL, FALLBACK_MODEL] : [],
       ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
-      check: (text, status) => runway("check", JSON.stringify({ text, status }), "src.plan"),
+      check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out }), "src.plan"),
     }));
   }
 
