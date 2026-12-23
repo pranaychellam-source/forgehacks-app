@@ -4,8 +4,9 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-const FAILED = "Something went wrong on our side. Try again.";
-export const BUSY = "The server is busy. Try again in a moment.";
+// not_run: Python never answered, so nothing was wrong with the question itself (plan-writer.js needs to know).
+const FAILED = { error: "Something went wrong on our side. Try again.", not_run: true };
+export const BUSY = { error: "The server is busy. Try again in a moment.", not_run: true };
 
 // timeout: the longest one question may take. Then Python is stopped, and started fresh for the next one.
 // maxWaiting: past this many people in line, the rest are told the server is busy.
@@ -19,14 +20,14 @@ export function pythonHelper({ python, cwd, args = ["-m", "src.helper"], timeout
       if (child !== c) return; // an old one we already replaced
       child = null;
       log(`Python helper stopped: ${why}`);
-      finish({ error: FAILED });
+      finish(FAILED);
     };
     c.on("error", (e) => gone(e.message));
     c.on("exit", (code, signal) => gone(signal || `code ${code}`));
     c.stdin.on("error", () => {}); // it closed while we were writing; "exit" deals with it
     createInterface({ input: c.stdout }).on("line", (line) => {
       if (child !== c) return;
-      try { finish(JSON.parse(line)); } catch (e) { log(`Python helper sent something odd: ${e.message}`); finish({ error: FAILED }); }
+      try { finish(JSON.parse(line)); } catch (e) { log(`Python helper sent something odd: ${e.message}`); finish(FAILED); }
     });
     return c;
   }
@@ -49,7 +50,7 @@ export function pythonHelper({ python, cwd, args = ["-m", "src.helper"], timeout
       child = null;
       stuck?.kill("SIGKILL");
       log(`Python helper took over ${timeout} ms on ${current.what}`);
-      finish({ error: FAILED });
+      finish(FAILED);
     }, timeout);
     child.stdin.write(current.line);
   }
@@ -58,7 +59,7 @@ export function pythonHelper({ python, cwd, args = ["-m", "src.helper"], timeout
     // Starts Python before anyone asks, so the first visitor does not wait for it.
     warm() { child ??= start(); },
     ask(module, command, input = "") {
-      if (waiting.length >= maxWaiting) return Promise.resolve({ error: BUSY });
+      if (waiting.length >= maxWaiting) return Promise.resolve(BUSY);
       return new Promise((resolve) => {
         waiting.push({ resolve, what: `${module} ${command}`, line: JSON.stringify({ module, command, input }) + "\n" });
         next();

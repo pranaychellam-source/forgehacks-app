@@ -418,9 +418,8 @@ forgehacks-app/
 │   ├── devices.csv         Machines and batteries, with sources
 │   ├── live_model.json     The trained model for when an outage starts
 │   ├── checkin_model.json  The trained storm check-in
-│   └── processed/          Outage, weather and storm check-in tables
 │   ├── plan-safety/        Dangerous and good example plans for testing the checks
-│   └── processed/          Outage and weather tables
+│   └── processed/          Outage, weather and storm check-in tables
 │
 ├── docs/
 │   ├── results.md          Full test results, good and bad

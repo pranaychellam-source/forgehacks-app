@@ -41,14 +41,14 @@ test("bad questions get an error and the next one still works", async () => {
 test("a crash fails one question, then Python starts again", async () => {
   const h = pythonHelper({ ...quiet, args: FAKE });
   const out = await Promise.all(["a", "crash", "b"].map((x) => h.ask("m", "c", x)));
-  assert.deepEqual([out[0].got, !!out[1].error, out[2].got], ["a", true, "b"]);
+  assert.deepEqual([out[0].got, out[1].not_run, out[2].got], ["a", true, "b"]);
   h.stop();
 });
 
 test("a stuck question is stopped, and the people behind it are served", async () => {
   const h = pythonHelper({ ...quiet, args: FAKE, timeout: 1500 });
   const out = await Promise.all(["hang", "b"].map((x) => h.ask("m", "c", x)));
-  assert.ok(out[0].error);
+  assert.ok(out[0].error && out[0].not_run);
   assert.equal(out[1].got, "b");
   h.stop();
 });
@@ -56,7 +56,7 @@ test("a stuck question is stopped, and the people behind it are served", async (
 test("a very long line says busy, and a missing Python gives an error", async () => {
   const h = pythonHelper({ ...quiet, args: FAKE, maxWaiting: 1 });
   const out = await Promise.all(["a", "b", "c"].map((x) => h.ask("m", "c", x)));
-  assert.deepEqual([out[0].got, out[1].got, out[2].error], ["a", "b", BUSY]);
+  assert.deepEqual([out[0].got, out[1].got, out[2]], ["a", "b", BUSY]);
   h.stop();
   assert.ok((await pythonHelper({ ...quiet, python: "no-such-python" }).ask("live", "url", "{}")).error);
 });

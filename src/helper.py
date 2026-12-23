@@ -17,7 +17,7 @@ from contextlib import redirect_stdout
 from src import live, plan, runway_screen
 
 MODULES = {"live": live, "plan": plan, "runway_screen": runway_screen}
-FAILED = json.dumps({"error": "Something went wrong on our side. Try again."})
+FAILED = json.dumps({"error": "Something went wrong on our side. Try again.", "not_run": True})
 
 
 def answer(line):
