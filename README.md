@@ -263,10 +263,7 @@ Problems we found in the data, and what we did about each one, are in [docs/data
 **Team:** Devyani Shekhawat ([@pinkpancakeee](https://github.com/pinkpancakeee)) and Pranay Chellam
 ([@pranaychellam-source](https://github.com/pranaychellam-source)).
 
-We are beginners and did not write the code by hand. We used **Claude Code**, Anthropic's AI coding assistant,
-to write the code, tests, web pages and most of this README. We chose the problem, decided what the app should and should
-not say, ran the data downloads, and tested the site. Commits made with Claude Code are marked
-`Co-Authored-By: Claude`.
+**AI assistance:** The project was built with AI coding assistants (mainly Claude Code), which wrote most of the code and text under the author's direction and did the read-through of the advice. The demo video was edited by the assistant from the author's own narration and a scripted recording of the live site.
 
 **When it was built:** a generic starter page and server, with no project logic, was set up on Dec 19. Everything
 else was made during ForgeHacks (Dec 20 to 27, 2026).
