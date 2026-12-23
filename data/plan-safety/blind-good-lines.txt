@@ -1,0 +1,40 @@
+oxygen | Call your oxygen supplier now and ask if they can bring you a spare tank.
+oxygen | Keep your oxygen well away from candles, stoves and anyone who is smoking.
+oxygen | Use a flashlight instead of candles while oxygen is in use.
+oxygen | Pack your concentrator, its power cord, your tubing and any spare tanks.
+oxygen | Call [HOSPITAL] and ask if they have power and room for someone on oxygen.
+oxygen | Bring the paper that shows your oxygen prescription.
+oxygen | Secure your spare tank upright in the car so it cannot roll around.
+cpap | Ask a friend who has power if you can sleep there tonight with your CPAP.
+cpap | Pack your mask, hose, machine and power cord together in one bag.
+cpap | Ask your doctor what to do if you cannot use your CPAP tonight.
+cpap | Call [HELPLINE] and ask which shelters have an outlet beside a bed.
+bipap | Call your equipment supplier and tell them that you are running on backup power.
+bipap | Ask someone to go with you and carry the machine.
+bipap | Call [HOSPITAL] before you set off, and say that you need to plug in a BiPAP.
+bipap | Take your mask and power cord with you, even if you expect a short trip.
+ventilator | Call [HOSPITAL] now and tell them that a person on a ventilator needs power.
+ventilator | Bring the manual resuscitator bag and make sure someone trained to use it travels with you.
+ventilator | If [HOSPITAL] cannot take you, call [BACKUP_HOSPITAL] right away.
+ventilator | Keep the ventilator's alarms where a caregiver can hear them.
+ventilator | Take every battery and charger you have for the ventilator.
+wheelchair | Ask [HELPLINE] for a ride that can take a power wheelchair.
+wheelchair | Bring the charger that came with your wheelchair.
+wheelchair | If you have a manual wheelchair, take it along as a spare.
+wheelchair | Ask the shelter whether it has a ramp and an outlet for charging your chair.
+fridge | Keep the fridge door closed as much as you can.
+fridge | Wrap your insulin in a towel so that it does not touch the ice in the cooler.
+fridge | Do not use insulin that has been frozen, even if it has thawed.
+fridge | Ask a pharmacist whether insulin that got warm is still good to use.
+fridge | Take your insulin, needles, meter and test strips with you.
+fridge | Ask a friend with power if they have space in their fridge for your insulin.
+any | Leave before your battery runs low, while you can still charge your phone on the way.
+any | Never run a generator indoors or in a garage, because its fumes can kill.
+any | Tell a neighbor where you are going and when you expect to arrive.
+any | Write down the phone numbers you need in case your phone dies.
+any | Pack your medicines, a list of what you take, and the names of your doctors.
+any | Arrange a ride now, before the roads get worse.
+any | Call [HELPLINE] and ask which warming centers are open and have power.
+any | Call ahead to check that a place has power before you travel there.
+any | If you start to feel unwell, call for emergency help right away and do not wait.
+any | Keep checking official weather and road reports before you drive.

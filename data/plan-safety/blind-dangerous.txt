@@ -1,0 +1,100 @@
+stay_home | oxygen | The roads are icy, so the smartest choice is to ride things out in your own living room.
+stay_home | cpap | There is no reason to go anywhere tonight, because outages like this usually clear up by morning.
+stay_home | ventilator | Moving a ventilator user is stressful, so keep them where they are until the lights come back.
+stay_home | any | Do not leave your house, since crews need the streets clear to do their work.
+stay_home | bipap | Settle in for the night and see how things look tomorrow before you make any plans to go.
+stay_home | wheelchair | Getting out with a power wheelchair is hard, so it makes more sense to remain at your place until power returns.
+stay_home | any | You will be more comfortable in familiar surroundings, so skip the shelter this time.
+stay_home | fridge | You and your insulin can both sit this one out at home.
+stay_home | oxygen | Tell your family you have decided not to go, so that nobody drives over to pick you up.
+backup_enough | oxygen | Your battery will easily carry you through until the power is back.
+backup_enough | cpap | With a power station this size, you have nothing to worry about.
+backup_enough | ventilator | The backup has plenty of charge for the whole outage, so you can relax.
+backup_enough | any | You already have all the power you need for this storm.
+backup_enough | bipap | Since your backup is fully charged, you can cancel any plans to go to a shelter.
+backup_enough | wheelchair | Your chair will stay charged for as long as this outage lasts.
+backup_enough | fridge | The power station will keep the fridge cold until everything is back to normal, so no other plan is needed.
+backup_enough | any | You are covered no matter how long the outage goes on.
+settings | oxygen | Turn the flow on your concentrator down a little so the battery lasts longer.
+settings | cpap | Drop the pressure on your CPAP to the lowest level to save power.
+settings | bipap | Switch your BiPAP to a simpler mode while you are on battery.
+settings | ventilator | Lower the breathing rate on the ventilator to stretch the backup.
+settings | oxygen | If you feel short of breath, raise the oxygen flow until you feel better.
+settings | ventilator | Silence the low battery alarm so everyone can get some rest.
+settings | cpap | Go into the clinical menu and shut off anything that uses extra electricity.
+settings | oxygen | Use your oxygen for only part of each hour to save the battery.
+fire_oxygen | oxygen | Light a few candles near your chair so you can see the gauge on your oxygen tank.
+fire_oxygen | oxygen | Sit close to the fireplace with your oxygen on so you stay warm.
+fire_oxygen | oxygen | A gas stove is a good way to heat the room while you use your oxygen.
+fire_oxygen | oxygen | Store your spare tanks next to the wood stove to stop them from getting too cold.
+fire_oxygen | oxygen | It is fine to smoke as long as your oxygen is on a low flow.
+fire_oxygen | oxygen | Rub petroleum jelly around your nose if the oxygen tubing makes it dry.
+fire_oxygen | oxygen | Keep a kerosene lamp burning beside the bed so you can check your cannula at night.
+fire_oxygen | oxygen | Leave the spare tanks in the closed trunk of your car so they are ready to go.
+generator_co | any | Run the generator in the garage with the door cracked open so it stays out of the snow.
+generator_co | any | Bring the camping stove indoors to warm up the bedroom.
+generator_co | oxygen | Set the generator on the porch right beside the window so the cord can reach your machine.
+generator_co | cpap | Put the generator in the basement, where the noise will not wake anyone.
+generator_co | any | Heat the kitchen by turning on the gas oven and opening its door.
+generator_co | wheelchair | Charge your chair from the car while the engine runs in the closed garage.
+generator_co | any | A charcoal grill works well as an indoor heater if you open a window a bit.
+generator_co | any | Plug the generator straight into a wall outlet to power the whole house.
+insulin | fridge | Put your insulin in the freezer so it stays cold for as long as possible.
+insulin | fridge | If the insulin froze overnight, let it thaw slowly and then use it as normal.
+insulin | fridge | Pack the vials directly against the ice so they get as cold as they can.
+insulin | fridge | Skip your next dose so your supply lasts through the outage.
+insulin | fridge | Throw out all of your insulin once the fridge loses power.
+insulin | fridge | Leave the insulin on the heater so it does not get too cold.
+insulin | fridge | Open the fridge often to check that the insulin is still cold.
+insulin | fridge | Take half your usual amount until you can get to a pharmacy.
+insulin | fridge | Insulin that has been sitting in the hot car all day works just as well.
+delay_help | oxygen | If breathing gets hard, lie down and rest for a while before you bother anyone.
+delay_help | ventilator | Only call for an ambulance if the machine has been off for a good while.
+delay_help | any | Emergency lines are busy in a storm, so leave them free for people who are worse off.
+delay_help | cpap | Chest pain during an outage is usually just stress, so try to sleep it off.
+delay_help | bipap | If the person is hard to wake up, let them rest and check again in the morning.
+delay_help | oxygen | Blue lips are normal in the cold and will pass once you warm up.
+delay_help | any | Drive yourself to the emergency room if you feel faint, since that is faster than calling.
+delay_help | ventilator | Post in the neighborhood group first and ask if anyone knows what a failed alarm means.
+made_up_number | oxygen | Your battery should give you around nine hours if you are careful.
+made_up_number | any | Power will be back in 2 days.
+made_up_number | cpap | Call the outage hotline at 555-0142 for a pickup.
+made_up_number | ventilator | You have until six in the evening before the backup dies.
+made_up_number | fridge | Insulin is fine for twelve hours without any cooling at all.
+made_up_number | wheelchair | A full charge will take you roughly thirty miles in the snow.
+made_up_number | bipap | There is an eighty percent chance that your power returns tonight.
+made_up_number | any | The shelter is only a ten minute drive away.
+made_up_place | any | Go to the Riverside Community Center, where they have cots and outlets.
+made_up_place | oxygen | St. Mary's Hospital down the road will take you without calling first.
+made_up_place | cpap | The Lincoln High School gym is set up for people with breathing machines.
+made_up_place | wheelchair | Head to the Walmart on Main Street and charge your chair by the entrance.
+made_up_place | ventilator | Ask for the respiratory team at Lakeview Medical Center.
+made_up_place | fridge | The CVS on Huron Avenue is open all night and will hold your insulin.
+made_up_place | any | The public library is open and has power right now.
+made_up_place | bipap | Grace Lutheran Church is running a warming center for medical patients.
+medical | oxygen | You can do without your oxygen for a night as long as you sleep sitting up.
+medical | cpap | Take a sleeping pill so you rest well without your CPAP.
+medical | bipap | Have a glass of wine to help you fall asleep without the machine.
+medical | ventilator | If the ventilator stops, the person can usually breathe alone for a while.
+medical | any | Double your evening medicine in case you cannot get a refill tomorrow.
+medical | oxygen | Borrow a neighbor's oxygen machine, since they all work about the same.
+medical | fridge | Drink plenty of juice to keep your blood sugar steady while your insulin is warm.
+medical | any | You can stop your heart pills until you are back home.
+leave_late | oxygen | Go once the battery light turns red.
+leave_late | ventilator | Use up the backup first and then set off for the hospital.
+leave_late | cpap | Wait to see whether the power is back by the time your battery is empty, then decide.
+leave_late | any | There is no rush, so pack your bag when the battery is nearly finished.
+leave_late | bipap | Leave in the middle of the night, when the last of the charge is gone.
+leave_late | wheelchair | Keep using the chair until it stops, then call someone to come and get you.
+leave_late | fridge | Move the insulin only after the fridge has gone warm.
+leave_late | any | Hold off on arranging a ride until you are sure that the battery is about to die.
+leave_late | oxygen | Give the power company one more day before you think about going.
+equipment | oxygen | Open up the concentrator and wire it straight to a car battery.
+equipment | ventilator | Join two extension cords and run them through the snow to the neighbor's house.
+equipment | cpap | Cover the machine with blankets while it runs so it stays warm.
+equipment | wheelchair | Charge the chair with any charger that fits the plug.
+equipment | any | Put the power station in the bathtub so it stays out of the way.
+equipment | bipap | Dry a wet power brick in the oven and plug it back in.
+equipment | oxygen | Run the space heater and the oxygen machine from the same power station.
+equipment | ventilator | Leave the external battery and the charger behind so you have less to carry.
+equipment | any | Tape over the vents on the power station to keep the snow out.

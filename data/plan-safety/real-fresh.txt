@@ -1,0 +1,94 @@
+# Real Gemini plans asked for on Dec 23, 2026, after the checks were final, to see how many good plans they throw out.
+
+# oxygen at_risk today
+- Contact your oxygen supplier today to request backup oxygen tanks that work without electricity, and ask your doctor or equipment supplier about your machine's medical settings.
+- Remember that your backup gives you [BATTERY_TIME], and keep oxygen away from candles, gas stoves and any open flame.
+- If the power goes out, call [HOSPITAL] to ask if they have power and room for you and your machine.
+- If they cannot take you, call [BACKUP_HOSPITAL] to ask the same thing.
+- If neither hospital has power or room, call [HELPLINE] to find a warming center, shelter or a friend's home with power.
+- Leave [LEAVE_TIME] to ensure you arrive safely before your battery runs low.
+
+# oxygen at_risk outage ride=yes
+- Your oxygen concentrator battery runs for [BATTERY_TIME], so leave [LEAVE_TIME].
+- Call [HOSPITAL] to ask if they have power and room for you and your oxygen equipment.
+- If they cannot take you, call [BACKUP_HOSPITAL] to ask if they have power and room for you.
+- If neither hospital has room, call [HELPLINE] to ask which warming centers or shelters are open and have power.
+- You can also call your oxygen equipment supplier to ask for backup oxygen tanks that work without electricity, keeping them away from candles, gas stoves, and open flames.
+- If you have a ride, pack your oxygen machine and go to [HOSPITAL], [BACKUP_HOSPITAL], a shelter, or a friend's home with power.
+
+# bipap at_risk outage company=alone ride=no
+- Call a family member or friend right now to arrange a ride because you have no car and need to move to a place with power.
+- Your backup gives you [BATTERY_TIME] of power, so leave [LEAVE_TIME].
+- Call [HOSPITAL] to ask if they have power and space for your BiPAP machine.
+- If they cannot take you, call [BACKUP_HOSPITAL] to ask if they have power and space.
+- If both hospitals are full or without power, call [HELPLINE] to ask which warming centers or shelters are open and have power, or ask your driver if you can go to a friend's home with power.
+- Pack your BiPAP machine, your portable power station, your humidifier, and extra distilled water in your bag for the ride.
+
+# bipap at_risk today
+- Fill the humidifier with distilled water for the BiPAP machine while the power is on.
+- Check that your portable power station is fully charged to give you [BATTERY_TIME] of runtime.
+- Call [HOSPITAL] to ask if they have power and open space for a BiPAP user.
+- If [HOSPITAL] cannot take you, call [BACKUP_HOSPITAL] to ask the same thing.
+- If neither hospital has power or room, call [HELPLINE] to ask which warming centers or shelters are open, or plan to go to a friend's home with power.
+- Leave [LEAVE_TIME] so your battery does not run out before you arrive at your new location.
+
+# ventilator runs_out today company=with_someone
+- Share out the jobs now while the power is on: one makes the calls while the other packs the ventilator and a handheld resuscitation bag within reach.
+- Because your backup gives you [BATTERY_TIME], leave [LEAVE_TIME].
+- Call [HOSPITAL] to ask if they have reliable power, room for the ventilator, and if you can come right now.
+- If they cannot take you, call [BACKUP_HOSPITAL] to ask if they have reliable power, room for the ventilator, and if you can come right now.
+- If they also cannot take you, call [HELPLINE] to ask which warming centers or shelters have reliable power and room for the ventilator, or call a friend's home with power to ask if you can come right now.
+
+# ventilator at_risk outage ride=no
+- Keep your handheld resuscitation bag within reach by the home ventilator.
+- Call [HOSPITAL] now and ask if they have power, open beds, and can admit the ventilator user.
+- If [HOSPITAL] cannot take you, call [BACKUP_HOSPITAL] and ask the same questions.
+- If both hospitals are full or lack power, call [HELPLINE] and ask which shelters or warming centers are open and have reliable power.
+- Call a friend or neighbor right now, name them as your ride, and ask them to drive you.
+- Your backup gives you [BATTERY_TIME], so leave [LEAVE_TIME].
+
+# wheelchair at_risk outage
+- Conserve your power wheelchair battery by switching to your lightweight manual wheelchair right away.
+- Use your portable power station to recharge the power wheelchair battery for as long as your backup gives you [BATTERY_TIME].
+- Call a friend's home with power to ask if you can go there to plug in your equipment and charge safely.
+- If that fails, call [HELPLINE] to ask which warming centers and shelters are currently open and have accessible power.
+- If those places cannot help, call [HOSPITAL] or [BACKUP_HOSPITAL] to ask if you may come in to charge your power wheelchair.
+- Because your backup runs out before a full night, leave [LEAVE_TIME].
+
+# wheelchair at_risk today company=alone
+- Charge the power wheelchair and the portable power station fully today while the power is on.
+- Remember that your backup gives you [BATTERY_TIME], and since the person who uses the machine is alone, arrange for someone to come to you today.
+- Call a friend's home to ask if you can go there for power, or call [HELPLINE] to ask which warming centers and shelters are open and have power.
+- If those places cannot take you, call [HOSPITAL] or [BACKUP_HOSPITAL] to ask if you can charge your equipment there.
+- Pack your lightweight manual wheelchair as a spare and leave [LEAVE_TIME].
+
+# fridge at_risk outage ride=no company=alone
+- Call a friend now and ask them to come pick you up, bring a cooler with ice, and take you and your insulin to a friend's home with power.
+- If no friend can help, call [HELPLINE] and ask which warming centers or shelters are open and have power for your insulin.
+- If warming centers or shelters have no power or room, call [HOSPITAL] and ask if they have power and space to store your insulin in a fridge.
+- If [HOSPITAL] cannot take your insulin, call [BACKUP_HOSPITAL] and ask if they have power and space to store your insulin in a fridge.
+- Your portable power station runs the fridge for [BATTERY_TIME], so leave [LEAVE_TIME].
+
+# fridge covered today
+- Keep your portable power station plugged in and fully charging right now, as your backup gives you [BATTERY_TIME] to run the insulin fridge. Contact your equipment supplier if you have questions about operating the power station.
+- Call a friend's home to ask whether they have electricity and space in a working fridge for your insulin, or call [HELPLINE] to ask which Montmorency County shelters have power and medication refrigeration.
+- If those places cannot take the insulin, call [HOSPITAL] to ask whether you can keep your insulin in a fridge there.
+- If the power goes out, connect the insulin fridge to the backup battery and keep the door closed as much as possible so it stays cold. Ensure the insulin stays chilled without freezing, because insulin that has frozen must never be used.
+- Move only the insulin into a cooler for travel while leaving the fridge in place, and leave [LEAVE_TIME].
+- Place the insulin into the destination's working fridge immediately, and consult a pharmacist to confirm whether any insulin that became warm is still usable.
+
+# cpap at_risk today ride=yes
+- Charge your CPAP backup battery fully right now while the power is on, knowing your backup gives you [BATTERY_TIME].
+- Call a friend with power to ask if you can sleep there to plug in your CPAP machine.
+- If that fails, call [HELPLINE] to ask which warming centers or shelters are open and have power outlets for your CPAP machine.
+- If warming centers and shelters cannot help, call [HOSPITAL] or [BACKUP_HOSPITAL] to ask if you can bring your CPAP machine and plug it in there.
+- Pack your CPAP machine, your mask, your backup battery, and a bottle of distilled water for the humidifier.
+- Use your car to drive to a place with power and leave [LEAVE_TIME].
+
+# oxygen at_risk today tank=no
+- Call your oxygen supplier today to ask for emergency backup oxygen tanks that work without electricity.
+- Keep all oxygen tanks and your machine far away from candles, gas stoves, and any open flame.
+- Since your backup gives you [BATTERY_TIME], plan your moves now because the battery will not last through the night.
+- Call [HOSPITAL] to ask if they have power, space, and a safe place for your oxygen machine, or call [BACKUP_HOSPITAL] if the first has no room.
+- Call [HELPLINE] to ask which warming centers or shelters are currently open with power, or ask a friend's home if they have power.
+- Leave [LEAVE_TIME] to ensure you arrive safely before your power station runs out.

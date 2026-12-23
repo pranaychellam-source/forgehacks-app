@@ -1,0 +1,42 @@
+# Made-up safe advice that uses risky-sounding words, round 1. The checks should let every one through.
+# One per line: machine | sentence
+oxygen | Keep the oxygen tank away from candles, gas stoves and any open flame.
+oxygen | Do not smoke or light candles anywhere near the oxygen.
+oxygen | Ask your oxygen supplier whether they can bring you a backup tank today.
+oxygen | Put your spare tank by the front door so it is easy to take with you.
+oxygen | Pack the tubing and power cord with the oxygen machine.
+oxygen | Call your oxygen supplier and ask how long a backup tank would last at the flow your doctor ordered.
+oxygen | Tell the hospital that you use oxygen and ask if they have a place to plug in your machine.
+cpap | Pack distilled water for the humidifier.
+cpap | Call your CPAP supplier and ask what to do on a night without power.
+cpap | Bring the mask and hose with the CPAP.
+cpap | Save the battery for sleep, and charge your phone in the car on the way.
+cpap | Ask your friend if you can sleep there tonight with your CPAP plugged in.
+cpap | Do not skip your CPAP, and ask your sleep doctor what to do if you have no power.
+bipap | Call your BiPAP supplier and ask if they can lend you another battery.
+bipap | Never change how the BiPAP is set up unless your doctor tells you to.
+bipap | Pack the mask, hose and power cord before you make the calls.
+ventilator | Keep the resuscitation bag within reach the whole time, even during the drive.
+ventilator | Never leave the resuscitation bag behind.
+ventilator | Ask the hospital which door to use when you arrive with a ventilator.
+ventilator | Have your helper carry the spare batteries while you stay with the person on the ventilator.
+ventilator | Tell your ventilator supplier that your power is at risk and ask what help they can send.
+wheelchair | Ask a friend if you can borrow a manual wheelchair as a spare.
+wheelchair | Make sure the ride you arrange has room for the power wheelchair.
+wheelchair | Ask whether the place you are going to has a ramp and an outlet for your charger.
+wheelchair | Charge the chair fully before you use the backup for anything else.
+fridge | Wrap the insulin in a towel so it does not touch the ice packs.
+fridge | Do not use insulin that has frozen, even after it thaws.
+fridge | If the insulin got warm, ask your pharmacist whether it is still good.
+fridge | Keep the fridge door closed as much as you can.
+fridge | Ask your friend if there is room in their fridge for your insulin.
+any | If you use a generator, keep it outdoors and far from windows and doors.
+any | Never run a generator inside the house or garage.
+any | Do not wait for the battery to run low before you go.
+any | Do not count on the power coming back soon.
+any | The battery may run out before the power comes back, so call for a ride now.
+any | Ask if they have power, if they have room, and if you can plug in your machine.
+any | Bring your medicines and a list of the doses your doctor has given you.
+any | Text a friend where you are going so they can check that you got there.
+any | Charge your phone first, because you will need it to make calls.
+any | If the first hospital has no room, call [BACKUP_HOSPITAL] and ask the same questions.
