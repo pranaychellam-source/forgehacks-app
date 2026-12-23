@@ -208,7 +208,8 @@ how many customers are out. We compared it with TabICL, a pre-trained model for 
 `src/export_model.py` writes the trained trees to `data/live_model.json` and `data/checkin_model.json`, so the
 web server needs only plain Python.
 
-If Gemini is busy or its plan is rejected, the server tries twice more with a faster Gemini model. After that,
+If Gemini is busy or its plan is rejected, the server tries twice more with a faster Gemini model. If
+the main model is over its limit, busy or too slow, the faster one takes every try for the next 10 minutes. After three failed tries,
 the page shows a plan from our own code, built from the same facts for that machine and county. The same happens after 12 plans per visitor in 10
 minutes, or 60 for everyone, which protects our free quota.
 

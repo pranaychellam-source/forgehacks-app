@@ -4,13 +4,14 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, sep } from "node:path";
-import { writePlan } from "./plan-writer.js";
+import { modelChooser, writePlan } from "./plan-writer.js";
 import { planLimit } from "./plan-limit.js";
 import { pythonHelper } from "./python-helper.js";
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
-// Used for a plan's second and third tries. It is quicker, and has its own usage limit.
+// Used for a plan's second and third tries, and for all of them while the main model rests (plan-writer.js).
+// It is quicker, and has its own usage limit.
 const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest";
 const KEY = process.env.GEMINI_API_KEY;
 const PUBLIC = join(import.meta.dirname, "public");
@@ -20,6 +21,7 @@ const VENV_PY = join(ROOT, ".venv", "bin", "python");
 const PYTHON = process.env.PYTHON || (existsSync(VENV_PY) ? VENV_PY : "python3");
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const mayUseAI = planLimit();
+const chooser = modelChooser({ main: MODEL, backup: FALLBACK_MODEL });
 // Every /api call, per visitor, so nobody can flood the server (the AI plan has its own, tighter limit).
 const mayCallApi = planLimit({ perVisitor: 60, total: 600, windowMs: 60_000 });
 const helper = pythonHelper({ python: PYTHON, cwd: ROOT });
@@ -129,8 +131,9 @@ async function handle(req, res) {
     if (p.error) return send(res, 400, p);
     const who = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
     const plan = await writePlan(p, {
-      models: mayUseAI(who) ? [MODEL, FALLBACK_MODEL, FALLBACK_MODEL] : [],
-      ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
+      models: mayUseAI(who) ? chooser.models() : [],
+      ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000)
+        .catch((e) => { chooser.failed(model, e); throw e; }),
       check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out, facts: p.facts, answers: p.answers }), "plan"),
     });
     return send(res, 200, { ...plan, places: p.places, leave_why: p.leave_why });
