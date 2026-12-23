@@ -7,7 +7,7 @@ ventilators. It estimates how long a major storm outage may last in a Michigan c
 with how long their machine can run on a backup battery, and gives them a plan while their phones still
 work. It also shows where the most people who rely on powered equipment live.
 
-**Live site:** https://forgehacks-app.onrender.com
+**Live site:** https://forgehacks-app.vercel.app (backup: https://forgehacks-app.onrender.com)
 
 Built for **ForgeHacks, December 2026**, AI for Social Good track.
 
@@ -15,7 +15,7 @@ Built for **ForgeHacks, December 2026**, AI for Social Good track.
 
 <!-- Screenshots live in docs/screenshots/. Replace a file there to update a picture here. -->
 <p align="center">
-  <a href="https://forgehacks-app.onrender.com"><img src="docs/screenshots/home-desktop.png" alt="Lifeline Hours home page: 23 days of outage, 2.4 hours of battery, over a stormy night with power lines and one lit house" width="820"></a>
+  <a href="https://forgehacks-app.vercel.app"><img src="docs/screenshots/home-desktop.png" alt="Lifeline Hours home page: 23 days of outage, 2.4 hours of battery, over a stormy night with power lines and one lit house" width="820"></a>
 </p>
 
 | On a phone | Check my backup | The AI-written plan |
@@ -142,7 +142,7 @@ If the forecast can't be fetched or looks wrong, the page says so and offers the
 made-up numbers. Open-Meteo sees the visitor's network address and county, and the page says that too.
 
 **Built with:** Node.js with no packages (web server), plain HTML, CSS and JavaScript (pages), Python with
-pandas and scikit-learn (data and model), Google Gemini (plan wording), and Render (hosting).
+pandas and scikit-learn (data and model), Google Gemini (plan wording), and Vercel and Render (hosting).
 
 ## How AI is used
 
