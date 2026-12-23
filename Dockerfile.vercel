@@ -2,6 +2,8 @@
 FROM node:24-alpine
 RUN apk add --no-cache python3
 WORKDIR /app
+# The hospitals for the plan (src/places.py). Without this file no plan can be written.
+COPY data/places.json ./data/
 COPY package.json server.js plan-writer.js plan-limit.js ./
 COPY public ./public
 COPY src ./src
