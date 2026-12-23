@@ -77,6 +77,7 @@ could not tell which would wait days and which would wait weeks.
 - **March 2025 replay.** What we would have said as the ice storm hit, next to what really happened.
 - **A plan in plain words.** Four to six steps written by AI and checked by our code, always ending with a
   fixed line about calling 911.
+- **Keep the plan.** Copy it, print it, or send it to someone from a phone, before the phones go down.
 - **Storm map.** Our warnings, the real outage lengths, and how many people in each county rely on powered
   equipment.
 - **Never an all clear.** However long the backup lasts, the app never says it is enough. It always says to
@@ -286,6 +287,8 @@ forgehacks-app/
 │   ├── map.html            Storm map
 │   ├── site.css            Shared styles
 │   ├── story.js            What the home page map shows at each point of the scroll
+│   ├── nav.js              The bar at the top: menu and current section
+│   ├── plan-text.js        The plan as plain text, to copy or send
 │   ├── map-logic.js        Map colors, labels and counts
 │   ├── live-forecast.js    Gets today's forecast in the browser
 │   ├── data/               County outlines, storm replay, patient counts

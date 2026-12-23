@@ -6,6 +6,7 @@
   <title>Lifeline Hours: county map</title>
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
+  <script type="module" src="nav.js"></script>
   <style>
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; align-items: start; }
     .mapbox { position: relative; }
@@ -33,9 +34,17 @@
 </head>
 <body class="page">
   <header class="bar"><nav aria-label="Main">
-    <a class="mark" href="/">Lifeline Hours</a>
-    <a href="map.html" aria-current="page">Storm map</a>
-    <a href="check.html">Check my backup</a>
+    <a class="mark" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#e9f0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M3 14L16 4L29 14"/><rect x="6.5" y="16.5" width="17" height="10" rx="2.5" fill="none" stroke="#e9f0f5" stroke-width="2.4"/><path fill="#e9f0f5" d="M25.5 19.5h2v4h-2z"/><rect x="9" y="19" width="4.5" height="5" fill="#ffb950"/></svg>Lifeline Hours</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <div class="links" id="links">
+      <a href="/#storm">The storm</a>
+      <a href="/#how">How it works</a>
+      <a href="/#evidence">Evidence</a>
+      <a href="map.html" aria-current="page">Storm map</a>
+      <a href="/#questions">Questions</a>
+      <a href="/#about">About</a>
+    </div>
+    <a class="button" href="check.html">Check<span class="rest"> my backup</span></a>
   </nav></header>
   <main>
   <h1>Storm outages by county</h1>
