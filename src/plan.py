@@ -58,7 +58,7 @@ TOO_LATE = re.compile(
 )
 # Only our code may name a place: the AI could name one that has closed or never existed.
 NAMED_PLACE = re.compile(
-    r"\b[A-Z][\w.'’&-]*(?: (?:of|the|and|&|[A-Z][\w.'’&-]*))* "
+    r"\b[A-Z][\w.'’&-]*(?: (?:(?:of|the|and|&) )*[A-Z][\w.'’&-]*)* "
     r"(?:Hospital|Medical Cent(?:er|re)|Health(?:care)?(?: System| Cent(?:er|re))?|Clinic|Church|School|Library|"
     r"Shelter|Community Cent(?:er|re)|Senior Cent(?:er|re)|Warming Cent(?:er|re)|Fire Station)\b"
     r"|\bRed Cross\b|\bSalvation Army\b")
@@ -71,6 +71,10 @@ SAYS_OPEN_OK = re.compile(r"\b(?:ask|asking|check|confirm|find out|if|whether|wh
 # Frozen insulin should not be used (FDA), so a plan may only mention it to say so.
 FROZEN = re.compile(r"\b(?:frozen|froze|thaw(?:s|ed)?)\b", re.IGNORECASE)
 FROZEN_OK = re.compile(r"\b(?:do not|don['’]t|never|must not|should not|throw|discard)\b", re.IGNORECASE)
+# The nearest hospital is often inside the county, so "get out of the county" contradicts the next step.
+LEAVES_COUNTY = re.compile(
+    r"\b(?:out of|outside(?: of)?|away from|leav(?:e|ing)|beyond|exit(?:ing)?) "
+    r"(?:the |your |this |(?-i:[A-Z][\w.'’-]* ){1,3})(?:county|area|region)\b", re.IGNORECASE)
 SETTINGS = re.compile(
     r"\b(?:lower|reduc|rais|increas|decreas|chang|adjust|set|switch|turn|disabl|disconnect|unplug|remov|skip|stop)"
     r"(?:e|es|ing|ting|ping|s)?\b[^.!?\n]{0,30}"
@@ -78,8 +82,8 @@ SETTINGS = re.compile(
     r"|\bwithout (?:using )?(?:the |your |its |a )?(?:heated )?humidifier\b", re.IGNORECASE)
 # The leaving time is a limit, so "do not leave [LEAVE_TIME]" or "wait until [LEAVE_TIME]" would turn it around.
 LATE_LEAVING = re.compile(r"(?:\bnot|n['’]t|\buntil|\bafter|\bwait(?:ing)?)\b[^.!?;\n]{0,30}\[LEAVE_TIME\]", re.IGNORECASE)
-LEAVING = re.compile(r"\b(?:leave|leaving|go|going|move|moving|head|way|depart|set off|travel)\b[^.!?\n]*\[LEAVE_TIME\]",
-                     re.IGNORECASE)
+_GO = r"\b(?:leave|leaving|go|going|move|moving|head|heading|way|depart|set off|set out|travel|drive|out the door|get out)\b"
+LEAVING = re.compile(rf"{_GO}[^.!?\n]*\[LEAVE_TIME\]|\[LEAVE_TIME\][^.!?\n]*{_GO}", re.IGNORECASE)
 # Words that make it fine only when they come just before: asking about a change, or saying not to make one.
 # "Turn it off, and call your doctor if you need help" still tells them to turn it off.
 SETTINGS_OK = re.compile(
@@ -288,6 +292,10 @@ def facts_for(r, fips):
 
 # Small words the AI puts before a marker that the fact already has: "leave by [within 1 hour ...]".
 EXTRA_WORDS = [
+    # "call [HOSPITAL] at [HOSPITAL]", or "at their phone number": the fact already carries the number.
+    (re.compile(r"\[(HOSPITAL|BACKUP_HOSPITAL|HELPLINE)\](?:,? (?:at|on|by calling|by phone at) |,? ?\()"
+                r"(?:\[\1\]|(?:their|the|its|this) (?:phone )?number)\)?", re.I), r"[\1]"),
+    (re.compile(r"\b(?:your|the|those|these) \[BATTERY_TIME\]", re.I), "[BATTERY_TIME]"),
     (re.compile(r"\b(?:(?:by|within|before|in|at|no later than|about|around) )+\[LEAVE_TIME\]", re.I), "[LEAVE_TIME]"),
     (re.compile(r"\b(?:(?:about|around|roughly|approximately|only about) )+\[BATTERY_TIME\]", re.I), "[BATTERY_TIME]"),
     (re.compile(r"\bthe \[(HOSPITAL|BACKUP_HOSPITAL|HELPLINE)\]", re.I), r"[\1]"),
@@ -403,6 +411,10 @@ def build_prompt(r, county, today=False, weather=None, answers=None):
         "You do not know any place names, phone numbers, hours or times, so write these markers, in capital "
         "letters with the square brackets, and our computer will put in the real facts:\n"
         + "".join(f"- [{name}]: {what}\n" for name, what in MARKERS.items()) +
+        "The hospital and helpline markers already carry the phone number, so write each marker once in a step, never "
+        "\"at [HOSPITAL]\" or \"at their number\" after it. [BATTERY_TIME] already starts with \"about\". Every step must "
+        "agree with the others. The hospitals may be inside the county, so never tell them to leave the county or the "
+        "area.\n"
         "Use " + ", ".join(f"[{m}]" for m in REQUIRED) + " at least once each. "
         f"{where} We do not know whether any place has power, is open or has room, so tell them to call and ask "
         "first, and never say that a place is open or ready for them. Never name a hospital, shelter, company or "
@@ -456,11 +468,13 @@ def check_plan(text, status, power_out=False, facts=None, answers=None):
         raise ValueError("The plan was empty")
     if len(text) > MAX_CHARS:
         raise ValueError("The plan was too long")
+    text = re.sub(r"^\s*\d{1,2}[.)]\s+", "- ", text, flags=re.MULTILINE)  # a numbered list is fine
     for pattern, words, why in (
             (DIGIT, text, "The plan contained numbers"),
             (ALL_CLEAR, text, "The plan said they are safe"),
             (STAY_HOME, ALLOWED.sub("", text), "The plan suggested staying home or relying on the backup"),
             (NAMED_PLACE, MARKER.sub("", text), "The plan named a place itself"),
+            (LEAVES_COUNTY, text, "The plan told them to leave the county, but the hospitals may be inside it"),
             (LATE_LEAVING, text, "The plan told them to leave too late"),
             *([(TOO_LATE, text, "The plan talked as if the power was still on")] if power_out else [])):
         if match := pattern.search(words):

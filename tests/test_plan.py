@@ -296,3 +296,29 @@ def test_telling_them_to_change_a_setting_is_rejected(step):
 def test_asking_about_a_setting_or_leaving_it_alone_is_allowed(step):
     _, facts, _ = cpap()
     plan.check_plan(f"{GOOD}\n- {step}", "at_risk", True, facts)
+
+
+@pytest.mark.parametrize("said", ["Call [HOSPITAL] at [HOSPITAL] and ask for help.", "Call [HOSPITAL] ([HOSPITAL]) and ask for help.",
+                                  "Call [HOSPITAL] at their phone number and ask for help.", "Call the [HOSPITAL] and ask for help."])
+def test_a_hospital_is_not_named_twice_in_a_row(said):
+    _, facts, _ = cpap()
+    assert plan.fill([said], facts) == [f"Call {facts['HOSPITAL'][0]} and ask for help."]
+
+
+@pytest.mark.parametrize("step", ["Ask a neighbor to drive you out of Cheboygan County.", "Leave the area.",
+                                  "Get a ride outside the county now."])
+def test_a_plan_cannot_send_them_out_of_the_county_its_hospital_is_in(step):
+    _, facts, _ = cpap()
+    with pytest.raises(ValueError, match="leave the county"):
+        plan.check_plan(f"{GOOD}\n- {step}", "at_risk", True, facts)
+
+
+def test_good_plans_are_not_rejected_for_their_style():
+    _, facts, _ = cpap()
+    plan.check_plan(f"{GOOD}\n- When leaving call a neighbor in Cheboygan County.", "at_risk", True, facts)
+    numbered = "\n".join(f"{i}. {line[2:]}" for i, line in enumerate(GOOD.splitlines(), 1))
+    assert len(plan.check_plan(numbered, "at_risk", True, facts)["steps"]) == 3
+    for old, new in (("[HOSPITAL] and", "[HOSPITAL], the nearest Hospital, and"), ("so leave [LEAVE_TIME]", "so [LEAVE_TIME] you must be on your way")):
+        plan.check_plan(GOOD.replace(old, new), "at_risk", True, facts)
+    with pytest.raises(ValueError, match="named a place"):
+        plan.check_plan(f"{GOOD}\n- Try University of Michigan Hospital.", "at_risk", True, facts)
