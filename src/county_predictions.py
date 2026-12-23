@@ -4,7 +4,8 @@
 
 The pages label the numbers from the file itself: "is_sample": true shows a fake-numbers banner, and
 "past_storm" shows a banner saying this is a past storm, not a live forecast.
-hours_actual, how long the power was really out, is allowed only with past_storm.
+hours_actual, how long the power was really out, and day_in, the prediction one day later, are allowed
+only with past_storm. The hours in day_in are hours left after that day.
 Each row is one county: fips, hours_low, hours_typical, hours_high. A county with no prediction
 is simply left out, and the map shows it in grey. Uses only the standard library.
 """
@@ -32,12 +33,14 @@ def check_rows(rows):
             raise ValueError(f"County {fips}: hours must run low <= typical <= high")
         if not 0 <= r.get("hours_actual", 0) < float("inf"):
             raise ValueError(f"County {fips}: hours_actual must be zero or more")
+        if "day_in" in r:
+            check_rows([{**r["day_in"], "fips": fips}])
 
 
 def write_predictions(rows, is_sample, note, out=OUT, past_storm=None):
     check_rows(rows)
-    if not past_storm and any("hours_actual" in r for r in rows):
-        raise ValueError("Rows with hours_actual are from a past storm: say which with past_storm")
+    if not past_storm and any("hours_actual" in r or "day_in" in r for r in rows):
+        raise ValueError("Rows with hours_actual or day_in are from a past storm: say which with past_storm")
     data = {"is_sample": is_sample, "past_storm": past_storm, "note": note, "counties": sorted(rows, key=lambda r: r["fips"])}
     out.write_text(json.dumps(data, indent=1) + "\n")
     return data

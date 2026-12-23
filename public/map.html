@@ -87,7 +87,7 @@
   <footer><p>Not an official warning and not medical advice. In an emergency, call 911. <span id="source"></span></p></footer>
 
   <script type="module">
-    import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "./map-logic.js";
+    import { ACTUAL_BANDS, NOT_WARNED, NO_DATA, WARNED, actualBand, actualText, banner, dayInText, hoursText, isSample, joinCounties, noPredictionLabel, pastStorm, warningBand, warningSummary } from "./map-logic.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const svg = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -152,6 +152,7 @@
                    el("p", null, `Predicted range: ${hoursText(p.hours_low)} to ${hoursText(p.hours_high)}.`));
         if (storm) box.append(el("p", "big", `Really out: ${actualText(p.hours_actual)}`),
                               el("p", "fake", `Past storm, ${storm}. Not a live forecast.`));
+        if (storm && p.day_in) box.append(el("p", null, dayInText(p.day_in)));
         if (fake) box.append(el("p", "fake", "Fake number, for testing only."));
       }
 

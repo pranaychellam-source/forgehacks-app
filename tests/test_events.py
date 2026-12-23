@@ -190,3 +190,20 @@ def test_load_customers_from_2024_zip(tmp_path):
                    "1001,Autauga,Alabama,2,2024-01-01 00:00:00,29666\n")
     cust = load_customers(tmp_path)
     assert cust.to_dict() == {"26031": 23978, "01001": 29666}
+
+
+def test_gaps_ignores_joins_where_one_file_runs_into_the_next():
+    t = pd.Timestamp
+    spans = [(t("2021-01-01"), t("2021-12-31")), (t("2022-01-01"), t("2022-12-31 23:45")),
+             (t("2023-01-01"), t("2023-12-31 23:45"))]
+    assert events.gaps(spans) == ([t("2021-01-01"), t("2022-01-01")],
+                                  [t("2021-12-31"), t("2023-12-31 23:45")])
+
+
+def test_a_plain_yearly_file_is_used_before_the_old_zip(tmp_path):
+    with zipfile.ZipFile(tmp_path / "eaglei_outages.zip", "w") as z:
+        for y in (2021, 2022):
+            z.writestr(f"eaglei_outages/eaglei_outages_{y}.csv", "old")
+    (tmp_path / "eaglei_outages_2022.csv").write_text("new")
+    got = {y: opener().read() for y, opener in events.year_sources(tmp_path)}
+    assert got == {2021: b"old", 2022: b"new"}

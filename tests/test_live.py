@@ -10,12 +10,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import live, plan
+from src import events, live, plan
 from src import weather as w
-from src.export_model import SHAPES
+from src.checkin_model import FEATURES, STAGES, CheckinModel
+from src.export_model import SHAPES, export_checkin
 from src.model import AFTER, BEFORE, NEVER_FEATURES, add_calendar, load_events, split
 from src.runway_screen import result
 from src.storm_replay import replay_model
+from tests.test_checkins import FAST, fake_checkins
 
 NOW = datetime(2026, 12, 22, 20, 35, tzinfo=timezone.utc)
 
@@ -36,15 +38,14 @@ def forecast(day=NOW, seed=0, **changes):
 # ---------- same answers as the real model ----------
 
 def test_export_gives_the_same_hours_as_the_real_model():
-    events = load_events()
-    past = split(events)[2]
+    past = split(load_events())[2]
     past = past[past["state"] == "Michigan"].reset_index(drop=True)
     assert len(past) >= 200
     counties = live.load_model()["counties"]
     ours = [live.predict_hours({**row, "usual_hours": counties[row["fips_code"]]["usual_hours"],
                                 "customers": counties[row["fips_code"]]["customers"]})
             for row in past.to_dict("records")]
-    real = replay_model(events).predict(past)
+    real = replay_model(load_events()).predict(past)
     np.testing.assert_allclose(ours, real, rtol=1e-9, atol=1e-9)
 
 
@@ -76,6 +77,53 @@ def test_calendar_is_gmt_like_training(monkeypatch):
     want = add_calendar(pd.DataFrame({"start": [pd.Timestamp("2027-01-01 02:10")], "fips_code": ["26031"]})).iloc[0]
     assert all(seen[k] == want[k] for k in ("month", "hour", "weekday", "state_code"))
     assert (seen["month"], seen["hour"]) == (1, 2)
+
+
+# ---------- a storm check-in: the power is already out ----------
+
+def day_in(**changes):
+    return {"hours_so_far": 24, "county_out": 12_000, "state_out": 90_000, **changes}
+
+
+def test_checkin_export_gives_the_same_hours_as_the_real_model(monkeypatch):
+    d = fake_checkins()
+    model = CheckinModel(settings=FAST).fit(d).adjust_range(d)
+    counties = pd.DataFrame({"fips_code": ["26031"], "state": "Michigan"})
+    data = export_checkin(model, counties, pd.Series({"26031": 1000, "39001": 5000}))
+    assert data["state_customers"] == 1000 and len({tuple(s) for s in data["shifts"]}) == 4
+    monkeypatch.setattr(live, "load_checkin", lambda: json.loads(json.dumps(data)))
+    rows = d[d["fips_code"] == "26031"]
+    ours = [live.predict_hours_left({**r, "usual_hours": data["usual_hours"]["26031"]}) for r in rows.to_dict("records")]
+    np.testing.assert_allclose(ours, model.predict(rows), rtol=1e-9, atol=1e-9)
+
+
+def test_checkin_file_matches_the_model_code():
+    model = live.load_checkin()
+    assert model["features"] == FEATURES and model["stages"] == list(STAGES)
+    assert set(model["usual_hours"]) == set(live.load_model()["counties"])
+    assert live.CHECKIN_FILE.stat().st_size < 1_000_000
+
+
+def test_more_customers_out_means_a_longer_wait():
+    few, many = (live.estimate("26031", forecast(), NOW, day_in(county_out=n)) for n in (300, 12_000))
+    assert many["hours_typical"] > few["hours_typical"] + 24
+    assert 0 <= many["hours_low"] <= many["hours_typical"] <= many["hours_high"]
+
+
+@pytest.mark.parametrize("outage, words", [
+    ({}, "Hours without power"), ([], "Hours without power"), ("x", "Hours without power"),
+    (day_in(hours_so_far=-1), "Hours without power"), (day_in(hours_so_far="24"), "Hours without power"),
+    (day_in(hours_so_far=float("nan")), "Hours without power"), (day_in(hours_so_far=99_999), "Hours without power"),
+    (day_in(county_out=None), "in your county must be"), (day_in(county_out=999_999), "in your county must be"),
+    (day_in(state_out=11_999), "at least as big"), (day_in(state_out=10**9), "at least as big"),
+    (day_in(county_out=24), "count its outage as over")])
+def test_bad_typed_numbers_are_refused_with_plain_words(outage, words):
+    with pytest.raises(ValueError, match=words):
+        live.estimate("26031", forecast(), NOW, outage)
+
+
+def test_nearly_over_follows_the_rule_for_the_end_of_an_outage():
+    assert (live.END_SHARE, live.END_MIN) == (events.END_SHARE, events.END_MIN)
 
 
 # ---------- the browser's forecast is checked, and never old or made-up numbers ----------

@@ -5,7 +5,7 @@ import pytest
 
 from src import county_predictions as cp
 from src import storm_replay as sr
-from src.model import load_events
+from src.model import AFTER, BEFORE, load_events
 
 
 @pytest.fixture(scope="module")
@@ -32,7 +32,7 @@ def test_picks_the_longest_outage_per_michigan_county_in_the_storm_days():
 
 def test_model_never_saw_the_storm(events):
     model = sr.replay_model(events)
-    assert set(model.past["year"]) == set(range(2014, 2022))
+    assert set(model.past["year"]) == set(range(2014, 2023))
     row = next(r for r in sr.replay_rows(sr.storm_outages(events), model) if r["fips"] == "26031")
     assert row["hours_low"] <= row["hours_typical"] <= row["hours_high"] < row["hours_actual"]
 
@@ -44,6 +44,23 @@ def test_published_file_is_the_replay_with_real_lengths(events, published):
     assert storm["26031"] == 565.75     # Cheboygan
     over = sum(r["hours_actual"] > r["hours_high"] for r in published["counties"])
     assert f"In {over} of these {len(storm)} counties" in published["note"]
+
+
+def test_day_in_is_hours_left_for_counties_still_out_after_a_day(published):
+    for r in published["counties"]:
+        assert ("day_in" in r) == (r["hours_actual"] > 24)
+        if "day_in" in r:
+            assert r["day_in"]["hours_actual"] == r["hours_actual"] - 24
+            assert r["day_in"]["county_out"] <= r["day_in"]["state_out"]
+
+
+def test_day_in_reads_the_checkin_at_24_hours():
+    outages = pd.DataFrame({"fips_code": ["26031"], "start": [pd.Timestamp("2025-03-29 03:45")]})
+    moment = {"fips_code": "26031", "start": outages["start"][0], "customers": 23978, "out_now": 0.5, "state_out": 0.02,
+              "lat": 45.5, "lon": -84.5, "month": 3, "hour": 3, "weekday": 6, **{c: 0.0 for c in BEFORE + AFTER}}
+    checkins = pd.DataFrame([{**moment, "hours_so_far": 24, "hours_left": 100.0}, {**moment, "hours_so_far": 12, "hours_left": 112.0}])
+    [row] = sr.add_day_in([{"fips": "26031"}], outages, checkins)
+    assert (row["day_in"]["hours_actual"], row["day_in"]["county_out"]) == (100.0, 11989)
 
 
 def test_real_lengths_need_a_past_storm_label(tmp_path):

@@ -85,7 +85,9 @@ could not tell which would wait days and which would wait weeks.
 - **Check my backup.** Pick a machine, a battery and a county. See how long the battery lasts next to how
   long the outage may last. Only batteries that fit the machine are offered.
 - **If the power went out now.** An estimate for any of Michigan's 83 counties, from today's weather forecast.
-- **March 2025 replay.** What we would have said as the ice storm hit, next to what really happened.
+- **The power is out now.** Type in how long it has been out and how many customers are out, from an outage map. Our storm
+  check-in estimates how many more hours it might last, and you can check again as the numbers change.
+- **March 2025 replay.** What we would have said as the ice storm hit and one day in, next to what really happened.
 - **A plan made for one family.** Steps written by AI for that machine, battery and county, and for what the
   family tells us: whether they have a ride, whether the person is alone, and whether they have a spare oxygen
   tank. It names the nearest hospitals, says when to leave, and always ends with a fixed line about calling 911.
@@ -115,9 +117,10 @@ flowchart LR
 | Step | What happens | File |
 | --- | --- | --- |
 | 1. Find outages | Turns 15-minute readings of customers without power into outages with a start and an end. | `src/events.py` |
-| 2. Add weather | Temperature, rain, snow, wind gusts and an ice signal for the 12 hours before and after each start. | `src/weather.py` |
-| 3. Train | Learns a low, middle and high length from 26,824 outages in five Midwest states. | `src/model.py` |
-| 4. Predict live | Runs the same model in plain Python on the web server, with today's forecast. | `src/live.py` |
+| 2. Add weather | Temperature, rain, snow, wind gusts and an ice signal for the 12 hours before and after each start. | `src/weather_bulk.py` |
+| 3. Train | Learns a low, middle and high length from 31,378 outages in five Midwest states. | `src/model.py` |
+| 3b. Train the storm check-in | Learns the hours left once the power is out, from how many customers are out. Uses 223,593 outages in 48 states and DC. | `src/checkins.py`, `src/checkin_model.py` |
+| 4. Predict live | Runs the same models in plain Python on the web server, with today's forecast. | `src/live.py` |
 | 5. Battery hours | Battery size × 85% ÷ the highest power draw we have for the machine. | `src/runway.py` |
 | 6. Compare | Picks the warning. A high number over 24 hours always means "could last many days". | `src/runway_screen.py` |
 | 7. Write the plan | Builds the prompt, then checks what the AI wrote. | `src/plan.py` |
@@ -157,13 +160,14 @@ and the pages are plain HTML, CSS and JavaScript.
 | `numpy` | Number work in the model |
 | `pyarrow` | Reading and writing the `.parquet` data files |
 | `scikit-learn` | Training the outage model |
-| `certifi` | Secure downloads of the weather data |
+| `certifi` | Secure downloads of the outage and weather data |
+| `omfiles`, `fsspec` | Reading Open-Meteo's past weather files |
 | `pytest` | Running the tests |
 
 | Outside service | What we use it for |
 | --- | --- |
 | Google Gemini (`generativelanguage.googleapis.com`) | Writing the plan's words |
-| Open-Meteo (`api.open-meteo.com`, `archive-api.open-meteo.com`) | Today's forecast and past weather |
+| Open-Meteo (`api.open-meteo.com`, and its open data on AWS) | Today's forecast and past weather (ERA5) |
 | Vercel and Render | Hosting the website |
 
 The county outlines come from us-atlas (ISC license) and the font is Archivo. See [Data sources](#data-sources)
@@ -177,8 +181,8 @@ Design rule: **the language model writes only words. Every number comes from dat
 | --- | --- | --- |
 | **Job** | Estimate how long the outage may last | Turn the result into clear steps |
 | **Type** | Gradient-boosted decision trees that we trained | A large language model |
-| **What it sees** | County, date and time, weather, and the county's usual outage length | The kind of machine and battery, facts about that machine, the county, whether the backup will last, the family's answers, and today's weather in words |
-| **What it never sees** | How many customers end up without power, because nobody knows that at the start | Any number |
+| **What it sees** | County, date and time, weather, and the county's usual outage length. Once the power is out: how long it has been, and how many customers are out in the county and the state | The kind of machine and battery, facts about that machine, the county, whether the backup will last, the family's answers, and today's weather in words |
+| **What it never sees** | The most customers that will lose power, because nobody knows that during an outage | Any number |
 | **How we check it** | Tested on 8,307 outages it had never seen | Digits, "stay home" advice, "you are safe" wording, a place it named itself, or skipping a required fact rejects the whole plan |
 
 **How the plan gets real places without the AI making them up.** Gemini writes a marker, such as `[HOSPITAL]` or
@@ -189,13 +193,14 @@ rule: by the time half the backup is used, or for a CPAP, before the first night
 to leave is rejected as too general, and so is one that ignores the family having no ride, being alone, or their answer
 about a spare tank.
 
-**The outage model in more detail** (`src/model.py`): three gradient-boosted tree models (scikit-learn
+**The outage models in more detail.** For when an outage starts (`src/model.py`): three gradient-boosted tree models (scikit-learn
 `HistGradientBoostingRegressor`, quantile loss at the 10th, 50th and 90th percentiles, on log hours), trained
-on 26,824 outages from 2014 to 2021. The range is then adjusted on 2022, so that about 10% of outages fall
+on 31,378 outages from 2014 to 2022. The range is then adjusted on 2023, so that about 10% of outages fall
 under the low number and 10% over the high one. It is tested on 2024 and 2025, which nothing was fitted to.
-Separate models, which the website does not use, predict the hours left once the power has been out for 6, 12
-or 24 hours. `src/export_model.py` writes the trained trees to `data/live_model.json`, so the web server needs
-only plain Python.
+Once the power is out, a second set (`src/checkin_model.py`) predicts the hours left at any moment, and also uses
+how many customers are out. We compared it with TabICL, a pre-trained model for tables, which did no better.
+`src/export_model.py` writes the trained trees to `data/live_model.json` and `data/checkin_model.json`, so the
+web server needs only plain Python.
 
 If Gemini is busy or its plan is rejected, the server tries twice more with a faster Gemini model. After that,
 the page shows a plan from our own code, built from the same facts for that machine and county. The same happens after 12 plans per visitor in 10
@@ -207,39 +212,47 @@ Tested on **8,307 major outages from 2024 and 2025** that the model never saw.
 
 | When an outage starts | Our model | County's usual outage length |
 | --- | --- | --- |
-| Average miss, all outages | **8.3 hours** | 9.5 hours |
-| Average miss, outages over 24 hours | **50.0 hours** | 56.0 hours |
-| Ended inside the range, all outages | 80% | 82% |
-| Ended inside the range, outages over 24 hours | **42%** | 36% |
+| Average miss, all outages | **8.2 hours** | 9.5 hours |
+| Average miss, outages over 24 hours | **48.5 hours** | 56.0 hours |
+| Ended inside the range, all outages | 81% | 84% |
+| Ended inside the range, outages over 24 hours | **48%** | 46% |
+
+**Once the power is out, knowing how many homes are out makes it much better.** Average miss in the hours
+left, for outages that lasted over 24 hours:
+
+| Already out | Our storm check-in | County's usual hours left | Our model without the customer counts |
+| --- | --- | --- | --- |
+| 6 hours | **29 hours** | 43 hours | 40 hours |
+| 12 hours | **25 hours** | 35 hours | 35 hours |
+| 24 hours | **20 hours** | 31 hours | 29 hours |
 
 **The March 2025 ice storm, which it had never seen:**
 
-| County | Our low, middle and high | What really happened |
-| --- | --- | --- |
-| Cheboygan | 3, 15 and 91 hours | 566 hours (23.6 days) |
-| Montmorency | 2, 16 and 80 hours | 512 hours (21.3 days) |
-| Otsego | 3, 20 and 84 hours | 448 hours (18.7 days) |
+| County | At the start: low, middle and high | A day in: hours left, low, middle and high | What really happened |
+| --- | --- | --- | --- |
+| Cheboygan | 3, 42 and 117 hours | 65, 143 and 216 hours | 566 hours (23.6 days) |
+| Montmorency | 3, 25 and 97 hours | 49, 154 and 343 hours | 512 hours (21.3 days) |
+| Otsego | 3, 39 and 114 hours | 59, 138 and 247 hours | 448 hours (18.7 days) |
 
-It saw that this storm was worse than usual, but it was still far too low. Antrim County shows how far: our range was
-2 to 36 hours, and the outage lasted 408 hours (17 days). Only 18 of the 26,824 outages it learned from lasted
-more than a week, so it has very little to learn that from. That is why the app gives a "could last many days" warning whenever the
-high number passes 24 hours, and never says a backup is enough. After 12 or 24 hours without power,
-it is hardly better than the county's usual length. Every table is in [docs/results.md](docs/results.md).
+A day in, the 12 counties it gave the longest waits were exactly the 12 that were out for over a week. But every
+number was still far too low. Antrim County shows how far: at the start our range was 2 to 42 hours, and the outage
+lasted 408 hours (17 days). Outages that long are very rare in the past data. That is why the app gives a "could last
+many days" warning whenever the high number passes 24 hours, and never says a backup is enough. Every table is in [docs/results.md](docs/results.md).
 
 ## Known limitations
 
-- **The high number is not a safe upper limit.** 58% of test outages over 24 hours lasted longer than it.
-  In the March 2025 ice storm that happened in 47 of 57 counties. So the app never says a backup is
+- **The high number is not a safe upper limit.** When an outage starts, 52% of those over 24 hours lasted longer than it.
+  In the March 2025 ice storm that happened in 45 of 57 counties. So the app never says a backup is
   enough, and always says to have a place with power to go to.
-- **It warns often.** Our "could last many days" warning (a high number over 24 hours) caught 82% of the
-  long test outages, but was right only 31% of the time. In the ice storm it warned all 12 counties that were out for
-  over a week, and also 38 others. It could not tell days from weeks.
+- **It warns often.** Our "could last many days" warning (a high number over 24 hours) caught 86% of the
+  long test outages, but was right only 29% of the time. In the ice storm it warned all 12 counties that were out for
+  over a week, and also 38 others. At the start it could not tell days from weeks.
 - **It does not predict whether the power will go out.** It estimates how long a major outage might last.
   It learned only from outages that became major, which nobody knows at the start.
 - **Live accuracy is untested.** We tested with weather records. Live, the app uses a forecast.
-- **It does not see damage**, repair crews or how many customers are out now.
+- **It does not see damage** or repair crews. It knows how many customers are out only if you type it in.
 - **Weather is one point per county**, so it can miss what happened at the other end of a large county.
-- **Five Midwest states only**, with no 2023 data. Late 2022 is missing too.
+- **Tested in five Midwest states only**, on outages from 2024 and 2025.
 - **"Back" means nearly every customer in the county.** Many homes get power back sooner.
 - **Battery hours are cautious estimates.** We use the highest power draw we could find for each machine, so
   one on a low setting can last much longer. We assume 85% of a battery's energy reaches the machine, and some
@@ -308,8 +321,8 @@ To rebuild the outage and weather tables from the raw files, see
 
 | Source | What we use it for |
 | --- | --- |
-| EAGLE-I, Oak Ridge National Laboratory (US Department of Energy) | Customers without power in each county every 15 minutes, 2014 to 2025 |
-| [Open-Meteo](https://open-meteo.com/) | Past weather for training, and today's forecast |
+| [EAGLE-I](https://doi.org/10.6084/m9.figshare.24237376), Oak Ridge National Laboratory (US Department of Energy) | Customers without power in each county every 15 minutes, 2014 to 2025 |
+| [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) | Today's forecast, and past weather for training: ERA5, from the EU's Copernicus Climate Change Service and ECMWF |
 | US Census Bureau | County outlines (via us-atlas) and where people live in each county |
 | [Michigan College of Emergency Physicians](https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf) | Michigan hospitals with emergency rooms, 2026 list |
 | [Medicare hospital list](https://data.cms.gov/provider-data/dataset/xubh-q36u) and hospitals' own websites | Hospital phone numbers |
@@ -364,11 +377,15 @@ forgehacks-app/
 │   └── fonts/              Archivo font and its license
 │
 ├── src/                    Data, model and safety logic (Python)
+│   ├── download.py         Downloads the raw outage readings
 │   ├── events.py           Finds outages in the raw readings
-│   ├── weather.py          Gets the weather around each outage
-│   ├── merge_weather.py    Joins the weather files from both of us
-│   ├── model.py            Trains and tests the outage model
-│   ├── export_model.py     Saves the model so the web server can use it
+│   ├── weather_bulk.py     Gets the weather around each outage, for the whole US
+│   ├── weather.py          Weather rules, and our older way to get it
+│   ├── merge_weather.py    Part of the older way
+│   ├── model.py            Trains and tests the model for when an outage starts
+│   ├── checkins.py         Works out what was known at each moment of an outage
+│   ├── checkin_model.py    Trains and tests the storm check-in
+│   ├── export_model.py     Saves the models so the web server can use it
 │   ├── live.py             Checks today's forecast and predicts
 │   ├── storm_replay.py     Predictions for the March 2025 storm
 │   ├── county_predictions.py  Writes the predictions file the pages read
@@ -381,7 +398,8 @@ forgehacks-app/
 │
 ├── data/
 │   ├── devices.csv         Machines and batteries, with sources
-│   ├── live_model.json     The trained model
+│   ├── live_model.json     The trained model for when an outage starts
+│   ├── checkin_model.json  The trained storm check-in
 │   └── processed/          Outage and weather tables
 │
 ├── docs/

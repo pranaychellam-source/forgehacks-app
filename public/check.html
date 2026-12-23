@@ -19,6 +19,8 @@
     .form .button:hover { background: #26394a; }
     .form .button:disabled { opacity: .5; cursor: default; }
     #live-note { background: #e3eefa; border: 2px solid var(--link); border-radius: 8px; padding: .8rem 1rem; margin: 0 0 1.25rem; font-size: 1rem; }
+    #outage-now { margin-top: 1.4rem; } #now-title { margin: 0; } #outage-now label { display: block; margin: .8rem 0 .3rem; font-weight: 700; }
+    #outage-now input { box-sizing: border-box; width: 100%; min-height: 3.1rem; font: inherit; padding: .5rem 1rem; border: 2px solid #6b7b88; border-radius: 8px; background: #fff; color: var(--ink); }
     #live-note p { margin: .5rem 0 0; }
     #out { min-height: 12rem; }
     #out:empty { display: grid; place-items: center; border: 2px dashed var(--rule); border-radius: 10px; padding: 2rem; text-align: center; color: var(--ink-dim); }
@@ -68,8 +70,9 @@
     <legend>Which outage?</legend>
     <label><input type="radio" name="mode" value="replay" checked> March 2025 storm replay</label>
     <label><input type="radio" name="mode" value="live"> If the power went out now</label>
+    <label><input type="radio" name="mode" value="now"> The power is out now</label>
   </fieldset>
-  <div id="live-note" role="note" hidden><strong>This does not predict whether the power will go out. It estimates how long a major outage might last if one started now.</strong>
+  <div id="live-note" role="note" hidden><strong id="live-words"></strong>
     It uses today's weather forecast. How accurate it is with live forecasts has not been tested.
     <p>Your browser gets the forecast straight from Open-Meteo, so Open-Meteo sees your network address and your county.</p></div>
   <div id="sample" role="note" hidden><strong id="label"></strong> <span id="note"></span></div>
@@ -85,6 +88,18 @@
   <label for="county">Michigan county</label>
   <select id="county"><option value="">Pick a county</option></select>
   <p class="hint">This fills in the predicted outage length. <a id="maplink" href="map.html">See every county on the map</a></p>
+
+  <div id="outage-now" role="group" aria-labelledby="now-title" hidden>
+    <p id="now-title"><strong>What is happening now?</strong></p>
+    <p class="hint">Look up both customer counts on <a href="https://poweroutage.us/area/state/michigan" target="_blank" rel="noopener">PowerOutage.us</a> or your power company's outage map.</p>
+    <label for="hours-out">Hours since the outage began in your county</label>
+    <input id="hours-out" type="number" inputmode="decimal" min="0" step="any">
+    <label for="county-out">Customers out in your county now</label>
+    <input id="county-out" type="number" inputmode="numeric" min="0" step="1">
+    <label for="state-out">Customers out in all of Michigan now</label>
+    <input id="state-out" type="number" inputmode="numeric" min="0" step="1">
+    <p class="hint">Check again every few hours. The answer changes as the numbers do.</p>
+  </div>
 
   <div id="about-you" role="group" aria-labelledby="about-title">
     <p id="about-title"><strong>Make the plan yours</strong> (optional)</p>
@@ -105,14 +120,17 @@
   <footer><p>Not an official warning and not medical advice. In an emergency, call 911.</p></footer>
 
   <script type="module">
-    import { actualText, banner, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
+    import { actualText, banner, dayInText, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
     import { liveEstimate } from "./live-forecast.js";
     import { placeLines, planText } from "./plan-text.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
     let devices, batteries, counties, fileFake = true, fileStorm = null, words = null;
-    let live = false, fake = true, storm = null; // about the numbers being shown now
+    // About the numbers being shown now. live: from today's forecast. outNow: for an outage that has already begun.
+    let live = false, outNow = false, fake = true, storm = null;
+    const LIVE_WORDS = "This does not predict whether the power will go out. It estimates how long a major outage might last if one started now.";
+    const OUT_WORDS = "This estimates how many more hours a major outage might last, from how many customers are out right now.";
     let asked = 0; // goes up whenever a choice changes, so a late answer to an old choice is dropped
 
     async function load(url) {
@@ -135,7 +153,11 @@
     }
 
     function setMode() {
-      live = document.querySelector("#modes input:checked").value === "live";
+      const mode = document.querySelector("#modes input:checked").value;
+      live = mode !== "replay";
+      outNow = mode === "now";
+      $("live-words").textContent = outNow ? OUT_WORDS : LIVE_WORDS;
+      $("outage-now").hidden = !outNow;
       fake = !live && fileFake;
       storm = live ? null : fileStorm;
       $("live-note").hidden = !live;
@@ -174,16 +196,17 @@
       const out = $("out"); out.replaceChildren();
       out.append(el("p", "big", `Your backup lasts about ${hoursText(r.hours)}. ` +
         (storm ? "For this past outage, our model would have predicted" :
-          live ? "If a major outage started now, it might last about" : "This outage may last") +
-        ` ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}.`));
+          outNow ? "The outage might last about" : live ? "If a major outage started now, it might last about" : "This outage may last") +
+        ` ${fmt(r.outage_low)} to ${hoursText(r.outage_high)}${outNow ? " more" : ""}.`));
       if (storm) out.append(el("p", "big", `The power was really out for ${actualText(p.hours_actual)}.`),
         el("p", "hint", "That is until nearly every customer in the county had power back. Many homes got it back sooner."));
+      if (storm && p.day_in) out.append(el("p", null, dayInText(p.day_in)));
       out.append(bars(r, p));
-      out.append(el("p", null, `${county.name} County. Our middle prediction: about ${hoursText(p.hours_typical)}.`));
+      out.append(el("p", null, `${county.name} County. Our middle prediction: about ${hoursText(p.hours_typical)}${outNow ? " more" : ""}.`));
       if (live) {
         const from = el("p", "hint", `Weather forecast fetched ${fetchedText(p.fetched_at)}, from `);
         const a = el("a", null, "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener";
-        from.append(a, ". This is an estimate, not a forecast of an outage, and its live accuracy has not been tested.");
+        from.append(a, ". This is an estimate, " + (outNow ? "" : "not a forecast of an outage, ") + "and its live accuracy has not been tested.");
         out.append(from);
       }
       if (storm) out.append(el("p", "fake", `Past storm, ${storm}. Not a live forecast. The advice below is what we would have shown as the outage began.`));
@@ -201,7 +224,7 @@
     // The AI writes the steps only; the 911 line under them is fixed text from our code.
     async function writePlan(body, mine) {
       const box = el("div", "plan");
-      const planTitle = storm ? "Example plan for this past storm" : live ? "Your plan for today, in case the power goes out" : "Your plan";
+      const planTitle = storm ? "Example plan for this past storm" : outNow ? "Your plan for this outage" : live ? "Your plan for today, in case the power goes out" : "Your plan";
       box.append(el("h2", null, planTitle), el("p", "hint", "Writing your plan with AI… This can take up to a minute."));
       $("out").append(box);
       let data;
@@ -284,6 +307,7 @@
       $("device").onchange = () => { fillBatteries(); showTank(); clearResult(); };
       $("battery").onchange = $("county").onchange = $("about-you").onchange = clearResult;
       $("modes").onchange = setMode;
+      $("outage-now").oninput = clearResult;
       setMode(); // a reload can keep the last choice
       $("go").disabled = false;
     } catch (e) { fail("The page could not load: " + e.message); }
@@ -296,11 +320,17 @@
       if (!live && !county.prediction) return fail(storm
         ? `${county.name} County had no major outage in this storm, so there is nothing to replay. Pick another county.`
         : `There is no prediction for ${county.name} County yet.`);
+      let outage;
+      if (outNow) {
+        const typed = ["hours-out", "county-out", "state-out"].map((id) => $(id).valueAsNumber);
+        if (typed.some(Number.isNaN)) return fail("Fill in all three numbers about the outage first.");
+        outage = { hours_so_far: typed[0], county_out: typed[1], state_out: typed[2] };
+      }
       try {
         let p = county.prediction, forecast;
         if (live) {
           $("out").append(el("p", "hint", "Getting the weather forecast…"));
-          ({ prediction: p, forecast } = await liveEstimate(county.fips));
+          ({ prediction: p, forecast } = await liveEstimate(county.fips, outage));
           if (mine !== asked) return;
         }
         const body = { device_id: $("device").value, battery_id: $("battery").value,
@@ -311,11 +341,11 @@
         if (mine !== asked) return;
         show(data, county, p);
         if (matchMedia("(max-width: 860px)").matches) $("out").scrollIntoView();
-        writePlan({ ...body, fips: county.fips, live, forecast, ride: $("ride").value, company: $("company").value, tank: $("tank").value }, mine);
+        writePlan({ ...body, fips: county.fips, live: live && !outNow, forecast, ride: $("ride").value, company: $("company").value, tank: $("tank").value }, mine);
       } catch (e) {
         if (mine !== asked) return;
         if (e.noForecast) { console.warn(e.cause); return noForecast(e.message); }
-        fail("Something went wrong: " + e.message);
+        fail(outNow ? e.message : "Something went wrong: " + e.message);
       }
     };
   </script>

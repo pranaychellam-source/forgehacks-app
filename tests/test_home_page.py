@@ -41,17 +41,28 @@ def test_people_on_powered_equipment():
 
 
 def test_model_numbers_match_the_results():
-    results = (ROOT / "docs" / "results.md").read_text()
-    for page, doc in [("26,824 past outages", "26,824 outages from 2014 to 2021"),
-                      ("8,307 outages from 2024 and 2025", "8,307 from 2024 and 2025"),
-                      ("58% of outages over 24 hours", "the other 58% lasted **longer than the high number**"),
-                      ("31% of the time", "It was right 31% of the time"),
-                      ("On average it missed by 8.3 hours. Guessing each county's usual outage length missed by 9.5",
-                       "Its average miss is 8.3 hours, against 9.5"),
-                      ("over 24 hours for 82% of the outages", "a high number over 24 hours caught 82% of the outages")]:
+    results = " ".join((ROOT / "docs" / "results.md").read_text().split())
+    for page, doc in [("31,378 past outages", "Trained on 31,378"),
+                      ("8,307 outages from 2024 and 2025", "8,307 outages from 2024 and 2025"),
+                      ("52% of those over 24 hours lasted longer than its high number", "52% of outages over 24 hours lasted **longer than the high number**"),
+                      ("29% of the time", "It was right 29% of the time"),
+                      ("On average it missed by 8.2 hours. Guessing each county's usual outage length missed by 9.5",
+                       "Its average miss is 8.2 hours, against 9.5"),
+                      ("over 24 hours for 86% of the outages", "a high number over 24 hours caught 86% of the outages"),
+                      ("missed long outages by 29 hours on average. The county's usual length missed by 43",
+                       "missed the time left by 29 hours on average. The county's usual length missed by 43"),
+                      ("from 48 states and Washington, DC", "in 48 states and DC")]:
         assert page in PAGE
         assert doc in results
-    assert list(TRAIN_YEARS) == list(range(2014, 2022))
+    assert list(TRAIN_YEARS) == list(range(2014, 2023))
+
+
+def test_the_longest_waits_a_day_in_were_the_worst_hit_counties():
+    long = {r["fips"] for r in ROWS if r["hours_actual"] > WEEK}
+    still_out = [r for r in ROWS if "day_in" in r]
+    top = sorted(still_out, key=lambda r: -r["day_in"]["hours_typical"])[:len(long)]
+    assert {r["fips"] for r in top} == long
+    assert "our model gave those same 12 the longest waits" in PAGE and len(long) == 12
 
 
 def test_do_it_yourself_battery_sum_uses_our_own_assumption():

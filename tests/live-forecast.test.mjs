@@ -21,22 +21,30 @@ function fake(answers) {
 
 test("the forecast goes from Open-Meteo to our server unchanged", async () => {
   const { fetch, asked } = fake({ "/api/live/url": reply({ url: URL_ }), [URL_]: reply({ hourly: 1 }), "/api/live": reply({ hours_low: 2 }) });
-  assert.deepEqual(await liveEstimate("26031", fetch), { prediction: { hours_low: 2 }, forecast: { hourly: 1 } });
+  assert.deepEqual(await liveEstimate("26031", undefined, fetch), { prediction: { hours_low: 2 }, forecast: { hourly: 1 } });
   assert.equal(asked[1].options.cache, "no-store");
   assert.deepEqual(JSON.parse(asked[2].options.body), { fips: "26031", forecast: { hourly: 1 } });
+});
+
+test("what someone typed about an outage goes to our server only, never to Open-Meteo", async () => {
+  const { fetch, asked } = fake({ "/api/live/url": reply({ url: URL_ }), [URL_]: reply({}), "/api/live": reply({ hours_low: 2 }) });
+  const outage = { hours_so_far: 24, county_out: 500, state_out: 9000 };
+  await liveEstimate("26031", outage, fetch);
+  assert.deepEqual(JSON.parse(asked[2].options.body).outage, outage);
+  assert.equal(asked[1].options.body, undefined);
 });
 
 test("when Open-Meteo fails, there is an honest error and no estimate is asked for", async () => {
   const badJson = { ...reply(), json: async () => { throw new SyntaxError("bad JSON"); } };
   for (const answer of [new TypeError("offline"), reply({}, 429), badJson]) {
     const { fetch, asked } = fake({ "/api/live/url": reply({ url: URL_ }), [URL_]: answer });
-    await assert.rejects(liveEstimate("26031", fetch), { noForecast: true, message: /could not get the weather forecast/ });
+    await assert.rejects(liveEstimate("26031", undefined, fetch), { noForecast: true, message: /could not get the weather forecast/ });
     assert.equal(asked.length, 2);
   }
 });
 
 test("a forecast our server refuses is the same honest error; other errors are not", async () => {
-  const ask = (last) => liveEstimate("26031", fake({ "/api/live/url": reply({ url: URL_ }), [URL_]: reply({}), "/api/live": last }).fetch);
+  const ask = (last) => liveEstimate("26031", undefined, fake({ "/api/live/url": reply({ url: URL_ }), [URL_]: reply({}), "/api/live": last }).fetch);
   await assert.rejects(ask(reply({ no_forecast: true, error: "x" }, 400)), { noForecast: true, message: /could not get/ });
   await assert.rejects(ask(reply({ error: "Unknown county" }, 400)), (e) => e.message === "Unknown county" && !e.noForecast);
 });
@@ -66,6 +74,14 @@ test("the real server gives the address, checks the forecast, and has no open qu
   const good = await post("/api/live", { fips: "26031", forecast });
   assert.equal(good.status, 200, JSON.stringify(good.body));
   assert.ok(good.body.hours_high >= good.body.hours_low);
+
+  const outage = { hours_so_far: 24, county_out: 12000, state_out: 90000 };
+  const during = await post("/api/live", { fips: "26031", forecast, outage });
+  assert.equal(during.status, 200, JSON.stringify(during.body));
+  assert.ok(during.body.hours_high > good.body.hours_high);
+  const typo = await post("/api/live", { fips: "26031", forecast, outage: { ...outage, state_out: 5 } });
+  assert.deepEqual([typo.status, typo.body.no_forecast], [400, undefined]);
+  assert.match(typo.body.error, /at least as big/);
 
   forecast.hourly.rain = all(9999);
   const bad = await post("/api/live", { fips: "26031", forecast });
