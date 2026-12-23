@@ -206,6 +206,10 @@ If Gemini is busy or its plan is rejected, the server tries twice more with a fa
 the page shows a plan from our own code, built from the same facts for that machine and county. The same happens after 12 plans per visitor in 10
 minutes, or 60 for everyone, which protects our free quota.
 
+**"Why this answer?"** A panel under every result, closed until you open it, shows the battery arithmetic, where the outage
+hours came from, the rule behind the message, and the checks this plan passed. The list of checks comes from the
+code that ran them. If the plan is our own and not the AI's, the panel says so and why.
+
 ## Results
 
 Tested on **8,307 major outages from 2024 and 2025** that the model never saw.
@@ -371,6 +375,7 @@ forgehacks-app/
 │   ├── story.js            What the home page map shows at each point of the scroll
 │   ├── nav.js              The bar at the top: menu and current section
 │   ├── plan-text.js        The plan as plain text, to copy or send
+│   ├── why.js              The words in the "Why this answer?" panel
 │   ├── map-logic.js        Map colors, labels and counts
 │   ├── live-forecast.js    Gets today's forecast in the browser
 │   ├── data/               County outlines, storm replay, patient counts
