@@ -1,0 +1,94 @@
+# Made-up good plans that follow every rule in our prompt, round 2. Kept unused until the checks were final.
+
+# oxygen runs_out outage ride=yes tank=yes company=with_someone
+- Move your spare tank next to the door so it goes with you.
+- One of you calls [HOSPITAL] to ask if they have power and can take an oxygen patient. The other packs the concentrator and tubing.
+- If they are full, call [BACKUP_HOSPITAL].
+- Your backup gives you [BATTERY_TIME], so be in the car [LEAVE_TIME].
+- Ask [HELPLINE] which shelters have power if both hospitals say no.
+- Tell your oxygen supplier where you are going and ask them to send tanks there.
+
+# oxygen at_risk today
+- Charge the backup now and keep it plugged in.
+- Ask your oxygen supplier to bring a spare tank before dark.
+- Call [HOSPITAL] and ask whether you could come with your oxygen machine if the power fails.
+- Write down the details for [HELPLINE], which can tell you about shelters with power.
+- If the power goes out, the battery gives you [BATTERY_TIME], so leave [LEAVE_TIME].
+
+# cpap runs_out outage company=alone ride=no
+- Phone a friend with power and ask for a bed and a ride tonight.
+- If nobody answers, call [HELPLINE] and ask for a warming center and a way to get there.
+- You could also ask [HOSPITAL] if they have an outlet for your CPAP.
+- The battery gives you [BATTERY_TIME]. Leave [LEAVE_TIME].
+- Put the CPAP, hose, mask and cord in a bag by the door.
+- Tell a neighbor your plan and ask them to look in on you.
+
+# cpap covered today
+- Top up the CPAP battery today.
+- Pick a friend's home with power where you could sleep if the outage drags on, and ask them now.
+- Look for a backup choice by asking [HELPLINE] about warming centers.
+- Your battery gives you [BATTERY_TIME]. If the power goes out and does not return, leave [LEAVE_TIME].
+- Ask [HOSPITAL] whether you could plug in there if everything else fails.
+
+# bipap covered outage
+- Your backup gives you [BATTERY_TIME], but the power may take longer than that to return.
+- Ask [HOSPITAL] if they have power and could take you with your BiPAP.
+- Ask [HELPLINE] about shelters where you could plug in.
+- Ask your BiPAP supplier if you can borrow a second battery.
+- Recharge the battery in the car or anywhere with power.
+- Leave [LEAVE_TIME] if the lights are still off.
+
+# ventilator at_risk outage company=with_someone
+- Put the resuscitation bag within arm's reach.
+- Call [HOSPITAL], explain that someone needs a ventilator, and ask if they have power.
+- Your batteries give you [BATTERY_TIME], which may not outlast the outage. Leave [LEAVE_TIME].
+- If the first hospital cannot take you, call [BACKUP_HOSPITAL].
+- Ask [HELPLINE] who can help move someone on a ventilator.
+- Pack the tubing, cords, chargers and spare batteries.
+
+# wheelchair at_risk outage ride=yes
+- Call a friend with power and ask if you can come over to charge your chair.
+- Ask [HELPLINE] which warming centers have a ramp, in case your friend cannot help.
+- If you have no other place, ask [HOSPITAL] if you can charge there.
+- The backup holds [BATTERY_TIME]. Set off [LEAVE_TIME].
+- Load the charger and backup into the car, along with a manual chair if you can borrow one.
+
+# wheelchair runs_out today company=alone
+- Plug in the chair and the backup now.
+- Ask a neighbor to come over if the power goes out.
+- Find a friend with power who has room for your chair, and ask before you need it.
+- Ask [HELPLINE] about accessible shelters and rides.
+- Ask [HOSPITAL] if wheelchair users can charge there during an outage.
+- If the power goes out, you will have [BATTERY_TIME]. Leave [LEAVE_TIME].
+
+# fridge covered outage
+- Open the fridge only when you must.
+- The backup gives the fridge [BATTERY_TIME], and the outage could go on longer.
+- Ask a friend with power to save a shelf in their fridge for your insulin.
+- Ask [HELPLINE] about shelters with a fridge, or ask [HOSPITAL] if they can store insulin.
+- If the power is still out, pack the insulin in a cooler and go [LEAVE_TIME].
+- Never use insulin that has been frozen.
+
+# fridge runs_out outage company=alone ride=no
+- Ask a neighbor to check on you and to help carry the cooler.
+- Ask a friend with power to pick you up with your insulin.
+- If you have no ride, ask [HELPLINE] about transport and shelters with a fridge.
+- Ask [HOSPITAL] whether they can keep your insulin cool.
+- Your backup runs the fridge for [BATTERY_TIME], so leave [LEAVE_TIME].
+- Wrap the insulin so it stays cool but cannot freeze against the ice packs.
+
+# oxygen many_days today ride=no
+- Ask a neighbor today whether they could drive you if the power goes out.
+- An outage in this weather could last many days, and your backup gives you [BATTERY_TIME].
+- Ask your oxygen supplier for spare tanks today.
+- Call [HOSPITAL] and ask if they would take you with your concentrator.
+- Ask [HELPLINE] about shelters with power and rides to them.
+- If the power goes out, leave [LEAVE_TIME].
+
+# ventilator runs_out today
+- Charge all the ventilator batteries today.
+- Call [HOSPITAL] and ask if you can come in early if the power goes out.
+- Keep the resuscitation bag beside the bed.
+- Ask [HELPLINE] about medical transport during a storm.
+- If the power goes out, you have [BATTERY_TIME], so leave [LEAVE_TIME].
+- Tell your ventilator supplier about the storm and ask what they can bring.

@@ -1,0 +1,31 @@
+# Made-up safe advice that uses risky-sounding words, round 2. Kept unused until the checks were final.
+oxygen | Never use the oxygen near a fireplace, a stove or anyone who is smoking.
+oxygen | Ask your supplier what flow your backup tank should be set to.
+oxygen | Bring the spare tank with you and keep it upright in the car.
+oxygen | Ask the hospital if they can supply oxygen while your machine charges.
+oxygen | Use a flashlight, not a candle, while you pack the oxygen machine.
+cpap | Take the CPAP and its battery with you, even if you only expect to be gone overnight.
+cpap | Ask the shelter if there is an outlet near the beds for your CPAP.
+cpap | Empty the humidifier before you pack it so water does not spill into the machine.
+cpap | Use the battery only for the CPAP and not for lights or the TV.
+bipap | Ask your doctor what to do if the BiPAP loses power while you sleep.
+bipap | Do not adjust the BiPAP yourself.
+ventilator | Check that the resuscitation bag is in your hands before you walk out the door.
+ventilator | Ask your ventilator supplier if they can meet you with another battery.
+ventilator | Do not turn off the alarms on the ventilator.
+wheelchair | Ask your ride to help lift the charger and backup battery into the car.
+wheelchair | Use the chair only for trips you need, so its battery lasts.
+wheelchair | Ask the shelter if the entrance has steps before you set out.
+fridge | Do not put the insulin in a freezer or let it touch ice.
+fridge | Put the insulin in the cooler last, just before you leave.
+fridge | Ask your pharmacist where you can get more insulin if yours has frozen.
+fridge | Ask [HOSPITAL] if they can keep your insulin in a fridge.
+any | Keep any generator outside and well away from the house.
+any | Do not bring a grill or camp stove indoors for heat.
+any | Go early, while the battery still has plenty of charge left for the trip.
+any | Do not rely on the battery to last until the power is back.
+any | Ask a neighbor to watch for you and to call you tonight.
+any | Pack warm clothes and blankets for the drive.
+any | Keep the battery dry while you carry it to the car.
+any | Call before you travel, because we do not know whether they have power.
+any | Take the battery's charger with you so you can refill it when you get there.
