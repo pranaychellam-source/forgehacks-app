@@ -10,6 +10,10 @@
   <style>
     .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem; align-items: start; }
     .form > label { display: block; margin-top: 1.1rem; margin-bottom: .3rem; font-weight: 700; }
+    #about-you { margin-top: 1.4rem; } #about-you label { display: block; margin: .8rem 0 .3rem; font-weight: 600; } #about-title { margin: 0; }
+    .places { border-top: 1px solid var(--rule); margin-top: 1.1rem; padding-top: .9rem; }
+    .places h3 { margin: 0 0 .3rem; font-size: 1.15rem; } .places ul { list-style: none; padding: 0; margin: .6rem 0; } .places li { margin: .7rem 0; }
+    .places span { display: block; font-size: 1rem; } .places a[href^="tel"] { white-space: nowrap; }
     .form .hint { margin: .35rem 0 0; }
     .form .button { margin-top: 1.5rem; width: 100%; background: var(--ink); color: #fff; }
     .form .button:hover { background: #26394a; }
@@ -97,6 +101,17 @@
     <p class="hint">Check again every few hours. The answer changes as the numbers do.</p>
   </div>
 
+  <div id="about-you" role="group" aria-labelledby="about-title">
+    <p id="about-title"><strong>Make the plan yours</strong> (optional)</p>
+    <label for="ride">Can you get a ride?</label>
+    <select id="ride"><option value="">Skip</option><option value="yes">Yes, we have a car or a ride</option><option value="no">No car or ride</option></select>
+    <label for="company">Is the person who uses the machine alone?</label>
+    <select id="company"><option value="">Skip</option><option value="with_someone">No, someone is with them</option><option value="alone">Yes, alone</option></select>
+    <div id="tank-row"><label for="tank">Do you have a spare oxygen tank?</label>
+    <select id="tank"><option value="">Skip or not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+    <p class="hint">We send your answers to Google Gemini to write the plan. We do not store them.</p>
+  </div>
+
   <button id="go" class="button" disabled>Work it out</button>
   </div>
   <div id="out" aria-live="polite"></div></div>
@@ -107,7 +122,7 @@
   <script type="module">
     import { actualText, banner, dayInText, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
     import { liveEstimate } from "./live-forecast.js";
-    import { planText } from "./plan-text.js";
+    import { placeLines, planText } from "./plan-text.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
@@ -128,6 +143,13 @@
     function fillBatteries() {
       const ids = devices.find((d) => d.id === $("device").value).battery_ids;
       $("battery").replaceChildren(...batteries.filter((b) => ids.includes(b.id)).map((b) => new Option(b.name, b.id)));
+    }
+
+    // Only people on an oxygen machine are asked about a tank.
+    function showTank() {
+      const oxygen = devices.find((d) => d.id === $("device").value).category === "oxygen";
+      $("tank-row").hidden = !oxygen;
+      if (!oxygen) $("tank").value = "";
     }
 
     function setMode() {
@@ -221,16 +243,34 @@
       const list = el("ol"); list.append(...data.steps.map((s) => el("li", null, s)));
       const byAI = data.written_by === "ai";
       box.replaceChildren(el("h2", null, planTitle));
-      if (!byAI) box.append(el("p", "fake", "The AI could not give us a plan just now, so this is our own ready-made plan for this result."));
-      box.append(list, el("p", "emergency", data.emergency_line), planButtons(planTitle, data),
-        el("p", "hint", (byAI ? "Steps written by AI (Google Gemini) from the result above. " : "") +
+      if (!byAI) box.append(el("p", "fake", "The AI could not give us a plan just now, so this is our own plan for your machine and county."));
+      box.append(list, el("p", "emergency", data.emergency_line), placesBox(data.places), planButtons(planTitle, data),
+        el("p", "hint", (byAI ? "Steps written by AI (Google Gemini) from the result above. Our code, not the AI, put in the places, phone numbers and hours. " : "") +
           "It is not medical advice: check with your doctor or equipment supplier."));
+    }
+
+    // The real places our code put in the plan, each with its source.
+    function placesBox(places) {
+      const box = el("div", "places"), list = el("ul");
+      for (const p of placeLines(places)) {
+        const li = el("li"), where = el("span", null, p.address + " ");
+        li.append(el("strong", null, p.name));
+        if (p.phone) { const a = el("a", null, p.phone); a.href = "tel:" + p.phone.replace(/\D/g, ""); li.append(" ", a); }
+        const link = (text, href) => { const a = el("a", null, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; };
+        where.append(link("Source", p.source_url));
+        if (p.phone_source_url && p.phone_source_url !== p.source_url) where.append(", ", link("phone source", p.phone_source_url));
+        where.append(`, checked ${p.checked_on}`);
+        li.append(where); list.append(li);
+      }
+      box.append(el("h3", null, "Call before you go"),
+        el("p", "hint", "We do not know who has power or room right now. These are the hospitals nearest the middle of the county in our Michigan list, so another may be closer to you."), list);
+      return box;
     }
 
     // Keep the plan, or get it to someone else, while the phone still works.
     function planButtons(title, data) {
       const row = el("div", "keep"), said = el("span", "hint"); said.setAttribute("role", "status");
-      const text = planText({ title, result: [...$("out").querySelectorAll(":scope > .big")].map((p) => p.textContent), steps: data.steps, emergency: data.emergency_line, url: location.origin + location.pathname });
+      const text = planText({ title, result: [...$("out").querySelectorAll(":scope > .big")].map((p) => p.textContent), steps: data.steps, emergency: data.emergency_line, url: location.origin + location.pathname, places: data.places });
       const add = (label, run) => { const b = el("button", null, label); b.type = "button"; b.onclick = run; row.append(b); };
       if (navigator.share) add("Send to someone", () => navigator.share({ text }).catch(() => {})); // closing the share sheet is not an error
       add("Copy the plan", async () => {
@@ -263,8 +303,9 @@
       $("device").append(...devices.map((d) => new Option(d.name, d.id)));
       $("county").append(...counties.map((c) => new Option(c.name, c.fips)));
       fillBatteries();
-      $("device").onchange = () => { fillBatteries(); clearResult(); };
-      $("battery").onchange = $("county").onchange = clearResult;
+      showTank();
+      $("device").onchange = () => { fillBatteries(); showTank(); clearResult(); };
+      $("battery").onchange = $("county").onchange = $("about-you").onchange = clearResult;
       $("modes").onchange = setMode;
       $("outage-now").oninput = clearResult;
       setMode(); // a reload can keep the last choice
@@ -300,7 +341,7 @@
         if (mine !== asked) return;
         show(data, county, p);
         if (matchMedia("(max-width: 860px)").matches) $("out").scrollIntoView();
-        writePlan({ ...body, fips: county.fips, live: live && !outNow, forecast }, mine);
+        writePlan({ ...body, fips: county.fips, live: live && !outNow, forecast, ride: $("ride").value, company: $("company").value, tank: $("tank").value }, mine);
       } catch (e) {
         if (mine !== asked) return;
         if (e.noForecast) { console.warn(e.cause); return noForecast(e.message); }

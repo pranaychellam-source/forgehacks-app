@@ -1,0 +1,1828 @@
+{
+ "26001": [
+  {
+   "name": "MyMichigan Medical Center Tawas",
+   "address": "200 Hemlock St",
+   "city": "Tawas City",
+   "zip": "48764",
+   "phone": "989-362-9301",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Alpena",
+   "address": "1501 W Chisholm St",
+   "city": "Alpena",
+   "zip": "49707",
+   "phone": "989-356-7390",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26003": [
+  {
+   "name": "Munising Memorial Hospital",
+   "address": "1500 Sandpoint Rd",
+   "city": "Munising",
+   "zip": "49862",
+   "phone": "906-387-4110",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Schoolcraft Memorial Hospital",
+   "address": "7870W US Highway 2",
+   "city": "Manistique",
+   "zip": "49854",
+   "phone": "906-341-3200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26005": [
+  {
+   "name": "Beacon Allegan",
+   "address": "555 Linn St",
+   "city": "Allegan",
+   "zip": "49010",
+   "phone": "269-686-4101",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Zeeland Hospital",
+   "address": "8333 Felch St",
+   "city": "Zeeland",
+   "zip": "49464",
+   "phone": "616-772-4644",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26007": [
+  {
+   "name": "MyMichigan Medical Center Alpena",
+   "address": "1501 W Chisholm St",
+   "city": "Alpena",
+   "zip": "49707",
+   "phone": "989-356-7390",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Tawas",
+   "address": "200 Hemlock St",
+   "city": "Tawas City",
+   "zip": "48764",
+   "phone": "989-362-9301",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26009": [
+  {
+   "name": "Kalkaska Memorial Health Center",
+   "address": "419 S Coral St",
+   "city": "Kalkaska",
+   "zip": "49646",
+   "phone": "231-258-7500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Charlevoix Hospital",
+   "address": "14700 Lake Shore Dr",
+   "city": "Charlevoix",
+   "zip": "49720",
+   "phone": "231-547-4024",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26011": [
+  {
+   "name": "MyMichigan Medical Center Standish",
+   "address": "805 W Cedar St",
+   "city": "Standish",
+   "zip": "48658",
+   "phone": "989-846-3400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center West Branch",
+   "address": "2463 S M-30",
+   "city": "West Branch",
+   "zip": "48661",
+   "phone": "989-345-3660",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26013": [
+  {
+   "name": "Baraga County Memorial Hospital",
+   "address": "18341 US Highway 41",
+   "city": "L'Anse",
+   "zip": "49946",
+   "phone": "906-524-3300",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "UP Health System - Portage",
+   "address": "500 Campus Dr",
+   "city": "Hancock",
+   "zip": "49930",
+   "phone": "906-483-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26015": [
+  {
+   "name": "Corewell Health Pennock Hospital",
+   "address": "1009 W Green St",
+   "city": "Hastings",
+   "zip": "49058",
+   "phone": "269-945-3451",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Beacon Plainwell",
+   "address": "411 Naomi St",
+   "city": "Plainwell",
+   "zip": "49080",
+   "phone": "269-685-0700",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://locations.beaconhealthsystem.org/mi/plainwell/beacon-plainwell-formerly-borgess-pipp-hospital",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26017": [
+  {
+   "name": "McLaren Bay Region",
+   "address": "1900 Columbus Ave",
+   "city": "Bay City",
+   "zip": "48708",
+   "phone": "989-894-9510",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Covenant HealthCare",
+   "address": "1447 N Harrison St",
+   "city": "Saginaw",
+   "zip": "48602",
+   "phone": "989-583-6000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26019": [
+  {
+   "name": "Munson Healthcare Paul Oliver Memorial Hospital",
+   "address": "224 Park Ave",
+   "city": "Frankfort",
+   "zip": "49635",
+   "phone": "231-352-2200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Medical Center",
+   "address": "1105 6th St",
+   "city": "Traverse City",
+   "zip": "49684",
+   "phone": "231-935-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26021": [
+  {
+   "name": "Corewell Health St. Joseph Hospital",
+   "address": "1234 Napier Ave",
+   "city": "Saint Joseph",
+   "zip": "49085",
+   "phone": "269-983-8300",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Niles Hospital",
+   "address": "31 N Saint Joseph Ave",
+   "city": "Niles",
+   "zip": "49120",
+   "phone": "269-683-5510",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://corewellhealth.org/locations/LOC0000194610/corewell-health-lakeland-hospitals-niles-hospital",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26023": [
+  {
+   "name": "Insight Hospital and Medical Center Coldwater",
+   "address": "274 E Chicago St",
+   "city": "Coldwater",
+   "zip": "49036",
+   "phone": "517-279-5489",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Hillsdale Hospital",
+   "address": "168 S Howell St",
+   "city": "Hillsdale",
+   "zip": "49242",
+   "phone": "517-437-4451",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26025": [
+  {
+   "name": "Bronson Battle Creek Hospital",
+   "address": "300 North Ave",
+   "city": "Battle Creek",
+   "zip": "49017",
+   "phone": "269-966-8000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Oaklawn Hospital",
+   "address": "200 N Madison St",
+   "city": "Marshall",
+   "zip": "49068",
+   "phone": "269-781-4271",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26027": [
+  {
+   "name": "Beacon Dowagiac",
+   "address": "420 W High St",
+   "city": "Dowagiac",
+   "zip": "49047",
+   "phone": "269-782-8681",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Niles Hospital",
+   "address": "31 N Saint Joseph Ave",
+   "city": "Niles",
+   "zip": "49120",
+   "phone": "269-683-5510",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://corewellhealth.org/locations/LOC0000194610/corewell-health-lakeland-hospitals-niles-hospital",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26029": [
+  {
+   "name": "Munson Healthcare Charlevoix Hospital",
+   "address": "14700 Lake Shore Dr",
+   "city": "Charlevoix",
+   "zip": "49720",
+   "phone": "231-547-4024",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Northern Michigan",
+   "address": "416 Connable Ave",
+   "city": "Petoskey",
+   "zip": "49770",
+   "phone": "231-487-4000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26031": [
+  {
+   "name": "McLaren Northern Michigan Cheboygan Campus",
+   "address": "748 S Main St",
+   "city": "Cheboygan",
+   "zip": "49721",
+   "phone": "800-248-6777",
+   "source_url": "https://www.mclaren.org/cheboygan/mclaren-cheboygan-home",
+   "phone_source_url": "https://www.mclaren.org/cheboygan/mclaren-cheboygan-home",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Northern Michigan",
+   "address": "416 Connable Ave",
+   "city": "Petoskey",
+   "zip": "49770",
+   "phone": "231-487-4000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26033": [
+  {
+   "name": "MyMichigan Medical Center Sault",
+   "address": "500 Osborn Blvd",
+   "city": "Sault Sainte Marie",
+   "zip": "49783",
+   "phone": "906-635-4460",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Mackinac Straits Health System",
+   "address": "1140 N State St",
+   "city": "Saint Ignace",
+   "zip": "49781",
+   "phone": "906-643-8585",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26035": [
+  {
+   "name": "MyMichigan Medical Center Clare",
+   "address": "703 N McEwan St",
+   "city": "Clare",
+   "zip": "48617",
+   "phone": "989-802-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Gladwin",
+   "address": "515 Quarter St",
+   "city": "Gladwin",
+   "zip": "48624",
+   "phone": "989-426-9286",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26037": [
+  {
+   "name": "University of Michigan Health-Sparrow Clinton",
+   "address": "805 S Oakland St",
+   "city": "Saint Johns",
+   "zip": "48879",
+   "phone": "989-227-3400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "University of Michigan Health-Sparrow Lansing",
+   "address": "1215 E Michigan Ave",
+   "city": "Lansing",
+   "zip": "48912",
+   "phone": "517-364-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26039": [
+  {
+   "name": "Munson Healthcare Grayling Hospital",
+   "address": "1100 E Michigan Ave",
+   "city": "Grayling",
+   "zip": "49738",
+   "phone": "989-348-5461",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Kalkaska Memorial Health Center",
+   "address": "419 S Coral St",
+   "city": "Kalkaska",
+   "zip": "49646",
+   "phone": "231-258-7500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26041": [
+  {
+   "name": "OSF St. Francis Hospital",
+   "address": "3401 Ludington St",
+   "city": "Escanaba",
+   "zip": "49829",
+   "phone": "906-786-3311",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Schoolcraft Memorial Hospital",
+   "address": "7870W US Highway 2",
+   "city": "Manistique",
+   "zip": "49854",
+   "phone": "906-341-3200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26043": [
+  {
+   "name": "Marshfield Medical Center - Dickinson",
+   "address": "1721 S Stephenson Ave",
+   "city": "Iron Mountain",
+   "zip": "49801",
+   "phone": "906-774-1313",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Aspirus Iron River Hospital",
+   "address": "1400 W Ice Lake Rd",
+   "city": "Iron River",
+   "zip": "49935",
+   "phone": "906-265-6121",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26045": [
+  {
+   "name": "University of Michigan Health-Sparrow Eaton",
+   "address": "321 E Harris St",
+   "city": "Charlotte",
+   "zip": "48813",
+   "phone": "517-543-1050",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Eaton Rapids Medical Center",
+   "address": "1500 S Main St",
+   "city": "Eaton Rapids",
+   "zip": "48827",
+   "phone": "517-663-2671",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26047": [
+  {
+   "name": "McLaren Northern Michigan",
+   "address": "416 Connable Ave",
+   "city": "Petoskey",
+   "zip": "49770",
+   "phone": "231-487-4000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Charlevoix Hospital",
+   "address": "14700 Lake Shore Dr",
+   "city": "Charlevoix",
+   "zip": "49720",
+   "phone": "231-547-4024",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26049": [
+  {
+   "name": "Hurley Medical Center",
+   "address": "1 Hurley Plz",
+   "city": "Flint",
+   "zip": "48503",
+   "phone": "810-257-9000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Henry Ford Genesys Hospital",
+   "address": "1 Genesys Pkwy",
+   "city": "Grand Blanc",
+   "zip": "48439",
+   "phone": "810-606-6050",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26051": [
+  {
+   "name": "MyMichigan Medical Center Gladwin",
+   "address": "515 Quarter St",
+   "city": "Gladwin",
+   "zip": "48624",
+   "phone": "989-426-9286",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Clare",
+   "address": "703 N McEwan St",
+   "city": "Clare",
+   "zip": "48617",
+   "phone": "989-802-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26053": [
+  {
+   "name": "Aspirus Ironwood Hospital",
+   "address": "N10561 Grandview Ln",
+   "city": "Ironwood",
+   "zip": "49938",
+   "phone": "906-932-2525",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Aspirus Iron River Hospital",
+   "address": "1400 W Ice Lake Rd",
+   "city": "Iron River",
+   "zip": "49935",
+   "phone": "906-265-6121",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26055": [
+  {
+   "name": "Munson Medical Center",
+   "address": "1105 6th St",
+   "city": "Traverse City",
+   "zip": "49684",
+   "phone": "231-935-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Kalkaska Memorial Health Center",
+   "address": "419 S Coral St",
+   "city": "Kalkaska",
+   "zip": "49646",
+   "phone": "231-258-7500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26057": [
+  {
+   "name": "MyMichigan Medical Center Alma",
+   "address": "300 E Warwick Dr",
+   "city": "Alma",
+   "zip": "48801",
+   "phone": "989-463-1101",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "University of Michigan Health-Sparrow Carson",
+   "address": "406 E Elm St",
+   "city": "Carson City",
+   "zip": "48811",
+   "phone": "989-584-3131",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26059": [
+  {
+   "name": "Hillsdale Hospital",
+   "address": "168 S Howell St",
+   "city": "Hillsdale",
+   "zip": "49242",
+   "phone": "517-437-4451",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Insight Hospital and Medical Center Coldwater",
+   "address": "274 E Chicago St",
+   "city": "Coldwater",
+   "zip": "49036",
+   "phone": "517-279-5489",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26061": [
+  {
+   "name": "UP Health System - Portage",
+   "address": "500 Campus Dr",
+   "city": "Hancock",
+   "zip": "49930",
+   "phone": "906-483-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Aspirus Keweenaw Hospital",
+   "address": "205 Osceola St",
+   "city": "Laurium",
+   "zip": "49913",
+   "phone": "906-337-6500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26063": [
+  {
+   "name": "McLaren Thumb Region",
+   "address": "1100 S Van Dyke Rd",
+   "city": "Bad Axe",
+   "zip": "48413",
+   "phone": "989-269-9521",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Scheurer Health",
+   "address": "170 N Caseville Rd",
+   "city": "Pigeon",
+   "zip": "48755",
+   "phone": "989-453-3223",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26065": [
+  {
+   "name": "McLaren Greater Lansing",
+   "address": "2900 Collins Rd",
+   "city": "Lansing",
+   "zip": "48910",
+   "phone": "517-975-5600",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Eaton Rapids Medical Center",
+   "address": "1500 S Main St",
+   "city": "Eaton Rapids",
+   "zip": "48827",
+   "phone": "517-663-2671",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26067": [
+  {
+   "name": "University of Michigan Health-Sparrow Ionia",
+   "address": "3565 S State Rd",
+   "city": "Ionia",
+   "zip": "48846",
+   "phone": "616-527-4200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Greenville Hospital",
+   "address": "615 S Bower St",
+   "city": "Greenville",
+   "zip": "48838",
+   "phone": "616-754-4691",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26069": [
+  {
+   "name": "MyMichigan Medical Center Tawas",
+   "address": "200 Hemlock St",
+   "city": "Tawas City",
+   "zip": "48764",
+   "phone": "989-362-9301",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Standish",
+   "address": "805 W Cedar St",
+   "city": "Standish",
+   "zip": "48658",
+   "phone": "989-846-3400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26071": [
+  {
+   "name": "Aspirus Iron River Hospital",
+   "address": "1400 W Ice Lake Rd",
+   "city": "Iron River",
+   "zip": "49935",
+   "phone": "906-265-6121",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Marshfield Medical Center - Dickinson",
+   "address": "1721 S Stephenson Ave",
+   "city": "Iron Mountain",
+   "zip": "49801",
+   "phone": "906-774-1313",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26073": [
+  {
+   "name": "McLaren Central Michigan",
+   "address": "1221 South Dr",
+   "city": "Mt Pleasant",
+   "zip": "48858",
+   "phone": "989-772-6700",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Clare",
+   "address": "703 N McEwan St",
+   "city": "Clare",
+   "zip": "48617",
+   "phone": "989-802-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26075": [
+  {
+   "name": "Henry Ford Jackson Hospital",
+   "address": "205 N East Ave",
+   "city": "Jackson",
+   "zip": "49201",
+   "phone": "517-788-4800",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Chelsea Hospital",
+   "address": "775 S Main St",
+   "city": "Chelsea",
+   "zip": "48118",
+   "phone": "734-475-3911",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26077": [
+  {
+   "name": "Bronson Methodist Hospital",
+   "address": "601 John St",
+   "city": "Kalamazoo",
+   "zip": "49007",
+   "phone": "269-341-6000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Beacon Plainwell",
+   "address": "411 Naomi St",
+   "city": "Plainwell",
+   "zip": "49080",
+   "phone": "269-685-0700",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://locations.beaconhealthsystem.org/mi/plainwell/beacon-plainwell-formerly-borgess-pipp-hospital",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26079": [
+  {
+   "name": "Kalkaska Memorial Health Center",
+   "address": "419 S Coral St",
+   "city": "Kalkaska",
+   "zip": "49646",
+   "phone": "231-258-7500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Grayling Hospital",
+   "address": "1100 E Michigan Ave",
+   "city": "Grayling",
+   "zip": "49738",
+   "phone": "989-348-5461",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26081": [
+  {
+   "name": "Corewell Health Blodgett Hospital",
+   "address": "1840 Wealthy St SE",
+   "city": "Grand Rapids",
+   "zip": "49506",
+   "phone": "616-774-7444",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://corewellhealth.org/locations/LOC0000193252/corewell-health-grand-rapids-hospitals-blodgett-hospital",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "University of Michigan Health-West",
+   "address": "5900 Byron Center Ave SW",
+   "city": "Wyoming",
+   "zip": "49519",
+   "phone": "616-252-7200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26083": [
+  {
+   "name": "Aspirus Keweenaw Hospital",
+   "address": "205 Osceola St",
+   "city": "Laurium",
+   "zip": "49913",
+   "phone": "906-337-6500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "UP Health System - Portage",
+   "address": "500 Campus Dr",
+   "city": "Hancock",
+   "zip": "49930",
+   "phone": "906-483-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26085": [
+  {
+   "name": "Corewell Health Reed City Hospital",
+   "address": "300 N Patterson Rd",
+   "city": "Reed City",
+   "zip": "49677",
+   "phone": "231-832-3271",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://corewellhealth.org/locations/LOC0000193263/corewell-health-reed-city-hospital",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Big Rapids Hospital",
+   "address": "605 Oak St",
+   "city": "Big Rapids",
+   "zip": "49307",
+   "phone": "231-796-8691",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26087": [
+  {
+   "name": "McLaren Lapeer Region",
+   "address": "1375 N Main St",
+   "city": "Lapeer",
+   "zip": "48446",
+   "phone": "810-667-5500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Henry Ford Genesys Hospital",
+   "address": "1 Genesys Pkwy",
+   "city": "Grand Blanc",
+   "zip": "48439",
+   "phone": "810-606-6050",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26089": [
+  {
+   "name": "Munson Medical Center",
+   "address": "1105 6th St",
+   "city": "Traverse City",
+   "zip": "49684",
+   "phone": "231-935-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Paul Oliver Memorial Hospital",
+   "address": "224 Park Ave",
+   "city": "Frankfort",
+   "zip": "49635",
+   "phone": "231-352-2200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26091": [
+  {
+   "name": "ProMedica Charles and Virginia Hickman Hospital",
+   "address": "5640 N Adrian Hwy",
+   "city": "Adrian",
+   "zip": "49221",
+   "phone": "517-265-0900",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Trinity Health Ann Arbor Hospital",
+   "address": "5301 E Huron River Dr",
+   "city": "Ann Arbor",
+   "zip": "48106",
+   "phone": "734-712-3456",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26093": [
+  {
+   "name": "Trinity Health Livingston Hospital",
+   "address": "620 Byron Rd",
+   "city": "Howell",
+   "zip": "48843",
+   "phone": "517-545-6000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "DMC Huron Valley-Sinai Hospital",
+   "address": "1 William Carls Dr",
+   "city": "Commerce Township",
+   "zip": "48382",
+   "phone": "248-937-3370",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26095": [
+  {
+   "name": "Helen Newberry Joy Hospital",
+   "address": "502 W Harrie St",
+   "city": "Newberry",
+   "zip": "49868",
+   "phone": "906-293-9222",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Schoolcraft Memorial Hospital",
+   "address": "7870W US Highway 2",
+   "city": "Manistique",
+   "zip": "49854",
+   "phone": "906-341-3200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26097": [
+  {
+   "name": "Mackinac Straits Health System",
+   "address": "1140 N State St",
+   "city": "Saint Ignace",
+   "zip": "49781",
+   "phone": "906-643-8585",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Northern Michigan Cheboygan Campus",
+   "address": "748 S Main St",
+   "city": "Cheboygan",
+   "zip": "49721",
+   "phone": "800-248-6777",
+   "source_url": "https://www.mclaren.org/cheboygan/mclaren-cheboygan-home",
+   "phone_source_url": "https://www.mclaren.org/cheboygan/mclaren-cheboygan-home",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26099": [
+  {
+   "name": "Henry Ford Macomb Hospital",
+   "address": "15855 19 Mile Rd",
+   "city": "Clinton Township",
+   "zip": "48038",
+   "phone": "586-263-2300",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Macomb",
+   "address": "1000 Harrington St",
+   "city": "Mount Clemens",
+   "zip": "48043",
+   "phone": "586-493-8000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26101": [
+  {
+   "name": "Munson Healthcare Manistee Hospital",
+   "address": "1465 E Parkdale Ave",
+   "city": "Manistee",
+   "zip": "49660",
+   "phone": "231-398-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Paul Oliver Memorial Hospital",
+   "address": "224 Park Ave",
+   "city": "Frankfort",
+   "zip": "49635",
+   "phone": "231-352-2200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26103": [
+  {
+   "name": "UP Health System - Marquette",
+   "address": "850 W Baraga Ave",
+   "city": "Marquette",
+   "zip": "49855",
+   "phone": "906-228-9440",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "UP Health System - Bell",
+   "address": "901 Lakeshore Dr",
+   "city": "Ishpeming",
+   "zip": "49849",
+   "phone": "906-486-4431",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26105": [
+  {
+   "name": "Corewell Health Ludington Hospital",
+   "address": "1 Atkinson Dr",
+   "city": "Ludington",
+   "zip": "49431",
+   "phone": "231-843-2591",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Manistee Hospital",
+   "address": "1465 E Parkdale Ave",
+   "city": "Manistee",
+   "zip": "49660",
+   "phone": "231-398-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26107": [
+  {
+   "name": "Corewell Health Big Rapids Hospital",
+   "address": "605 Oak St",
+   "city": "Big Rapids",
+   "zip": "49307",
+   "phone": "231-796-8691",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Reed City Hospital",
+   "address": "300 N Patterson Rd",
+   "city": "Reed City",
+   "zip": "49677",
+   "phone": "231-832-3271",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://corewellhealth.org/locations/LOC0000193263/corewell-health-reed-city-hospital",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26109": [
+  {
+   "name": "OSF St. Francis Hospital",
+   "address": "3401 Ludington St",
+   "city": "Escanaba",
+   "zip": "49829",
+   "phone": "906-786-3311",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Marshfield Medical Center - Dickinson",
+   "address": "1721 S Stephenson Ave",
+   "city": "Iron Mountain",
+   "zip": "49801",
+   "phone": "906-774-1313",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26111": [
+  {
+   "name": "MyMichigan Medical Center Midland",
+   "address": "4000 Wellness Dr",
+   "city": "Midland",
+   "zip": "48670",
+   "phone": "989-839-3000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Bay Region",
+   "address": "1900 Columbus Ave",
+   "city": "Bay City",
+   "zip": "48708",
+   "phone": "989-894-9510",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26113": [
+  {
+   "name": "Munson Healthcare Cadillac Hospital",
+   "address": "400 Hobart St",
+   "city": "Cadillac",
+   "zip": "49601",
+   "phone": "231-876-7400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Kalkaska Memorial Health Center",
+   "address": "419 S Coral St",
+   "city": "Kalkaska",
+   "zip": "49646",
+   "phone": "231-258-7500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26115": [
+  {
+   "name": "ProMedica Monroe Regional Hospital",
+   "address": "718 N Macomb St",
+   "city": "Monroe",
+   "zip": "48162",
+   "phone": "734-240-8400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Trenton Hospital",
+   "address": "5450 Fort St",
+   "city": "Trenton",
+   "zip": "48183",
+   "phone": "734-671-3800",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26117": [
+  {
+   "name": "Sheridan Community Hospital",
+   "address": "301 N Main St",
+   "city": "Sheridan",
+   "zip": "48884",
+   "phone": "989-291-3261",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Greenville Hospital",
+   "address": "615 S Bower St",
+   "city": "Greenville",
+   "zip": "48838",
+   "phone": "616-754-4691",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26119": [
+  {
+   "name": "Munson Healthcare Otsego Memorial Hospital",
+   "address": "825 N Center Ave",
+   "city": "Gaylord",
+   "zip": "49735",
+   "phone": "989-731-2100",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Alpena",
+   "address": "1501 W Chisholm St",
+   "city": "Alpena",
+   "zip": "49707",
+   "phone": "989-356-7390",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26121": [
+  {
+   "name": "Trinity Health Muskegon Hospital",
+   "address": "1500 E Sherman Blvd",
+   "city": "Muskegon",
+   "zip": "49444",
+   "phone": "231-726-3511",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Trinity Health Grand Haven Hospital",
+   "address": "1309 Sheldon Rd",
+   "city": "Grand Haven",
+   "zip": "49417",
+   "phone": "616-847-5268",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26123": [
+  {
+   "name": "Corewell Health Gerber Hospital",
+   "address": "212 S Sullivan Ave",
+   "city": "Fremont",
+   "zip": "49412",
+   "phone": "231-924-3300",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Big Rapids Hospital",
+   "address": "605 Oak St",
+   "city": "Big Rapids",
+   "zip": "49307",
+   "phone": "231-796-8691",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26125": [
+  {
+   "name": "Trinity Health Oakland Hospital",
+   "address": "44405 Woodward Ave",
+   "city": "Pontiac",
+   "zip": "48341",
+   "phone": "248-858-3000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Henry Ford West Bloomfield Hospital",
+   "address": "6777 W Maple Rd",
+   "city": "West Bloomfield",
+   "zip": "48322",
+   "phone": "248-325-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26127": [
+  {
+   "name": "Trinity Health Shelby Hospital",
+   "address": "72 S State St",
+   "city": "Shelby",
+   "zip": "49455",
+   "phone": "231-861-2156",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Gerber Hospital",
+   "address": "212 S Sullivan Ave",
+   "city": "Fremont",
+   "zip": "49412",
+   "phone": "231-924-3300",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26129": [
+  {
+   "name": "MyMichigan Medical Center West Branch",
+   "address": "2463 S M-30",
+   "city": "West Branch",
+   "zip": "48661",
+   "phone": "989-345-3660",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center Standish",
+   "address": "805 W Cedar St",
+   "city": "Standish",
+   "zip": "48658",
+   "phone": "989-846-3400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26131": [
+  {
+   "name": "UP Health System - Portage",
+   "address": "500 Campus Dr",
+   "city": "Hancock",
+   "zip": "49930",
+   "phone": "906-483-1000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Aspirus Ironwood Hospital",
+   "address": "N10561 Grandview Ln",
+   "city": "Ironwood",
+   "zip": "49938",
+   "phone": "906-932-2525",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26133": [
+  {
+   "name": "Corewell Health Reed City Hospital",
+   "address": "300 N Patterson Rd",
+   "city": "Reed City",
+   "zip": "49677",
+   "phone": "231-832-3271",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://corewellhealth.org/locations/LOC0000193263/corewell-health-reed-city-hospital",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Big Rapids Hospital",
+   "address": "605 Oak St",
+   "city": "Big Rapids",
+   "zip": "49307",
+   "phone": "231-796-8691",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26135": [
+  {
+   "name": "Munson Healthcare Grayling Hospital",
+   "address": "1100 E Michigan Ave",
+   "city": "Grayling",
+   "zip": "49738",
+   "phone": "989-348-5461",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center West Branch",
+   "address": "2463 S M-30",
+   "city": "West Branch",
+   "zip": "48661",
+   "phone": "989-345-3660",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26137": [
+  {
+   "name": "Munson Healthcare Otsego Memorial Hospital",
+   "address": "825 N Center Ave",
+   "city": "Gaylord",
+   "zip": "49735",
+   "phone": "989-731-2100",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Healthcare Grayling Hospital",
+   "address": "1100 E Michigan Ave",
+   "city": "Grayling",
+   "zip": "49738",
+   "phone": "989-348-5461",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26139": [
+  {
+   "name": "Corewell Health Zeeland Hospital",
+   "address": "8333 Felch St",
+   "city": "Zeeland",
+   "zip": "49464",
+   "phone": "616-772-4644",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Holland Hospital",
+   "address": "602 Michigan Ave",
+   "city": "Holland",
+   "zip": "49423",
+   "phone": "616-392-5141",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26141": [
+  {
+   "name": "MyMichigan Medical Center Alpena",
+   "address": "1501 W Chisholm St",
+   "city": "Alpena",
+   "zip": "49707",
+   "phone": "989-356-7390",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Northern Michigan Cheboygan Campus",
+   "address": "748 S Main St",
+   "city": "Cheboygan",
+   "zip": "49721",
+   "phone": "800-248-6777",
+   "source_url": "https://www.mclaren.org/cheboygan/mclaren-cheboygan-home",
+   "phone_source_url": "https://www.mclaren.org/cheboygan/mclaren-cheboygan-home",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26143": [
+  {
+   "name": "Munson Healthcare Grayling Hospital",
+   "address": "1100 E Michigan Ave",
+   "city": "Grayling",
+   "zip": "49738",
+   "phone": "989-348-5461",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "MyMichigan Medical Center West Branch",
+   "address": "2463 S M-30",
+   "city": "West Branch",
+   "zip": "48661",
+   "phone": "989-345-3660",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26145": [
+  {
+   "name": "Covenant HealthCare",
+   "address": "1447 N Harrison St",
+   "city": "Saginaw",
+   "zip": "48602",
+   "phone": "989-583-6000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Bay Region",
+   "address": "1900 Columbus Ave",
+   "city": "Bay City",
+   "zip": "48708",
+   "phone": "989-894-9510",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26147": [
+  {
+   "name": "Lake Huron Medical Center",
+   "address": "2601 Electric Ave",
+   "city": "Port Huron",
+   "zip": "48060",
+   "phone": "810-985-1500",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Henry Ford River District Hospital",
+   "address": "4100 River Rd",
+   "city": "East China",
+   "zip": "48054",
+   "phone": "810-329-7111",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26149": [
+  {
+   "name": "Sturgis Hospital",
+   "address": "916 Myrtle Ave",
+   "city": "Sturgis",
+   "zip": "49091",
+   "phone": "269-651-7824",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Three Rivers Health System",
+   "address": "701 S Health Pkwy",
+   "city": "Three Rivers",
+   "zip": "49093",
+   "phone": "269-273-9602",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26151": [
+  {
+   "name": "McKenzie Health System",
+   "address": "120 N Delaware St",
+   "city": "Sandusky",
+   "zip": "48471",
+   "phone": "810-648-3770",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Deckerville Community Hospital",
+   "address": "3559 Pine St",
+   "city": "Deckerville",
+   "zip": "48427",
+   "phone": "810-376-2835",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26153": [
+  {
+   "name": "Schoolcraft Memorial Hospital",
+   "address": "7870W US Highway 2",
+   "city": "Manistique",
+   "zip": "49854",
+   "phone": "906-341-3200",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munising Memorial Hospital",
+   "address": "1500 Sandpoint Rd",
+   "city": "Munising",
+   "zip": "49862",
+   "phone": "906-387-4110",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26155": [
+  {
+   "name": "Memorial Healthcare",
+   "address": "826 W King St",
+   "city": "Owosso",
+   "zip": "48867",
+   "phone": "989-723-5211",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "McLaren Flint",
+   "address": "401 S Ballenger Hwy",
+   "city": "Flint",
+   "zip": "48532",
+   "phone": "810-342-2000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26157": [
+  {
+   "name": "McLaren Caro Region",
+   "address": "401 N Hooper St",
+   "city": "Caro",
+   "zip": "48723",
+   "phone": "989-673-3141",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Hills & Dales Healthcare",
+   "address": "4675 Hill St",
+   "city": "Cass City",
+   "zip": "48726",
+   "phone": "989-872-2121",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26159": [
+  {
+   "name": "Bronson LakeView Hospital",
+   "address": "408 Hazen St",
+   "city": "Paw Paw",
+   "zip": "49079",
+   "phone": "269-657-1400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Corewell Health Watervliet Hospital",
+   "address": "400 Medical Park Dr",
+   "city": "Watervliet",
+   "zip": "49098",
+   "phone": "269-463-3111",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26161": [
+  {
+   "name": "University of Michigan Hospitals",
+   "address": "1500 E Medical Center Dr",
+   "city": "Ann Arbor",
+   "zip": "48109",
+   "phone": "734-764-1505",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Chelsea Hospital",
+   "address": "775 S Main St",
+   "city": "Chelsea",
+   "zip": "48118",
+   "phone": "734-475-3911",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26163": [
+  {
+   "name": "Corewell Health Dearborn Hospital",
+   "address": "18101 Oakwood Blvd",
+   "city": "Dearborn",
+   "zip": "48124",
+   "phone": "313-593-7000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Garden City Hospital",
+   "address": "6245 Inkster Rd",
+   "city": "Garden City",
+   "zip": "48135",
+   "phone": "734-421-3300",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "26165": [
+  {
+   "name": "Munson Healthcare Cadillac Hospital",
+   "address": "400 Hobart St",
+   "city": "Cadillac",
+   "zip": "49601",
+   "phone": "231-876-7400",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Munson Medical Center",
+   "address": "1105 6th St",
+   "city": "Traverse City",
+   "zip": "49684",
+   "phone": "231-935-5000",
+   "source_url": "https://www.mcep.org/wp-content/uploads/2025/12/Michigan-Emergency-Departments-2026.pdf",
+   "phone_source_url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+   "checked_on": "2026-12-23"
+  }
+ ]
+}
