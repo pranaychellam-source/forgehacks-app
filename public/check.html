@@ -42,6 +42,12 @@
     .source { font-size: 1rem; margin: .7rem 0; }
     .plan { background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 1.1rem 1.25rem; margin: 1.5rem 0; }
     .plan h2 { margin: 0 0 .5rem; font-size: 1.5rem; } .plan ol { padding-left: 1.5rem; } .plan li { margin: .6rem 0; }
+    .why { background: #fff; border: 1px solid var(--rule); border-radius: 8px; margin: 1.5rem 0; }
+    .why summary { padding: .9rem 1.25rem; font-weight: 700; cursor: pointer; border-radius: 8px; outline-offset: -3px; }
+    .why summary:hover { background: #e8eef3; }
+    .why > div { padding: 0 1.25rem 1.1rem; }
+    .why h3 { margin: 1.4rem 0 .4rem; font-size: 1.15rem; } .why > div > h3:first-child { margin-top: .3rem; }
+    .why p { margin: .5rem 0; font-size: 1rem; } .why ul { margin: .5rem 0; padding-left: 1.3rem; font-size: 1rem; } .why li { margin: .3rem 0; }
     .keep { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.1rem 0; }
     #out .keep button { margin: 0; font: inherit; font-size: 1rem; font-weight: 650; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: .55rem 1rem; cursor: pointer; }
     #out .keep button:hover { background: #e8eef3; }
@@ -123,6 +129,7 @@
     import { actualText, banner, dayInText, fetchedText, hoursText, isSample, joinCounties, pastStorm } from "./map-logic.js";
     import { liveEstimate } from "./live-forecast.js";
     import { placeLines, planText } from "./plan-text.js";
+    import { batteryWhy, outageWhy, planWhy, warningWhy } from "./why.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
@@ -192,7 +199,29 @@
       return box;
     }
 
-    function show(r, county, p) {
+    // Tucked away until opened. Returns the part about the plan, which is filled in when the plan arrives.
+    function whyPanel(r, county, outage) {
+      const panel = el("details", "why"), inside = el("div"), plan = el("div");
+      const lines = (texts) => texts.map((t) => el("p", null, t));
+      const more = el("a", null, "See how the model did in tests"); more.href = "/#evidence"; more.target = "_blank"; // so the result stays open
+      const last = el("p"); last.append(more);
+      plan.append(...lines(["The plan is still being written."]));
+      inside.append(
+        el("h3", null, "How long your backup lasts"), ...lines(batteryWhy(r)), source("Machine", r.device), source("Battery", r.battery),
+        el("h3", null, "How long the outage may last"), ...lines(outageWhy(r, { storm, outage, fake, countyName: county.name })), last,
+        el("h3", null, "Why you see this message"), ...lines(warningWhy(r)),
+        el("h3", null, "How we checked the plan"), plan);
+      panel.append(el("summary", null, "Why this answer?"), inside);
+      $("out").append(panel);
+      return (data) => {
+        if (!data) return plan.replaceChildren(...lines(["The plan could not be written, so there was nothing to check."]));
+        const w = planWhy(data), list = el("ul");
+        list.append(...w.checks.map((c) => el("li", null, c)));
+        plan.replaceChildren(...lines(w.lines), ...(w.checks.length ? [list] : []), ...lines(w.after));
+      };
+    }
+
+    function show(r, county, p, outage) {
       const out = $("out"); out.replaceChildren();
       out.append(el("p", "big", `Your backup lasts about ${hoursText(r.hours)}. ` +
         (storm ? "For this past outage, our model would have predicted" :
@@ -214,15 +243,11 @@
       const box = el("div", "status " + r.status);
       box.append(el("h2", null, r.title), el("p", null, r.message), el("p", "emergency", r.emergency_line));
       out.append(box);
-      out.append(el("p", "hint",
-        `How we worked it out: ${fmt(r.watt_hours)} Wh battery × ${Math.round(r.efficiency * 100)}% ` +
-        `(our assumption for power lost in the inverter) ÷ ${fmt(r.watts_used)} W, the highest draw we have for the machine. ` +
-        `We compare that with the high prediction, but an outage can last longer than that.`));
-      out.append(source("Machine", r.device), source("Battery", r.battery));
+      return whyPanel(r, county, outage);
     }
 
     // The AI writes the steps only; the 911 line under them is fixed text from our code.
-    async function writePlan(body, mine) {
+    async function writePlan(body, mine, explain) {
       const box = el("div", "plan");
       const planTitle = storm ? "Example plan for this past storm" : outNow ? "Your plan for this outage" : live ? "Your plan for today, in case the power goes out" : "Your plan";
       box.append(el("h2", null, planTitle), el("p", "hint", "Writing your plan with AI… This can take up to a minute."));
@@ -234,12 +259,14 @@
         if (!r.ok) throw new Error(data.error);
       } catch (e) {
         if (mine !== asked) return;
+        explain(null);
         const again = el("button", "button", "Try again");
-        again.onclick = () => { box.remove(); writePlan(body, mine); };
+        again.onclick = () => { box.remove(); writePlan(body, mine, explain); };
         return box.replaceChildren(el("h2", null, planTitle), el("p", "error", e.message), again,
           el("p", "emergency", "Until then, follow the steps above. In an emergency, call 911."));
       }
       if (mine !== asked) return;
+      explain(data);
       const list = el("ol"); list.append(...data.steps.map((s) => el("li", null, s)));
       const byAI = data.written_by === "ai";
       box.replaceChildren(el("h2", null, planTitle));
@@ -339,9 +366,9 @@
         const data = await r.json();
         if (!r.ok) throw new Error(data.error);
         if (mine !== asked) return;
-        show(data, county, p);
+        const explain = show(data, county, p, outage);
         if (matchMedia("(max-width: 860px)").matches) $("out").scrollIntoView();
-        writePlan({ ...body, fips: county.fips, live: live && !outNow, forecast, ride: $("ride").value, company: $("company").value, tank: $("tank").value }, mine);
+        writePlan({ ...body, fips: county.fips, live: live && !outNow, forecast, ride: $("ride").value, company: $("company").value, tank: $("tank").value }, mine, explain);
       } catch (e) {
         if (mine !== asked) return;
         if (e.noForecast) { console.warn(e.cause); return noForecast(e.message); }

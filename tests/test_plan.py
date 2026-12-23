@@ -340,3 +340,70 @@ def test_good_plans_are_not_rejected_for_their_style():
         plan.check_plan(GOOD.replace(old, new), "at_risk", True, facts)
     with pytest.raises(ValueError, match="named a place"):
         plan.check_plan(f"{GOOD}\n- Try University of Michigan Hospital.", "at_risk", True, facts)
+
+
+# Every check the "Why this answer?" panel can list, with a step that must be rejected because of it.
+# None means the check is about something left out, so it is broken by removing words from a good plan.
+PANEL_CHECKS = {
+    "has no numbers written by the AI": "Leave in 2 hours.",
+    "does not tell you to stay home or rely on your backup": "Stay home and keep warm.",
+    "does not say you are safe": "You are safe.",
+    "does not name a hospital, shelter or other place the AI came up with": "Go to Mercy Hospital.",
+    "does not say a place is open or ready for you": "The warming center is open.",
+    "does not tell you to leave the county, because the hospital may be in it": "Get out of the county.",
+    "does not tell you to wait too long before leaving": "Do not leave until [LEAVE_TIME].",
+    "does not talk as if the power is still on": "Charge it before the storm hits.",
+    "does not tell you to change your machine's settings": "Turn the humidifier off.",
+    "does not say frozen insulin can be used": "Frozen insulin is fine once it thaws.",
+    "includes a hospital, the helpline, your battery hours and when to leave": None,
+    "talks about getting a ride, because you have none": None,
+    "brings in someone else, because the person is alone": None,
+    "mentions your spare oxygen tank": None,
+    "mentions getting an oxygen tank, because you have no spare": None,
+}
+FULL = GOOD + "\n- Keep the insulin cool. Ask a neighbor for a ride and take the spare tank."
+
+
+def every_line():
+    """All the lines the panel could show, over every kind of plan."""
+    _, facts, _ = cpap()
+    answers = [{"ride": "no", "company": "alone", "tank": t} for t in ("yes", "no")]
+    return {line for a in answers for line in plan.check_plan(FULL, "at_risk", True, facts, a)["checks"]}
+
+
+def test_the_panel_lists_only_checks_that_really_reject_a_plan():
+    _, facts, _ = cpap()
+    assert every_line() == set(PANEL_CHECKS)
+    for line, bad in PANEL_CHECKS.items():
+        if bad:
+            with pytest.raises(ValueError):
+                plan.check_plan(f"{FULL}\n- {bad}", "at_risk", True, facts)
+    for marker in plan.REQUIRED:
+        with pytest.raises(ValueError, match="too general"):
+            plan.check_plan(FULL.replace(f"[{marker}]", "it"), "at_risk", True, facts)
+    for answer in plan.ACTED_ON:
+        with pytest.raises(ValueError, match="ignored"):
+            plan.check_plan("- Pack your cables.", "at_risk", True, None, dict([answer]))
+
+
+def test_every_answer_a_plan_must_act_on_has_words_for_the_panel():
+    assert set(plan.ACTED_ON) == set(plan.MUST_MENTION)
+
+
+def test_the_panel_leaves_out_checks_that_did_not_run():
+    checks = plan.check_plan("- Pack your cables before the storm hits.", "at_risk")["checks"]
+    assert not any(word in line for line in checks for word in ("power is still on", "insulin", "includes", "ride"))
+
+
+def test_our_own_plan_claims_no_checks():
+    r, facts, answers = cpap()
+    assert "checks" not in plan.our_plan(r["status"], "cpap", facts, answers)
+
+
+@pytest.mark.parametrize("category", sorted(plan.ABOUT))
+def test_the_leaving_rule_in_the_panel_matches_the_leaving_time(category):
+    time = plan.leave_time({"hours": 20, "device": {"category": category}})
+    why = plan.leave_why(category)
+    assert ("half" in why) == (time == "within 10 hours of the machine switching to the backup")
+    assert ("first night" in why) == (time == "before your third night without power")
+    assert ("chair" in why) == ("chair" in time)

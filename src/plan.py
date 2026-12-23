@@ -268,6 +268,16 @@ def leave_time(r):
     return f"within {left} of the machine switching to the backup"
 
 
+def leave_why(category):
+    """The rule in leave_time, in words, for the "Why this answer?" panel."""
+    if category == "wheelchair":
+        return "When to leave is our own rule: go while the chair can still get you there."
+    if category == "cpap":
+        return ("When to leave is our own rule: go before the first night your backup cannot cover. We count "
+                f"{SLEEP_HOURS} hours of sleep a night.")
+    return "When to leave is our own rule: be on your way by the time half your backup is used."
+
+
 def duration_words(hours):
     """How long the backup lasts, in words with no numbers, so the AI can judge how urgent this is."""
     for limit, words in ((1, "less than an hour"), (4, "a few hours, not even one night"),
@@ -460,6 +470,35 @@ def _changes_settings(text):
                  if not SETTINGS_OK.search(s[:m.start()])), None)
 
 
+# Answers the plan must act on (MUST_MENTION), as the panel says them.
+ACTED_ON = {
+    ("ride", "no"): "talks about getting a ride, because you have none",
+    ("company", "alone"): "brings in someone else, because the person is alone",
+    ("tank", "yes"): "mentions your spare oxygen tank",
+    ("tank", "no"): "mentions getting an oxygen tank, because you have no spare",
+}
+
+
+def checks_passed(text, power_out=False, facts=None, answers=None):
+    """The checks a plan has just passed in check_plan, in plain words, for the "Why this answer?" panel.
+    Each finishes the sentence "our code checked that it ...". List only what check_plan really checks:
+    tests/test_plan.py pairs every line with a plan that check_plan must reject."""
+    return [
+        "has no numbers written by the AI",
+        "does not tell you to stay home or rely on your backup",
+        "does not say you are safe",
+        "does not name a hospital, shelter or other place the AI came up with",
+        "does not say a place is open or ready for you",
+        "does not tell you to leave the county, because the hospital may be in it",
+        "does not tell you to wait too long before leaving",
+        *(["does not talk as if the power is still on"] if power_out else []),
+        "does not tell you to change your machine's settings",
+        *(["does not say frozen insulin can be used"] if "insulin" in text.lower() else []),
+        *(["includes a hospital, the helpline, your battery hours and when to leave"] if facts is not None else []),
+        *(ACTED_ON[a] for a in (answers or {}).items() if a in MUST_MENTION),
+    ]
+
+
 def check_plan(text, status, power_out=False, facts=None, answers=None):
     """The plan's steps, with our facts filled in, if the text is safe to show. Else a ValueError saying why not.
     power_out: the plan is for an outage that has already begun.
@@ -503,7 +542,8 @@ def check_plan(text, status, power_out=False, facts=None, answers=None):
         if facts is None:
             raise ValueError("The plan used markers but there were no facts to fill in")
         steps = fill(steps, facts)
-    return {"steps": steps, "emergency_line": EMERGENCY_LINE, "written_by": "ai"}
+    return {"steps": steps, "emergency_line": EMERGENCY_LINE, "written_by": "ai",
+            "checks": checks_passed(text, power_out, facts, answers)}
 
 
 def main(argv):
@@ -517,6 +557,7 @@ def main(argv):
             answers, facts = read_answers(req, category), facts_for(r, req["fips"])
             out = {"prompt": build_prompt(r, name, today, words, answers), "status": r["status"],
                    "power_out": not today, "facts": facts, "answers": answers,
+                   "leave_why": leave_why(category),
                    "fallback": our_plan(r["status"], category, facts, answers, today),
                    "places": {"hospitals": places.hospitals_for(req["fips"]), "helpline": places.HELPLINE,
                               "machine_sources": ABOUT[category]["sources"]}}

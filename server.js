@@ -67,6 +67,21 @@ async function ask(question, model = MODEL, timeout = 30_000) {
 
 // All the arithmetic lives in Python (src/); this just passes JSON through.
 const runway = (command, input, module = "runway_screen") => helper.ask(module, command, input);
+// All runway arithmetic lives in Python (src/runway_screen.py); this just passes JSON through.
+function runway(command, input, module = "src.runway_screen") {
+  if (helpers >= MAX_HELPERS) return Promise.resolve({ error: "The server is busy. Try again in a moment.", not_run: true });
+  helpers++;
+  return new Promise((resolve) => {
+    const child = execFile(PYTHON, ["-m", module, command], { cwd: ROOT, timeout: 20_000 }, (err, stdout) => {
+      helpers--;
+      try { resolve(JSON.parse(stdout)); } catch {
+        console.error(`${module} ${command} failed: ${err?.message || "no output"}`); // details stay in the log
+        resolve({ error: "Something went wrong on our side. Try again.", not_run: true });
+      }
+    });
+    child.stdin.end(input || "");
+  });
+}
 
 async function readBody(req, limit = 20_000) {
   let raw = "";
@@ -133,7 +148,7 @@ async function handle(req, res) {
       ask: (prompt, model) => ask(prompt, model, model === MODEL ? 30_000 : 15_000),
       check: (text, status) => runway("check", JSON.stringify({ text, status, power_out: p.power_out, facts: p.facts, answers: p.answers }), "plan"),
     });
-    return send(res, 200, { ...plan, places: p.places });
+    return send(res, 200, { ...plan, places: p.places, leave_why: p.leave_why });
   }
 
   if (req.url.startsWith("/api/")) return send(res, 404, { error: "Not found" });

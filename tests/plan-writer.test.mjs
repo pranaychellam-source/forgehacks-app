@@ -43,7 +43,24 @@ test("the next try is told why the last answer was rejected", async () => {
 test("after three failures we show our own plan, never the rejected one", async () => {
   for (const answers of [["bad", "bad", "bad"], [busy, busy, busy], [busy, "bad", busy]]) {
     const { out, asked } = await run(...answers, "good");
-    assert.equal(out, fallback);
+    const rejected = answers.filter((x) => x === "bad").length;
+    assert.deepEqual(out, { ...fallback, tries: { rejected, no_answer: 3 - rejected } });
     assert.equal(asked.length, 3);
   }
+});
+
+test("the answer says how many tries failed, and a check that could not run is not called a rejection", async () => {
+  assert.deepEqual((await run("good")).out.tries, { rejected: 0, no_answer: 0 });
+  assert.deepEqual((await run("bad", busy, "good")).out.tries, { rejected: 1, no_answer: 1 });
+  const prompts = [];
+  const out = await writePlan({ prompt: "p", status: "covered", fallback }, {
+    models: ["main"], pause: 0, log: () => {}, ask: async (p) => { prompts.push(p); return "x"; },
+    check: async () => ({ error: "The server is busy.", not_run: true }),
+  });
+  assert.deepEqual(out.tries, { rejected: 0, no_answer: 1 });
+});
+
+test("with no tries allowed, we show our own plan and the AI was never asked", async () => {
+  const out = await writePlan({ prompt: "p", status: "covered", fallback }, { models: [], log: () => {} });
+  assert.deepEqual(out, { ...fallback, tries: { rejected: 0, no_answer: 0 } });
 });
