@@ -31,3 +31,12 @@ test("a copied plan keeps its title, the 911 line and the warning that outages c
   const text = planText({ title: "Example plan for this past storm", result: ["Lasts 2 hours."], steps: ["Pack.", "Go."], emergency: "Call 911 now.", url: "https://example.test/check.html" });
   for (const part of ["Example plan for this past storm", "Lasts 2 hours.", "1. Pack.\n2. Go.", "Call 911 now.", "can last longer than predicted"]) assert.ok(text.includes(part), part);
 });
+
+test("a copied plan lists the real places with their phone numbers", () => {
+  const places = {
+    hospitals: [{ name: "Test Hospital", address: "1 Main St", city: "Town", zip: "49000", phone: "231-555-0100" }, { name: "No Phone Hospital", address: "2 Main St", city: "City", zip: "49001", phone: "" }],
+    helpline: { name: "Michigan 211", about: "Free.", text_line: "Or text.", phone: "211" },
+  };
+  const text = planText({ title: "Your plan", result: [], steps: ["Go."], emergency: "Call 911 now.", url: "x", places });
+  for (const part of ["Test Hospital, 1 Main St, Town, MI 49000, 231-555-0100\n", "No Phone Hospital, 2 Main St, City, MI 49001\n", "Michigan 211, Free. Or text., 211", "Call before you go"]) assert.ok(text.includes(part), part);
+});

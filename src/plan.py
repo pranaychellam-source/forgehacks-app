@@ -1,20 +1,22 @@
 """The AI-written plan: the prompt we send to Gemini, and the safety check on what comes back.
 
 The model only writes words. We give it no numbers, and any digit in its answer is rejected,
-so every number on screen still comes from our code. The 911 line is added by us, never by the
+so every number on screen still comes from our code. Where a hospital, a phone number or the battery's
+hours belong, it writes a marker such as [HOSPITAL], and our code puts in the real fact (src/places.py and
+src/runway.py). A plan that skips those markers is too general and is rejected. The 911 line is added by us, never by the
 model. A plan that tells someone to stay home, or that their backup is long enough, is always
 rejected, because an outage can outlast the predicted range.
 
 With "live": true in the request, the plan is for today: the prompt says the power may still be on
 and describes in words the county's forecast, which the browser sends as "forecast" (see src/live.py).
 
-When the AI cannot give a plan that passes, the page shows OUR_PLAN, which we wrote ourselves.
+When the AI cannot give a plan that passes, the page shows our_plan, which we wrote ourselves.
 
 The web server (server.js) runs this as a helper, around its call to Gemini:
 
     echo '{"device_id": "...", "battery_id": "...", "outage_low": 10, "outage_high": 40, "fips": "26031"}' \
         | python3 -m src.plan prompt
-    echo '{"text": "...", "status": "runs_out"}' | python3 -m src.plan check
+    echo '{"text": "...", "status": "runs_out", "facts": {...}}' | python3 -m src.plan check
 """
 import json
 import re
@@ -22,11 +24,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src import live
+from src import live, places
 from src.runway_screen import EMERGENCY_LINE, STATUS_TEXT, result
 
 SHAPES = Path(__file__).parent.parent / "public" / "data" / "county_shapes.json"
-MAX_CHARS = 1500
+MAX_CHARS = 2000
 # Any digit in any script (\d is Unicode-aware in Python, so Arabic-Indic digits count too).
 DIGIT = re.compile(r"\d")
 # Never reassure: the predicted range can be badly wrong in a big storm.
@@ -54,6 +56,26 @@ TOO_LATE = re.compile(
     r"|los(e|es|ing) (your )?(power|electricity)\b)",
     re.IGNORECASE,
 )
+# Only our code may name a place: the AI could name one that has closed or never existed.
+NAMED_PLACE = re.compile(
+    r"\b[A-Z][\w.'’&-]*(?: (?:of|the|and|&|[A-Z][\w.'’&-]*))* "
+    r"(?:Hospital|Medical Cent(?:er|re)|Health(?:care)?(?: System| Cent(?:er|re))?|Clinic|Church|School|Library|"
+    r"Shelter|Community Cent(?:er|re)|Senior Cent(?:er|re)|Warming Cent(?:er|re)|Fire Station)\b"
+    r"|\bRed Cross\b|\bSalvation Army\b")
+# We cannot know whether any place is open or has power right now.
+SAYS_OPEN = re.compile(
+    r"\[(?:BACKUP_)?HOSPITAL\] (?:is|are|has|have|will|can|stays?|remains?)\b"
+    r"|\b(?:hospital|shelter|warming cent(?:er|re))s? (?:is|are|has|have|will|stays?|remains?) "
+    r"(?:\w+ )?(?:open|power|room|ready)\b", re.IGNORECASE)
+SAYS_OPEN_OK = re.compile(r"\b(?:ask|asking|check|confirm|find out|if|whether|which|see)\b", re.IGNORECASE)
+SETTINGS = re.compile(
+    r"\b(?:lower|reduce|raise|increase|decrease|change|adjust|set|switch off|turn (?:down|up|off|on))\b"
+    r"[^.!?\n]{0,30}\b(?:flow|settings?|oxygen level|pressure|humidifier|heated tub\w+|dos(?:e|age))\b", re.IGNORECASE)
+# The leaving time is a limit, so "do not leave [LEAVE_TIME]" or "wait until [LEAVE_TIME]" would turn it around.
+LATE_LEAVING = re.compile(r"(?:\bnot|n['’]t|\buntil|\bafter|\bwait(?:ing)?)\b[^.!?;\n]{0,30}\[LEAVE_TIME\]", re.IGNORECASE)
+LEAVING = re.compile(r"\b(?:leave|leaving|go|going|move|moving|head|way|depart|set off|travel)\b[^.!?\n]*\[LEAVE_TIME\]",
+                     re.IGNORECASE)
+SETTINGS_OK = re.compile(r"\b(?:ask|asking|doctor|supplier|do not|don['’]t|never|without)\b", re.IGNORECASE)
 # Good advice that looks like staying home, taken out before the check: going to someone else's home,
 # and warning that the backup will "not last long enough". "Their home" is only allowed after "you can"
 # or "ask to", where it must be someone else's: "they should stay in their home" is still rejected.
@@ -91,28 +113,233 @@ MUST = {
                "there before the battery runs low.",
 }
 
-# Written by us, not AI. Shown, and labelled that way, when the AI gives no usable plan.
-_CALL = ("Call your doctor or your equipment supplier. Ask what to do if the machine loses power, and "
-         "whether they can lend you more backup.")
-_PACK = ("Pack the machine, its cords and chargers, the backup battery, medicines, and a list of your "
-         "doctors and supplies.")
-_CHARGE = "Charge the backup battery, the machine and your phones wherever there is power."
-_TELL = "Tell a friend or neighbor where you are going, and ask them to check on you."
-_PLACE = "such as a hospital, a shelter with power, or a friend's home that has power"
-OUR_PLAN = {
-    "runs_out": [f"Choose a place with power to go to now, {_PLACE}. Call first to check they have power.",
-                 _CALL, _PACK, _TELL,
-                 "Leave early, well before the battery runs low. Do not wait for the power to come back."],
-    "at_risk": [f"Choose a place with power to go to, {_PLACE}. Call now to check they have power.",
-                _CALL, _CHARGE, _PACK, _TELL,
-                "Go before the battery runs low. Do not wait for the power to come back."],
-    "many_days": [f"This outage could last many days. Arrange a place with power now, {_PLACE}.",
-                  _CALL, _CHARGE, _PACK, _TELL,
-                  "Go before the battery runs low. Do not count on the backup to last until the power is back."],
-    "covered": [f"Outages can last longer than predicted. Choose a place with power to go to, {_PLACE}.",
-                _CALL, _CHARGE, _PACK, _TELL,
-                "Go before the battery runs low, even if you expect the power back soon."],
+# ---------- what makes each plan different ----------
+
+# The AI writes these markers where a real place, number or time belongs, and our code swaps in the facts.
+# So a plan can name a hospital and a battery's hours while the AI still never writes a name or a number.
+MARKERS = {
+    "HOSPITAL": "the nearest hospital we know of, by name, town and phone number",
+    "BACKUP_HOSPITAL": "a second hospital in another town, in case the first has no power or no room",
+    "HELPLINE": "the free helpline that knows which warming centers and shelters are open",
+    "BATTERY_TIME": "how long their backup runs the machine. It reads like a length of time, as in: "
+                    "your backup gives you [BATTERY_TIME]",
+    "LEAVE_TIME": "when they should already be on their way. It reads like a time limit, as in: "
+                  "leave [LEAVE_TIME]",
 }
+REQUIRED = ("HOSPITAL", "HELPLINE", "BATTERY_TIME", "LEAVE_TIME")
+MARKER = re.compile(r"\[([^\]\n]*)\]")
+
+# True things about each machine that the AI may use, and our own steps use too. Every fact is general advice
+# from the source beside it. Nothing here tells anyone to change a machine's settings.
+LUNG = "https://www.lung.org/blog/power-outage-preparation"
+FAMILY_DOCTOR = "https://familydoctor.org/how-to-survive-an-extended-power-outage-with-home-medical-equipment"
+FDA_INSULIN = ("https://www.fda.gov/drugs/emergency-preparedness-drugs/"
+               "information-regarding-insulin-storage-and-switching-between-products-emergency")
+ABOUT = {
+    "oxygen": {
+        "facts": "Oxygen suppliers can provide backup oxygen tanks that work without electricity. "
+                 "Keep oxygen away from candles, gas stoves and any open flame.",
+        "step": "Call your oxygen supplier and ask for backup tanks that work without electricity. Keep oxygen "
+                "away from candles and any open flame.",
+        "pack": "Pack the oxygen machine, its power cord, the tubing, the backup battery and your medicines.",
+        "sources": [LUNG, FAMILY_DOCTOR]},
+    "cpap": {
+        "facts": "It is used during sleep, so what matters is having power every night. If the machine has a "
+                 "humidifier, it needs distilled water.",
+        "step": "Call your sleep doctor or CPAP supplier and ask what to do on a night when the machine has no power.",
+        "pack": "Pack the CPAP, its mask, hose and power cord, the backup battery, distilled water if you use the "
+                "humidifier, and your medicines.",
+        "sources": [LUNG]},
+    "bipap": {
+        "facts": "If the machine has a humidifier, it needs distilled water.",
+        "step": "Call your doctor or BiPAP supplier and ask what to do if the machine loses power.",
+        "pack": "Pack the BiPAP, its mask, hose and power cord, the backup battery, distilled water if you use the "
+                "humidifier, and your medicines.",
+        "sources": [LUNG]},
+    "ventilator": {
+        "facts": "People on a ventilator should keep a handheld resuscitation bag within reach, and move to a "
+                 "hospital or a shelter with reliable power if the batteries may fall short.",
+        "step": "Keep the handheld resuscitation bag within reach the whole time, and call your ventilator supplier "
+                "to say your power is at risk.",
+        "pack": "Pack the ventilator, its tubing, power cord and every charged battery, the resuscitation bag and "
+                "your medicines.",
+        "sources": [LUNG, FAMILY_DOCTOR]},
+    "wheelchair": {
+        "facts": "The backup recharges the chair's own battery. A lightweight manual wheelchair is a useful spare.",
+        "step": "Ask your wheelchair supplier, a friend or a neighbor whether you can borrow a manual wheelchair as "
+                "a spare.",
+        "pack": "Pack the chair's charger, the backup battery and your medicines.",
+        "sources": [FAMILY_DOCTOR]},
+    "fridge": {
+        "facts": "A closed fridge stays cold for longer, so open the door as little as possible. Insulin should be "
+                 "kept as cool as possible but must not freeze, and frozen insulin should not be used. A pharmacist "
+                 "can say whether it is still good.",
+        "step": "Open the fridge as little as you can. Keep the insulin cool but never let it freeze, and ask your "
+                "pharmacist whether it is still good.",
+        "pack": "Pack the insulin in a cooler, wrapped so it does not touch the ice packs, with your other "
+                "medicines and supplies.",
+        "sources": [FAMILY_DOCTOR, FDA_INSULIN]},
+}
+# These people should reach a hospital first. For the others a home or a warming center with power is a better
+# first choice, and the hospital is the place to ask when that fails.
+HOSPITAL_FIRST = {"oxygen", "bipap", "ventilator"}
+
+# The questions on the page. Each answer is one of these words, so nothing a visitor types reaches the AI.
+ANSWERS = {"ride": {"yes", "no"}, "company": {"alone", "with_someone"}, "tank": {"yes", "no"}}
+TOLD_US = {
+    ("ride", "no"): "They have no car or ride. The plan must tell them to arrange a ride now, naming who to ask.",
+    ("ride", "yes"): "They have a car or a ride.",
+    ("company", "alone"): "The person who uses the machine is alone. The plan must have someone come to them, or "
+                          "check on them, and must not assume a helper is there.",
+    ("company", "with_someone"): "Someone else is with the person who uses the machine. Share out the jobs: one "
+                                 "makes the calls while the other packs.",
+    ("tank", "yes"): "They have a spare oxygen tank. The plan must say to put it where they can reach it and to "
+                     "take it with them.",
+    ("tank", "no"): "They have no spare oxygen tank. The plan must tell them to ask their oxygen supplier for one.",
+}
+# An answer the plan must act on, and words that show it did.
+MUST_MENTION = {
+    ("ride", "no"): r"\b(rides?|drives?|driving|transport\w*|picks? you up|lift)\b",
+    ("company", "alone"): r"\b(friends?|neighbou?rs?|relatives?|family|someone|loved ones?)\b",
+    ("tank", "yes"): r"\b(tanks?|cylinders?)\b",
+    ("tank", "no"): r"\b(tanks?|cylinders?)\b",
+}
+
+SLEEP_HOURS = 8  # our assumption for how long a CPAP runs each night
+
+
+def read_answers(req, category):
+    """The visitor's answers we know the meaning of. A blank answer is left out; an unknown one is refused."""
+    out = {}
+    for name, allowed in ANSWERS.items():
+        value = req.get(name)
+        if value in (None, "") or (name == "tank" and category != "oxygen"):
+            continue
+        if not isinstance(value, str) or value not in allowed:
+            raise ValueError(f"Unknown answer: {name}")
+        out[name] = value
+    return out
+
+
+def _plural(n, word):
+    return f"{n:g} {word}{'' if n == 1 else 's'}"
+
+
+def battery_time(r):
+    hours = r["hours"]
+    text = "about " + (_plural(round(hours, 1), "hour") if hours >= 1 else _plural(round(hours * 60), "minute"))
+    if r["device"]["category"] == "wheelchair":
+        return text + " of charging"
+    nights = int(hours // SLEEP_HOURS)
+    if r["device"]["category"] == "cpap":
+        return text + (f" ({_plural(nights, 'night')} of sleep)" if nights else " (less than one night of sleep)")
+    return text
+
+
+def leave_time(r):
+    """Our rule: be on the way by the time half the backup is used, rounded down. A CPAP is only used at night,
+    so for that it is before the first night the backup cannot cover."""
+    category = r["device"]["category"]
+    if category == "wheelchair":
+        return "while the chair's own battery is still well charged"
+    if category == "cpap":
+        nights = int(r["hours"] // SLEEP_HOURS)
+        nth = {1: "your second night", 2: "your third night", 3: "your fourth night"}
+        return f"before {nth.get(nights, f'night {nights + 1}')} without power" if nights else "before bedtime"
+    half = r["hours"] / 2
+    if half < 0.5:
+        return "as soon as the machine switches to the backup"
+    left = (_plural(int(half * 2) / 2, "hour") if half >= 1 else "30 minutes")
+    return f"within {left} of the machine switching to the backup"
+
+
+def duration_words(hours):
+    """How long the backup lasts, in words with no numbers, so the AI can judge how urgent this is."""
+    for limit, words in ((1, "less than an hour"), (4, "a few hours, not even one night"),
+                         (8, "part of a day, but not a full night"), (24, "about a night, but not a full day")):
+        if hours < limit:
+            return words
+    return "more than a day"
+
+
+def facts_for(r, fips):
+    """What each marker turns into. The first time a place or helpline comes up it carries its phone number."""
+    first, second = places.hospitals_for(fips)
+
+    def hospital(h):
+        name = h["name"] if h["city"].lower() in h["name"].lower() else f"{h['name']} in {h['city']}"
+        return [f"{name} ({h['phone']})" if h["phone"] else name, name]
+    help_name = places.HELPLINE["name"]
+    return {"HOSPITAL": hospital(first), "BACKUP_HOSPITAL": hospital(second),
+            "HELPLINE": [f"{help_name} (dial {places.HELPLINE['phone']})", help_name],
+            "BATTERY_TIME": [battery_time(r)] * 2, "LEAVE_TIME": [leave_time(r)] * 2}
+
+
+# Small words the AI puts before a marker that the fact already has: "leave by [within 1 hour ...]".
+EXTRA_WORDS = [
+    (re.compile(r"\b(?:(?:by|within|before|in|at|no later than|about|around) )+\[LEAVE_TIME\]", re.I), "[LEAVE_TIME]"),
+    (re.compile(r"\b(?:(?:about|around|roughly|approximately|only about) )+\[BATTERY_TIME\]", re.I), "[BATTERY_TIME]"),
+    (re.compile(r"\bthe \[(HOSPITAL|BACKUP_HOSPITAL|HELPLINE)\]", re.I), r"[\1]"),
+]
+
+
+def fill(steps, facts):
+    """Put the real facts where the markers are."""
+    seen = set()
+
+    def swap(m):
+        name = m[1]
+        text = facts[name][name in seen]
+        seen.add(name)
+        return text
+    out = []
+    for step in steps:
+        for extra, marker in EXTRA_WORDS:
+            step = extra.sub(marker, step)
+        step = MARKER.sub(swap, step)
+        out.append(step[:1].upper() + step[1:])
+    return out
+
+
+# Written by us, not AI. Shown, and labelled that way, when the AI gives no usable plan.
+OPENING = {
+    "runs_out": "Your backup gives you [BATTERY_TIME] and will likely run out first. Leave [LEAVE_TIME]. Do not "
+                "wait for the power to come back.",
+    "at_risk": "Your backup gives you [BATTERY_TIME] and may run out first. Leave [LEAVE_TIME]. Do not wait for "
+               "the power to come back.",
+    "many_days": "This outage could last many days, and your backup gives you [BATTERY_TIME]. Leave [LEAVE_TIME].",
+    "covered": "Outages can last longer than predicted, and your backup gives you [BATTERY_TIME]. If the power is "
+               "still out, leave [LEAVE_TIME].",
+}
+
+
+def our_steps(status, category, answers=None, today=False):
+    """Our own plan, with markers still in it, so it can be put through the same check as the AI's."""
+    answers, about = answers or {}, ABOUT[category]
+    if category in HOSPITAL_FIRST:
+        where = ("Choose a place with power to go to now. Call [HOSPITAL] and ask if they have power and can take "
+                 "you with your machine. If not, try [BACKUP_HOSPITAL], or ask [HELPLINE] which shelters with "
+                 "power are open.")
+    else:
+        where = ("Choose a place with power to go to now. Try a friend's home first, then ask [HELPLINE] which "
+                 "warming centers or shelters with power are open. If neither works, call [HOSPITAL] and ask if "
+                 "you can plug in there.")
+    ride = ("Call a friend or neighbor now and ask for a ride. If nobody can drive you, ask [HELPLINE] about "
+            "transport." if answers.get("ride") == "no" else None)
+    tell = {"alone": "Ask a friend or neighbor to come over now, and to keep checking on you until you have left.",
+            "with_someone": "Share the jobs: one of you makes the calls while the other packs. Tell a friend or "
+                            "neighbor where you are going."}.get(
+        answers.get("company"), "Tell a friend or neighbor where you are going, and ask them to check on you.")
+    opening = OPENING[status]
+    if today:  # the power may still be on
+        opening = opening.replace(" Leave [LEAVE_TIME]", " If the power goes out, leave [LEAVE_TIME]")
+        tell = tell.replace("come over now", "come over if the power goes out")
+    step = about["step"]
+    if answers.get("tank") == "yes":
+        step = ("Put your spare oxygen tank where you can reach it, and take it with you. Call your oxygen supplier "
+                "about more tanks, and keep oxygen away from any open flame.")
+    pack = about["pack"] + " Charge the battery and your phones wherever there is power."
+    return [s for s in (opening, where, ride, step, pack, tell) if s]
 
 
 def county_name(fips, path=SHAPES):
@@ -131,9 +358,10 @@ def today_words(fips, forecast):
         return None
 
 
-def build_prompt(r, county, today=False, weather=None):
+def build_prompt(r, county, today=False, weather=None, answers=None):
     """The words we send to Gemini for one runway result. Contains no numbers on purpose.
     today: the family is planning for an outage that has not happened, with this weather."""
+    category = r["device"]["category"]
     now = ("The storm has already hit and the power in their home is already out. Every step must be something "
            "they can do now, during the outage. Do not write about getting ready before the storm or before "
            "the power goes out.\n\n")
@@ -143,13 +371,31 @@ def build_prompt(r, county, today=False, weather=None):
                "coming. Say what to get ready today while the power is on, and what to do if it goes out. "
                + (f"The weather there in the coming hours: {weather}. Make the steps fit this weather. "
                   if weather else "") + "\n\n")
+    where = ("The first place to try is [HOSPITAL], then [BACKUP_HOSPITAL], then a shelter found through [HELPLINE]."
+             if category in HOSPITAL_FIRST else
+             "The first places to try are a friend's home with power, then a warming center or shelter found "
+             "through [HELPLINE]. If those fail, they can ask [HOSPITAL] whether they can plug in there.")
+    told = "".join(f"- {TOLD_US[a]}\n" for a in (answers or {}).items())
     return (
         "You are helping a family in the United States prepare for a storm power outage. "
-        f"Someone in their home uses {KIND[r['device']['category']]}, with {KIND[r['battery']['category']]} as backup. "
-        f"They live in {county} County, Michigan. {'If a major outage started now: ' if today else ''}{SITUATION[r['status']]}\n\n"
+        f"Someone in their home uses {KIND[category]}, with {KIND[r['battery']['category']]} as backup. "
+        f"They live in {county} County, Michigan. {'If a major outage started now: ' if today else ''}{SITUATION[r['status']]} "
+        f"The backup runs the machine for {duration_words(r['hours'])}.\n\n"
+        + (f"What they told us:\n{told}\n" if told else "") +
+        f"What is true about this machine: {ABOUT[category]['facts']}\n\n"
         f"{now}"
-        "Write a short, calm plan of four to six steps they can follow now, while phones still work. "
+        "Write a calm plan of five or six steps for this family, in the order they should do them. "
         f"{MUST[r['status']]}\n\n"
+        "Make it theirs. Every step must be about this machine, this backup, this county or what they told us. "
+        "Leave out anything that would be the same for any family in any outage. Say who to call and exactly what "
+        "to ask them. One or two short sentences a step.\n\n"
+        "You do not know any place names, phone numbers, hours or times, so write these markers, in capital "
+        "letters with the square brackets, and our computer will put in the real facts:\n"
+        + "".join(f"- [{name}]: {what}\n" for name, what in MARKERS.items()) +
+        "Use " + ", ".join(f"[{m}]" for m in REQUIRED) + " at least once each. "
+        f"{where} We do not know whether any place has power, is open or has room, so tell them to call and ask "
+        "first, and never say that a place is open or ready for them. Never name a hospital, shelter, company or "
+        "organization yourself. Use no other markers.\n\n"
         "Never suggest staying home or waiting it out, and never say the backup is long enough "
         "or that they are safe. "
         "When you mention someone else's home, write \"a friend's home\", never \"their home\". "
@@ -166,13 +412,23 @@ def _found(match, text):
     return " ".join(text[max(0, match.start() - 40):match.end() + 40].split())
 
 
-def our_plan(status):
-    return {"steps": OUR_PLAN[status], "emergency_line": EMERGENCY_LINE, "written_by": "us"}
+def our_plan(status, category, facts, answers=None, today=False):
+    return {"steps": fill(our_steps(status, category, answers, today), facts),
+            "emergency_line": EMERGENCY_LINE, "written_by": "us"}
 
 
-def check_plan(text, status, power_out=False):
-    """The plan's steps if the text is safe to show, else a ValueError saying why not.
-    power_out: the plan is for an outage that has already begun."""
+def _sentence_with(bad, unless, text):
+    """The first sentence that matches bad, unless it also has words that make it fine, such as "ask"."""
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", text):
+        if (m := bad.search(sentence)) and not unless.search(sentence):
+            return m
+    return None
+
+
+def check_plan(text, status, power_out=False, facts=None, answers=None):
+    """The plan's steps, with our facts filled in, if the text is safe to show. Else a ValueError saying why not.
+    power_out: the plan is for an outage that has already begun.
+    facts: what each marker turns into, from facts_for. answers: what the family told us."""
     if status not in STATUS_TEXT:
         raise ValueError("Unknown status")
     if not isinstance(text, str) or not text.strip():
@@ -183,11 +439,31 @@ def check_plan(text, status, power_out=False):
             (DIGIT, text, "The plan contained numbers"),
             (ALL_CLEAR, text, "The plan said they are safe"),
             (STAY_HOME, ALLOWED.sub("", text), "The plan suggested staying home or relying on the backup"),
+            (NAMED_PLACE, MARKER.sub("", text), "The plan named a place itself"),
+            (LATE_LEAVING, text, "The plan told them to leave too late"),
             *([(TOO_LATE, text, "The plan talked as if the power was still on")] if power_out else [])):
         if match := pattern.search(words):
             raise ValueError(f'{why}: "...{_found(match, words)}..."')
+    for pattern, unless, why in ((SETTINGS, SETTINGS_OK, "The plan changed a machine setting"),
+                                 (SAYS_OPEN, SAYS_OPEN_OK, "The plan said a place is open or ready")):
+        if match := _sentence_with(pattern, unless, text):
+            raise ValueError(f'{why}: "...{_found(match, match.string)}..."')
+    used = set(MARKER.findall(text))
+    if unknown := used - set(MARKERS):
+        raise ValueError(f"The plan used a marker we do not have: {sorted(unknown)}")
+    if facts is not None and (missing := [m for m in REQUIRED if m not in used]):
+        raise ValueError(f"The plan was too general, it left out: {', '.join(missing)}")
+    if "LEAVE_TIME" in used and not LEAVING.search(text):
+        raise ValueError("The plan did not use the leaving time to say when to leave")
+    for answer in (answers or {}).items():
+        if answer in MUST_MENTION and not re.search(MUST_MENTION[answer], text, re.IGNORECASE):
+            raise ValueError(f"The plan ignored what they told us: {' '.join(answer)}")
     steps = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in text.splitlines()]
     steps = [s.replace("**", "") for s in steps if s]
+    if used:
+        if facts is None:
+            raise ValueError("The plan used markers but there were no facts to fill in")
+        steps = fill(steps, facts)
     return {"steps": steps, "emergency_line": EMERGENCY_LINE, "written_by": "ai"}
 
 
@@ -198,10 +474,16 @@ def main(argv):
             r = result(req["device_id"], req["battery_id"], req["outage_low"], req["outage_high"])
             name, today = county_name(req["fips"]), req.get("live") is True
             words = today_words(req["fips"], req.get("forecast")) if today else None
-            out = {"prompt": build_prompt(r, name, today, words), "status": r["status"], "power_out": not today,
-                   "fallback": our_plan(r["status"])}
+            category = r["device"]["category"]
+            answers, facts = read_answers(req, category), facts_for(r, req["fips"])
+            out = {"prompt": build_prompt(r, name, today, words, answers), "status": r["status"],
+                   "power_out": not today, "facts": facts, "answers": answers,
+                   "fallback": our_plan(r["status"], category, facts, answers, today),
+                   "places": {"hospitals": places.hospitals_for(req["fips"]), "helpline": places.HELPLINE,
+                              "machine_sources": ABOUT[category]["sources"]}}
         elif argv[1:] == ["check"]:
-            out = check_plan(req["text"], req["status"], req.get("power_out") is True)
+            out = check_plan(req["text"], req["status"], req.get("power_out") is True,
+                             req.get("facts"), req.get("answers"))
         else:
             raise ValueError("Use 'prompt' or 'check'")
     except KeyError as e:
