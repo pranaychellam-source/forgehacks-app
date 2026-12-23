@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { writePlan } from "../plan-writer.js";
+import { modelChooser, writePlan } from "../plan-writer.js";
 
 const fallback = { steps: ["ours"], emergency_line: "911", written_by: "us" };
 const busy = () => { throw Object.assign(new Error("overloaded"), { status: 503 }); };
@@ -63,4 +63,17 @@ test("the answer says how many tries failed, and a check that could not run is n
 test("with no tries allowed, we show our own plan and the AI was never asked", async () => {
   const out = await writePlan({ prompt: "p", status: "covered", fallback }, { models: [], log: () => {} });
   assert.deepEqual(out, { ...fallback, tries: { rejected: 0, no_answer: 0 } });
+});
+
+test("a main model that can't answer rests for 10 minutes, then gets another chance", () => {
+  let time = 0;
+  const c = modelChooser({ main: "main", backup: "lite", now: () => time });
+  assert.deepEqual(c.models(), ["main", "lite", "lite"]);
+  c.failed("lite", { status: 429 }); // the backup failing says nothing about the main model
+  c.failed("main", new Error("GEMINI_API_KEY is missing")); // not from Google
+  assert.deepEqual(c.models(), ["main", "lite", "lite"]);
+  c.failed("main", { status: 429 });
+  assert.deepEqual(c.models(), ["lite", "lite", "lite"]);
+  time = 10 * 60_000;
+  assert.deepEqual(c.models(), ["main", "lite", "lite"]);
 });
