@@ -20,11 +20,8 @@ from src.model import RangeModel, load_events, split
 FIRST_DAY, DAY_AFTER = "2025-03-28", "2025-04-01"
 DAY = 24
 PAST_STORM = "March 28 to 31, 2025"
-NOTE = ("This replays outages that started March 28 to 31, 2025, during the northern Michigan ice storm. "
-        "Most southern counties lost power a day or two later, with no ice in their weather data. "
-        "The predictions are what our model would have said as each outage began; it never saw this storm "
-        "while learning. In {over} of these {n} counties, the power was out longer than our high number. "
-        "Do not use these hours to plan for today's weather.")
+NOTE = ("This replays the northern Michigan ice storm of March 28 to 31, 2025, which our model never saw while learning. "
+        "In {over} of these {n} counties the power was out longer than our high number, so do not plan by these hours.")
 
 
 def storm_outages(events):

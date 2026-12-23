@@ -68,8 +68,8 @@ test("the fetch time names its time zone", () => {
   assert.equal(text, "Dec 22, 2026, 3:05 PM EST");
 });
 
-test("long real outages also show days", () => {
-  assert.equal(actualText(565.75), "565.8 hours (23.6 days)");
+test("long outages show days", () => {
+  assert.equal(actualText(565.75), "23.6 days");
   assert.equal(actualText(47.5), "47.5 hours");
 });
 
@@ -87,5 +87,5 @@ test("hours read naturally", () => {
 
 test("one day in: the range, what really happened, and days when it is long", () => {
   assert.equal(dayInText({ hours_low: 65, hours_typical: 142.6, hours_high: 215.5, hours_actual: 541.75, county_out: 12204, state_out: 91182 }),
-    "One day in, with 12,204 customers out in the county, our model would have said 65 to 215.5 hours (9 days) more. It was really 541.8 hours (22.6 days) more.");
+    "One day in, with 12,204 customers out in the county, our model would have said 2.7 days to 9 days more. It was really 22.6 days more.");
 });

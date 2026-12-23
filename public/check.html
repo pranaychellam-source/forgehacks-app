@@ -21,7 +21,6 @@
     #live-note { background: #e3eefa; border: 2px solid var(--link); border-radius: 8px; padding: .8rem 1rem; margin: 0 0 1.25rem; font-size: 1rem; }
     #outage-now { margin-top: 1.4rem; } #now-title { margin: 0; } #outage-now label { display: block; margin: .8rem 0 .3rem; font-weight: 700; }
     #outage-now input { box-sizing: border-box; width: 100%; min-height: 3.1rem; font: inherit; padding: .5rem 1rem; border: 2px solid #6b7b88; border-radius: 8px; background: #fff; color: var(--ink); }
-    #live-note p { margin: .5rem 0 0; }
     #out { min-height: 12rem; }
     #out:empty { display: grid; place-items: center; border: 2px dashed var(--rule); border-radius: 10px; padding: 2rem; text-align: center; color: var(--ink-dim); }
     #out:empty::before { content: "Your result will appear here."; }
@@ -74,13 +73,12 @@
   <div class="cols"><div class="form">
   <fieldset id="modes">
     <legend>Which outage?</legend>
-    <label><input type="radio" name="mode" value="replay" checked> March 2025 storm replay</label>
-    <label><input type="radio" name="mode" value="live"> If the power went out now</label>
+    <label><input type="radio" name="mode" value="live" checked> If the power went out now</label>
     <label><input type="radio" name="mode" value="now"> The power is out now</label>
+    <label><input type="radio" name="mode" value="replay"> March 2025 storm replay</label>
   </fieldset>
   <div id="live-note" role="note" hidden><strong id="live-words"></strong>
-    It uses today's weather forecast. How accurate it is with live forecasts has not been tested.
-    <p>Your browser gets the forecast straight from Open-Meteo, so Open-Meteo sees your network address and your county.</p></div>
+    It uses today's weather forecast. How accurate it is with live forecasts has not been tested.</div>
   <div id="sample" role="note" hidden><strong id="label"></strong> <span id="note"></span></div>
   <p>Pick the machine and the battery you have. We work out how many hours it can run and
     compare that with the outage length our model predicts.</p>
@@ -115,7 +113,7 @@
     <select id="company"><option value="">Skip</option><option value="with_someone">No, someone is with them</option><option value="alone">Yes, alone</option></select>
     <div id="tank-row"><label for="tank">Do you have a spare oxygen tank?</label>
     <select id="tank"><option value="">Skip or not sure</option><option value="yes">Yes</option><option value="no">No</option></select></div>
-    <p class="hint">We send your answers to Google Gemini to write the plan. We do not store them.</p>
+    <p class="hint">We send your answers to Google Gemini to write the plan. We do not store them. For today's forecast, your browser asks Open-Meteo, which sees your network address and your county.</p>
   </div>
 
   <button id="go" class="button" disabled>Work it out</button>

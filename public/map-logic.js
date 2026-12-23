@@ -60,14 +60,14 @@ export function fetchedText(iso, locale = "en-US", timeZone = undefined) {
 
 export const noPredictionLabel = (data) => (pastStorm(data) ? "No major outage in this storm" : NO_DATA.label);
 
-// How long the power was really out, with days when it is long.
+// Hours, or days when it is long.
 export function actualText(hours) {
-  return hoursText(hours) + (hours >= 48 ? ` (${hoursText(hours / 24).replace(/ hours?$/, "")} days)` : "");
+  return hours >= 48 ? `${hoursText(hours / 24).replace(/ hours?$/, "")} days` : hoursText(hours);
 }
 
 // What a storm check-in would have said a day into the past storm, next to what happened.
 export const dayInText = (d) => `One day in, with ${d.county_out.toLocaleString("en-US")} customers out in the county, our model would have ` +
-  `said ${hoursText(d.hours_low).replace(/ hours?$/, "")} to ${actualText(d.hours_high)} more. It was really ${actualText(d.hours_actual)} more.`;
+  `said ${actualText(d.hours_low)} to ${actualText(d.hours_high)} more. It was really ${actualText(d.hours_actual)} more.`;
 
 export function hoursText(hours) {
   const n = Math.round(hours * 10) / 10;

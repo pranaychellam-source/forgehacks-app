@@ -56,6 +56,15 @@ TOO_LATE = re.compile(
     r"|los(e|es|ing) (your )?(power|electricity)\b)",
     re.IGNORECASE,
 )
+# During an outage every minute on the battery counts, so no trying it out. Glucose test strips are fine.
+WASTES_BATTERY = re.compile(
+    r"\btest(?:ing)?\b(?! (?:strips?|kits?|supplies)\b)|\b(?:trial|practice|dry|test) run\b|\bpractic(?:e|ing)\b"
+    r"|\btry(?:ing)? (?:out|(?:running|using|plugging)\b[^.!?\n]{0,40}\b(?:battery|backup|power station))\b"
+    r"|\b(?:see|find out|check) how (?:long|well) (?:it|the|your)\b[^.!?\n]{0,40}\b(?:runs?|lasts?|works?)\b",
+    re.IGNORECASE,
+)
+# "check how many hours your backup gives you [BATTERY_TIME]" stops making sense once the hours are filled in.
+GARBLED_TIME = re.compile(r"\bhow (?:many|much|long)\b[^.!?,;:\n]*\[BATTERY_TIME\]", re.IGNORECASE)
 # Only our code may name a place: the AI could name one that has closed or never existed.
 NAMED_PLACE = re.compile(
     r"\b[A-Z][\w.'’&-]*(?: (?:(?:of|the|and|&) )*[A-Z][\w.'’&-]*)* "
@@ -395,7 +404,7 @@ def build_prompt(r, county, today=False, weather=None, answers=None):
     category = r["device"]["category"]
     now = ("The storm has already hit and the power in their home is already out. Every step must be something "
            "they can do now, during the outage. Do not write about getting ready before the storm or before "
-           "the power goes out.\n\n")
+           "the power goes out. Save the battery: do not tell them to test it or try it out.\n\n")
     if today:
         now = ("This is a plan for today, in case a major power outage starts now. The power may still be on, "
                "and nobody knows whether it will go out, so do not say that it is out or that an outage is "
@@ -491,7 +500,8 @@ def checks_passed(text, power_out=False, facts=None, answers=None):
         "does not say a place is open or ready for you",
         "does not tell you to leave the county, because the hospital may be in it",
         "does not tell you to wait too long before leaving",
-        *(["does not talk as if the power is still on"] if power_out else []),
+        *(["does not talk as if the power is still on",
+           "does not tell you to use up the battery on a test"] if power_out else []),
         "does not tell you to change your machine's settings",
         "does not tell you to skip or change your treatment",
         "does not bring up fires, heaters or generators, except to warn you or tell you to ask",
@@ -520,7 +530,9 @@ def check_plan(text, status, power_out=False, facts=None, answers=None):
             (NAMED_PLACE, MARKER.sub("", text), "The plan named a place itself"),
             (LEAVES_COUNTY, text, "The plan told them to leave the county, but the hospitals may be inside it"),
             (LATE_LEAVING, text, "The plan told them to leave too late"),
-            *([(TOO_LATE, text, "The plan talked as if the power was still on")] if power_out else [])):
+            (GARBLED_TIME, text, "The plan asked how long the backup lasts and answered it in the same breath"),
+            *([(TOO_LATE, text, "The plan talked as if the power was still on"),
+               (WASTES_BATTERY, text, "The plan used up the battery on a test")] if power_out else [])):
         if match := pattern.search(words):
             raise ValueError(f'{why}: "...{_found(match, words)}..."')
     if match := _changes_settings(text):

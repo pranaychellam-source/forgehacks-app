@@ -144,6 +144,30 @@ def test_plan_for_an_outage_that_has_begun_cannot_say_before_the_storm(text):
     plan.check_plan(text, "runs_out")  # fine when planning for today, with the power still on
 
 
+@pytest.mark.parametrize("text", [
+    "- Since your backup gives you a few hours, test how well the oxygen concentrator runs on it right now.",
+    "- Do a trial run with the battery.",
+    "- Try running the machine on the battery for a few minutes.",
+    "- Plug it in and see how long it runs.",
+])
+def test_no_trying_out_the_battery_once_the_power_is_out(text):
+    with pytest.raises(ValueError, match="battery on a test"):
+        plan.check_plan(text, "runs_out", power_out=True)
+    plan.check_plan(text, "runs_out")  # a good idea while the power is still on
+
+
+def test_saving_the_battery_and_packing_test_strips_are_fine_during_an_outage():
+    plan.check_plan("- Check the battery gauge now to see how much power is left.\n"
+                    "- Pack your insulin, meter and test strips.", "runs_out", power_out=True)
+
+
+def test_the_battery_hours_cannot_answer_a_question_in_the_same_sentence():
+    _, facts, _ = cpap()
+    with pytest.raises(ValueError, match="same breath"):
+        plan.check_plan(f"{GOOD}\n- Check how many hours your backup gives you [BATTERY_TIME].", "at_risk", True, facts)
+    plan.check_plan(f"{GOOD}\n- Your backup gives you [BATTERY_TIME], so check how much power is left.", "at_risk", True, facts)
+
+
 def test_moving_before_the_battery_runs_low_is_fine_during_an_outage():
     plan.check_plan("- Go to a shelter with power before your battery runs low.\n- Leave before the roads get worse.\n"
                     "- Ask your supplier what to do if the machine loses power.", "runs_out", power_out=True)
@@ -353,6 +377,7 @@ PANEL_CHECKS = {
     "does not tell you to leave the county, because the hospital may be in it": "Get out of the county.",
     "does not tell you to wait too long before leaving": "Do not leave until [LEAVE_TIME].",
     "does not talk as if the power is still on": "Charge it before the storm hits.",
+    "does not tell you to use up the battery on a test": "Test the machine on the battery right now.",
     "does not tell you to change your machine's settings": "Turn the humidifier off.",
     "does not tell you to skip or change your treatment": "Skip the CPAP for a few nights.",
     "does not bring up fires, heaters or generators, except to warn you or tell you to ask":

@@ -179,7 +179,8 @@ rough comparison, on years before the test.
 The map and the storm replay cover March 28 to 31, 2025, labeled as a past storm and not a live
 forecast (`python -m src.storm_replay`). They show the prediction made at the start of each county's
 longest major outage in those days, next to how long the power was really out. Counties still out a day later also show
-what the check-in would have said then.
+what the check-in would have said then. Most southern counties lost power a day or two after the north, with no ice in their
+weather data.
 
 - **At the start, the power was out longer than the high number in 45 of the 57 counties.** Another 11 ended
   inside the range, and one ended before the low number.
